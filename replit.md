@@ -2,7 +2,7 @@
 
 ## Обзор проекта
 
-STQ - это современная веб-платформа для продажи промышленных станков и оборудования. Приложение предоставляет полнофункциональный каталог с 21 категорией оборудования, систему сравнения станков, AI-консультанта на базе OpenAI, админ-панель и многое другое.
+STQ - это современная веб-платформа для продажи промышленных станков и оборудования. Приложение предоставляет полнофункциональный каталог с 21 категорией оборудования, систему сравнения станков, AI-консультанта на базе OpenAI, админ-панель с аутентификацией и многое другое.
 
 ## Основные возможности
 
@@ -17,8 +17,10 @@ STQ - это современная веб-платформа для прода�
 - **Услуги**: Информация о создании сайтов и digital-маркетинге
 
 ### Для администраторов:
-- **Управление каталогом**: Добавление, редактирование, удаление станков
-- **Управление новостями**: Публикация и редактирование новостных статей
+- **Аутентификация**: Безопасный вход с паролями bcrypt и session-based авторизацией
+- **Ролевая система**: Три уровня доступа (admin, editor, viewer)
+- **Управление каталогом**: Добавление, редактирование, удаление станков (требует admin права)
+- **Управление новостями**: Публикация и редактирование новостных статей (требует admin права)
 - **Загрузка файлов**: Прикрепление коммерческих предложений и изображений
 - **Просмотр заявок**: Отслеживание запросов от клиентов
 
@@ -33,7 +35,10 @@ STQ - это современная веб-платформа для прода�
 
 ### Backend:
 - Express.js
-- In-memory storage (MemStorage)
+- PostgreSQL (Neon) с Drizzle ORM
+- Passport.js для аутентификации
+- Bcrypt для хеширования паролей
+- Express-session для управления сессиями
 - Multer для загрузки файлов
 - OpenAI интеграция через Replit AI Integrations
 
@@ -56,7 +61,8 @@ STQ - это современная веб-платформа для прода�
 │   │   │   ├── CategorySidebar.tsx
 │   │   │   ├── MachineryCard.tsx
 │   │   │   ├── InquiryModal.tsx
-│   │   │   └── ChatWidget.tsx
+│   │   │   ├── ChatWidget.tsx
+│   │   │   └── LoginForm.tsx
 │   │   ├── pages/
 │   │   │   ├── CatalogPage.tsx
 │   │   │   ├── MachineryDetailPage.tsx
@@ -67,7 +73,10 @@ STQ - это современная веб-платформа для прода�
 │   │   └── index.css
 ├── server/
 │   ├── routes.ts           # API endpoints
-│   ├── storage.ts          # Data storage interface
+│   ├── storage.ts          # Database storage interface
+│   ├── db.ts               # Drizzle database connection
+│   ├── auth.ts             # Passport authentication setup
+│   ├── seed.ts             # Database seeding script
 │   └── index.ts
 ├── shared/
 │   └── schema.ts           # Data models and types
@@ -100,14 +109,20 @@ STQ - это современная веб-платформа для прода�
 
 ## API Endpoints
 
-### Machinery:
+### Authentication:
+- `POST /api/auth/register` - Регистрация нового пользователя (по умолчанию роль "viewer")
+- `POST /api/auth/login` - Вход в систему
+- `POST /api/auth/logout` - Выход из системы
+- `GET /api/auth/me` - Получить информацию о текущем пользователе
+
+### Machinery (требует admin права для POST/PUT/DELETE):
 - `GET /api/machinery` - Получить все станки
 - `GET /api/machinery/:id` - Получить станок по ID
 - `POST /api/machinery` - Создать новый станок
 - `PUT /api/machinery/:id` - Обновить станок
 - `DELETE /api/machinery/:id` - Удалить станок
 
-### News:
+### News (требует admin права для POST/PUT/DELETE):
 - `GET /api/news` - Получить все новости
 - `POST /api/news` - Создать новость
 - `PUT /api/news/:id` - Обновить новость
@@ -115,15 +130,45 @@ STQ - это современная веб-платформа для прода�
 
 ### Inquiries:
 - `POST /api/inquiries` - Отправить заявку на счет
+- `GET /api/inquiries` - Получить все заявки (требует admin права)
 
 ### AI Chat:
 - `POST /api/chat` - Отправить сообщение AI-консультанту
 
+## База данных
+
+### Схема PostgreSQL:
+- **users**: id, username, password (bcrypt hash), role (admin/editor/viewer), createdAt
+- **machinery**: id, name, category, description, price, rating, specifications (JSON), image, proposalFile, createdAt
+- **news**: id, title, content, image, createdAt
+- **inquiries**: id, name, email, phone, machineryId, message, status, createdAt
+- **chat_messages**: id, userId, role (user/assistant), content, createdAt
+
 ## Переменные окружения
 
+- `DATABASE_URL` - PostgreSQL connection string (автоматически через Replit)
+- `SESSION_SECRET` - Секрет для сессий (требуется для безопасности)
 - `AI_INTEGRATIONS_OPENAI_API_KEY` - API ключ OpenAI (автоматически через Replit AI Integrations)
 - `AI_INTEGRATIONS_OPENAI_BASE_URL` - Base URL для OpenAI (автоматически)
-- `SESSION_SECRET` - Секрет для сессий
+
+## Аутентификация и безопасность
+
+### Учетные данные по умолчанию:
+- **Логин**: admin
+- **Пароль**: admin123
+
+### Безопасность:
+- Пароли хешируются с помощью bcrypt (10 раундов)
+- Session-based аутентификация с secure cookies
+- Роли ограничены через Zod enum (admin/editor/viewer)
+- Регистрация создает только viewer-пользователей
+- Все admin CRUD endpoints защищены middleware `hasRole("admin")`
+- Все fetch запросы включают `credentials: "include"` для сохранения сессии
+
+### Роли пользователей:
+- **admin**: Полный доступ ко всем функциям (CRUD для станков, новостей, просмотр заявок)
+- **editor**: Возможность редактирования контента (планируется в будущем)
+- **viewer**: Только просмотр публичного контента
 
 ## Особенности реализации
 
@@ -148,12 +193,35 @@ STQ - это современная веб-платформа для прода�
 
 ## Последние изменения
 
-2025-10-18: Создание полного MVP с каталогом, админ-панелью, AI-чатом, новостями и услугами
+**2025-10-18 (Evening)**: 
+- Миграция с in-memory на PostgreSQL с Drizzle ORM
+- Реализована полная система аутентификации с Passport.js и bcrypt
+- Добавлены роли пользователей (admin/editor/viewer)
+- Защищены все admin endpoints с middleware проверкой прав
+- Создан LoginForm компонент и интегрирован в AdminPage
+- Исправлены уязвимости безопасности (role validation, session persistence)
+
+**2025-10-18 (Initial)**: Создание полного MVP с каталогом, админ-панелью, AI-чатом, новостями и услугами
+
+## Запуск приложения
+
+1. Установите зависимости (автоматически через Replit)
+2. Убедитесь, что PostgreSQL база данных создана
+3. Запустите `npm run db:push` для создания таблиц
+4. Запустите `npm run seed` для заполнения начальными данными
+5. Запустите `npm run dev` для старта приложения
 
 ## Планы развития
 
-- Добавление аутентификации для админ-панели
-- Расширенная фильтрация и поиск
+### Реализовано:
+- ✅ PostgreSQL база данных с Drizzle ORM
+- ✅ Аутентификация и авторизация с ролями
+
+### Планируется:
+- Расширенная фильтрация и поиск (price range, multi-criteria)
+- Analytics dashboard с Recharts (просмотры, загрузки, заявки)
 - Email-уведомления о новых заявках
+- Генерация PDF счетов
+- Wishlist/Favorites функциональность
 - Интеграция с CRM системами
 - Многоязычная поддержка
