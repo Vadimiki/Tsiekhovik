@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { type Machinery, type News, categories } from "@shared/schema";
+import { type Machinery, type News, type User, type ForumTopic, type ForumPost, categories } from "@shared/schema";
 import { LoginForm } from "@/components/LoginForm";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -16,7 +16,7 @@ import {
 } from "@/components/ui/table";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Edit, Trash2, Package, Newspaper } from "lucide-react";
+import { Plus, Edit, Trash2, Package, Newspaper, Users, Shield } from "lucide-react";
 import { MachineryFormDialog } from "@/components/admin/MachineryFormDialog";
 import { NewsFormDialog } from "@/components/admin/NewsFormDialog";
 
@@ -58,6 +58,16 @@ export function AdminPage() {
     enabled: isAuthenticated,
   });
 
+  const { data: users = [] } = useQuery<User[]>({
+    queryKey: ["/api/admin/users"],
+    enabled: isAuthenticated,
+  });
+
+  const { data: forumTopics = [] } = useQuery<ForumTopic[]>({
+    queryKey: ["/api/forum/topics"],
+    enabled: isAuthenticated,
+  });
+
   const deleteMachineryMutation = useMutation({
     mutationFn: (id: string) => apiRequest("DELETE", `/api/machinery/${id}`, undefined),
     onSuccess: () => {
@@ -76,6 +86,50 @@ export function AdminPage() {
       toast({
         title: "Новость удалена",
         description: "Новость успешно удалена",
+      });
+    },
+  });
+
+  const blockUserMutation = useMutation({
+    mutationFn: (id: string) => apiRequest("POST", `/api/admin/users/${id}/block`, undefined),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/users"] });
+      toast({
+        title: "Пользователь заблокирован",
+        description: "Пользователь успешно заблокирован",
+      });
+    },
+  });
+
+  const unblockUserMutation = useMutation({
+    mutationFn: (id: string) => apiRequest("POST", `/api/admin/users/${id}/unblock`, undefined),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/users"] });
+      toast({
+        title: "Пользователь разблокирован",
+        description: "Пользователь успешно разблокирован",
+      });
+    },
+  });
+
+  const deleteTopicMutation = useMutation({
+    mutationFn: (id: string) => apiRequest("DELETE", `/api/forum/topics/${id}`, undefined),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/forum/topics"] });
+      toast({
+        title: "Тема удалена",
+        description: "Тема успешно удалена",
+      });
+    },
+  });
+
+  const deletePostMutation = useMutation({
+    mutationFn: (id: string) => apiRequest("DELETE", `/api/forum/posts/${id}`, undefined),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/forum/topics"] });
+      toast({
+        title: "Пост удален",
+        description: "Пост успешно удален",
       });
     },
   });
@@ -166,6 +220,14 @@ export function AdminPage() {
             <TabsTrigger value="news" data-testid="tab-news">
               <Newspaper className="h-4 w-4 mr-2" />
               Новости
+            </TabsTrigger>
+            <TabsTrigger value="users" data-testid="tab-users">
+              <Users className="h-4 w-4 mr-2" />
+              Пользователи
+            </TabsTrigger>
+            <TabsTrigger value="moderation" data-testid="tab-moderation">
+              <Shield className="h-4 w-4 mr-2" />
+              Модерация
             </TabsTrigger>
           </TabsList>
 
@@ -275,6 +337,116 @@ export function AdminPage() {
                       >
                         <Trash2 className="h-4 w-4 text-destructive" />
                       </Button>
+                    </div>
+                  </CardHeader>
+                </Card>
+              ))}
+            </div>
+          </TabsContent>
+
+          <TabsContent value="users" className="space-y-4">
+            <div className="flex justify-between items-center">
+              <div>
+                <h2 className="text-2xl font-bold">Пользователи</h2>
+                <p className="text-sm text-muted-foreground">
+                  Всего пользователей: {users.length}
+                </p>
+              </div>
+            </div>
+
+            <Card>
+              <CardContent className="p-0">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Имя пользователя</TableHead>
+                      <TableHead>Email</TableHead>
+                      <TableHead>Телефон</TableHead>
+                      <TableHead>Роль</TableHead>
+                      <TableHead>Статус</TableHead>
+                      <TableHead className="text-right">Действия</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {users.map((user) => (
+                      <TableRow key={user.id} data-testid={`row-user-${user.id}`}>
+                        <TableCell className="font-medium">{user.username}</TableCell>
+                        <TableCell>{user.email || "—"}</TableCell>
+                        <TableCell>{user.phone || "—"}</TableCell>
+                        <TableCell>
+                          <Badge variant="outline">{user.role}</Badge>
+                        </TableCell>
+                        <TableCell>
+                          {user.blocked ? (
+                            <Badge variant="destructive">Заблокирован</Badge>
+                          ) : (
+                            <Badge variant="default">Активен</Badge>
+                          )}
+                        </TableCell>
+                        <TableCell className="text-right">
+                          {user.blocked ? (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => unblockUserMutation.mutate(user.id)}
+                              data-testid={`button-unblock-${user.id}`}
+                            >
+                              Разблокировать
+                            </Button>
+                          ) : (
+                            <Button
+                              size="sm"
+                              variant="destructive"
+                              onClick={() => blockUserMutation.mutate(user.id)}
+                              data-testid={`button-block-${user.id}`}
+                            >
+                              Заблокировать
+                            </Button>
+                          )}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="moderation" className="space-y-4">
+            <div className="flex justify-between items-center">
+              <div>
+                <h2 className="text-2xl font-bold">Модерация форума</h2>
+                <p className="text-sm text-muted-foreground">
+                  Всего тем: {forumTopics.length}
+                </p>
+              </div>
+            </div>
+
+            <div className="grid gap-4">
+              {forumTopics.map((topic) => (
+                <Card key={topic.id} data-testid={`card-topic-${topic.id}`}>
+                  <CardHeader className="flex flex-row items-start justify-between space-y-0">
+                    <div className="flex-1">
+                      <CardTitle className="text-xl">{topic.title}</CardTitle>
+                      <p className="text-sm text-muted-foreground mt-2">
+                        {topic.isDeleted ? (
+                          <Badge variant="destructive">Удалено</Badge>
+                        ) : (
+                          <Badge variant="default">Активна</Badge>
+                        )}
+                      </p>
+                    </div>
+                    <div className="flex gap-2">
+                      {!topic.isDeleted && (
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          onClick={() => deleteTopicMutation.mutate(topic.id)}
+                          data-testid={`button-delete-topic-${topic.id}`}
+                        >
+                          <Trash2 className="h-4 w-4 text-destructive" />
+                        </Button>
+                      )}
                     </div>
                   </CardHeader>
                 </Card>
