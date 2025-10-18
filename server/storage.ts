@@ -11,12 +11,15 @@ import {
   type InsertForumTopic,
   type ForumPost,
   type InsertForumPost,
+  type Review,
+  type InsertReview,
   machinery as machineryTable,
   news as newsTable,
   users as usersTable,
   inquiries as inquiriesTable,
   forumTopics as forumTopicsTable,
   forumPosts as forumPostsTable,
+  reviews as reviewsTable,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and } from "drizzle-orm";
@@ -50,18 +53,25 @@ export interface IStorage {
   // Forum Topics
   getAllForumTopics(): Promise<ForumTopic[]>;
   getForumTopicById(id: string): Promise<ForumTopic | undefined>;
-  createForumTopic(topic: InsertForumTopic): Promise<ForumTopic>;
+  createForumTopic(topic: InsertForumTopic & { authorId: string }): Promise<ForumTopic>;
   softDeleteForumTopic(id: string): Promise<boolean>;
 
   // Forum Posts
   getForumPostsByTopicId(topicId: string): Promise<ForumPost[]>;
-  createForumPost(post: InsertForumPost): Promise<ForumPost>;
+  createForumPost(post: InsertForumPost & { authorId: string; topicId: string }): Promise<ForumPost>;
   softDeleteForumPost(id: string): Promise<boolean>;
   
   // User Management
   blockUser(userId: string): Promise<boolean>;
   unblockUser(userId: string): Promise<boolean>;
   getAllUsers(): Promise<User[]>;
+
+  // Reviews
+  getReviewsByMachineryId(machineryId: string): Promise<Review[]>;
+  createReview(review: InsertReview & { machineryId: string; userId: string }): Promise<Review>;
+  approveReview(id: string): Promise<boolean>;
+  deleteReview(id: string): Promise<boolean>;
+  getAllReviews(): Promise<Review[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -190,7 +200,7 @@ export class DatabaseStorage implements IStorage {
     return topic || undefined;
   }
 
-  async createForumTopic(insertTopic: InsertForumTopic): Promise<ForumTopic> {
+  async createForumTopic(insertTopic: InsertForumTopic & { authorId: string }): Promise<ForumTopic> {
     const [topic] = await db.insert(forumTopicsTable).values(insertTopic).returning();
     return topic;
   }
@@ -213,7 +223,7 @@ export class DatabaseStorage implements IStorage {
     return result;
   }
 
-  async createForumPost(insertPost: InsertForumPost): Promise<ForumPost> {
+  async createForumPost(insertPost: InsertForumPost & { authorId: string; topicId: string }): Promise<ForumPost> {
     const [post] = await db.insert(forumPostsTable).values(insertPost).returning();
     return post;
   }
@@ -245,6 +255,39 @@ export class DatabaseStorage implements IStorage {
 
   async getAllUsers(): Promise<User[]> {
     const result = await db.select().from(usersTable).orderBy(desc(usersTable.createdAt));
+    return result;
+  }
+
+  // Reviews
+  async getReviewsByMachineryId(machineryId: string): Promise<Review[]> {
+    const result = await db
+      .select()
+      .from(reviewsTable)
+      .where(and(eq(reviewsTable.machineryId, machineryId), eq(reviewsTable.approved, true)))
+      .orderBy(desc(reviewsTable.createdAt));
+    return result;
+  }
+
+  async createReview(insertReview: InsertReview & { machineryId: string; userId: string }): Promise<Review> {
+    const [review] = await db.insert(reviewsTable).values(insertReview).returning();
+    return review;
+  }
+
+  async approveReview(id: string): Promise<boolean> {
+    const result = await db
+      .update(reviewsTable)
+      .set({ approved: true })
+      .where(eq(reviewsTable.id, id));
+    return result.rowCount !== null && result.rowCount > 0;
+  }
+
+  async deleteReview(id: string): Promise<boolean> {
+    const result = await db.delete(reviewsTable).where(eq(reviewsTable.id, id));
+    return result.rowCount !== null && result.rowCount > 0;
+  }
+
+  async getAllReviews(): Promise<Review[]> {
+    const result = await db.select().from(reviewsTable).orderBy(desc(reviewsTable.createdAt));
     return result;
   }
 }

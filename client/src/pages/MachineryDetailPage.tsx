@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { useParams, Link } from "wouter";
-import { useQuery } from "@tanstack/react-query";
-import { type Machinery } from "@shared/schema";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { type Machinery, type Review, insertReviewSchema } from "@shared/schema";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
 import {
   Carousel,
   CarouselContent,
@@ -15,6 +17,9 @@ import {
 import { RequestInvoiceModal } from "@/components/RequestInvoiceModal";
 import { RequestProposalModal } from "@/components/RequestProposalModal";
 import { ArrowLeft, Download, FileText, Star, Play } from "lucide-react";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
+import { format } from "date-fns";
 
 function getYouTubeEmbedUrl(url: string): string | null {
   const patterns = [
@@ -59,12 +64,53 @@ function VideoPlayer({ videoUrl }: { videoUrl: string }) {
 
 export function MachineryDetailPage() {
   const { id } = useParams();
+  const { toast } = useToast();
   const [invoiceOpen, setInvoiceOpen] = useState(false);
   const [proposalOpen, setProposalOpen] = useState(false);
+  const [rating, setRating] = useState(5);
+  const [comment, setComment] = useState("");
 
   const { data: machinery, isLoading } = useQuery<Machinery>({
     queryKey: ["/api/machinery", id],
   });
+
+  const { data: reviews = [] } = useQuery<Review[]>({
+    queryKey: ["/api/machinery", id, "reviews"],
+    enabled: !!id,
+  });
+
+  const createReviewMutation = useMutation({
+    mutationFn: (data: { rating: number; comment: string }) =>
+      apiRequest("POST", `/api/machinery/${id}/reviews`, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/machinery", id, "reviews"] });
+      setRating(5);
+      setComment("");
+      toast({
+        title: "Отзыв отправлен",
+        description: "Ваш отзыв будет опубликован после модерации",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Ошибка",
+        description: "Не удалось отправить отзыв. Войдите в систему",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleSubmitReview = () => {
+    if (comment.length < 10) {
+      toast({
+        title: "Ошибка",
+        description: "Отзыв должен содержать минимум 10 символов",
+        variant: "destructive",
+      });
+      return;
+    }
+    createReviewMutation.mutate({ rating, comment });
+  };
 
   if (isLoading) {
     return (
@@ -241,6 +287,78 @@ export function MachineryDetailPage() {
             </CardContent>
           </Card>
         )}
+
+        {/* Reviews Section */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Отзывы ({reviews.length})</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            {/* Review List */}
+            {reviews.length > 0 ? (
+              <div className="space-y-4">
+                {reviews.map((review) => (
+                  <div key={review.id} className="p-4 rounded-lg bg-muted/50" data-testid={`review-${review.id}`}>
+                    <div className="flex items-center gap-2 mb-2">
+                      {Array.from({ length: 5 }).map((_, i) => (
+                        <Star
+                          key={i}
+                          className={`h-4 w-4 ${i < review.rating ? "text-primary fill-current" : "text-muted"}`}
+                        />
+                      ))}
+                      <span className="text-sm text-muted-foreground ml-2">
+                        {review.createdAt && format(new Date(review.createdAt), "dd.MM.yyyy")}
+                      </span>
+                    </div>
+                    <p className="text-sm">{review.comment}</p>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground text-center py-4">Пока нет отзывов</p>
+            )}
+
+            {/* Add Review Form */}
+            <div className="border-t pt-6 space-y-4">
+              <h3 className="font-semibold">Оставить отзыв</h3>
+              <div className="space-y-2">
+                <Label>Оценка</Label>
+                <div className="flex gap-2">
+                  {Array.from({ length: 5 }).map((_, i) => (
+                    <button
+                      key={i}
+                      type="button"
+                      onClick={() => setRating(i + 1)}
+                      data-testid={`rating-${i + 1}`}
+                    >
+                      <Star
+                        className={`h-6 w-6 cursor-pointer ${i < rating ? "text-primary fill-current" : "text-muted"}`}
+                      />
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="comment">Комментарий</Label>
+                <Textarea
+                  id="comment"
+                  value={comment}
+                  onChange={(e) => setComment(e.target.value)}
+                  placeholder="Поделитесь своим опытом использования этого оборудования (минимум 10 символов)"
+                  rows={4}
+                  data-testid="input-review-comment"
+                />
+              </div>
+              <Button
+                onClick={handleSubmitReview}
+                disabled={createReviewMutation.isPending || comment.length < 10}
+                data-testid="button-submit-review"
+              >
+                {createReviewMutation.isPending ? "Отправка..." : "Отправить отзыв"}
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
       </div>
 
       <RequestInvoiceModal

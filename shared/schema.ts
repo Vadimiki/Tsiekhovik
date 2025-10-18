@@ -180,3 +180,27 @@ export const insertForumPostSchema = createInsertSchema(forumPosts).omit({
 
 export type InsertForumPost = z.infer<typeof insertForumPostSchema>;
 export type ForumPost = typeof forumPosts.$inferSelect;
+
+// Reviews for machinery
+export const reviews = pgTable("reviews", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  machineryId: varchar("machinery_id").notNull(),
+  userId: varchar("user_id").notNull(),
+  rating: integer("rating").notNull(), // 1-5 rating
+  comment: text("comment").notNull(),
+  approved: boolean("approved").notNull().default(false), // Requires moderation
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertReviewSchema = createInsertSchema(reviews).omit({
+  id: true,
+  createdAt: true,
+  approved: true, // Set by admin during moderation
+  userId: true, // Set by backend from req.user
+}).extend({
+  rating: z.number().int().min(1).max(5),
+  comment: z.string().min(10, "Отзыв должен содержать минимум 10 символов"),
+});
+
+export type InsertReview = z.infer<typeof insertReviewSchema>;
+export type Review = typeof reviews.$inferSelect;

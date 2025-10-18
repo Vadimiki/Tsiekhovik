@@ -7,7 +7,8 @@ import {
   insertInquirySchema, 
   insertUserSchema,
   insertForumTopicSchema,
-  insertForumPostSchema 
+  insertForumPostSchema,
+  insertReviewSchema
 } from "@shared/schema";
 import multer from "multer";
 import path from "path";
@@ -515,6 +516,69 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Unblock user error:", error);
       res.status(500).json({ error: "Failed to unblock user" });
+    }
+  });
+
+  // Review routes
+  app.get("/api/machinery/:machineryId/reviews", async (req, res) => {
+    try {
+      const reviews = await storage.getReviewsByMachineryId(req.params.machineryId);
+      res.json(reviews);
+    } catch (error) {
+      console.error("Get reviews error:", error);
+      res.status(500).json({ error: "Failed to get reviews" });
+    }
+  });
+
+  app.post("/api/machinery/:machineryId/reviews", isAuthenticated, async (req, res) => {
+    try {
+      const validated = insertReviewSchema.parse(req.body);
+      const review = await storage.createReview({
+        ...validated,
+        machineryId: req.params.machineryId,
+        userId: (req.user as any).id,
+      });
+      res.status(201).json(review);
+    } catch (error) {
+      console.error("Create review error:", error);
+      res.status(500).json({ error: "Failed to create review" });
+    }
+  });
+
+  // Admin review moderation
+  app.get("/api/admin/reviews", isAuthenticated, hasRole("admin"), async (req, res) => {
+    try {
+      const reviews = await storage.getAllReviews();
+      res.json(reviews);
+    } catch (error) {
+      console.error("Get all reviews error:", error);
+      res.status(500).json({ error: "Failed to get reviews" });
+    }
+  });
+
+  app.post("/api/admin/reviews/:id/approve", isAuthenticated, hasRole("admin"), async (req, res) => {
+    try {
+      const success = await storage.approveReview(req.params.id);
+      if (!success) {
+        return res.status(404).json({ error: "Review not found" });
+      }
+      res.json({ message: "Review approved successfully" });
+    } catch (error) {
+      console.error("Approve review error:", error);
+      res.status(500).json({ error: "Failed to approve review" });
+    }
+  });
+
+  app.delete("/api/admin/reviews/:id", isAuthenticated, hasRole("admin"), async (req, res) => {
+    try {
+      const success = await storage.deleteReview(req.params.id);
+      if (!success) {
+        return res.status(404).json({ error: "Review not found" });
+      }
+      res.json({ message: "Review deleted successfully" });
+    } catch (error) {
+      console.error("Delete review error:", error);
+      res.status(500).json({ error: "Failed to delete review" });
     }
   });
 

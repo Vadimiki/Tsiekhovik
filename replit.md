@@ -61,6 +61,11 @@ The platform employs a brutalist minimalist design with a dark color scheme (bla
 - **WhatsApp Integration**: 
   - All service contact buttons link to WhatsApp: https://wa.me/79180010007
   - Pre-filled message: "Здравствуйте! Нам требуются ваши услуги! Мы пришли из приложения STQ"
+- **Review System**: 
+  - Users can leave reviews and ratings (1-5) for machinery
+  - Reviews require admin moderation before appearing publicly
+  - Admin panel includes review management tab for approval/deletion
+  - Pulse animation added to AI consultant button and support contact button for attention
 
 ### System Design Choices
 The project is structured into `client`, `server`, and `shared` directories. The `server` handles API endpoints for authentication, machinery, news, inquiries, and AI chat. The `shared` directory defines data models and types using Drizzle ORM for a unified schema.

@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { type Machinery, type News, type User, type ForumTopic, type ForumPost, categories } from "@shared/schema";
+import { type Machinery, type News, type User, type ForumTopic, type ForumPost, type Review, categories } from "@shared/schema";
 import { LoginForm } from "@/components/LoginForm";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -16,9 +16,10 @@ import {
 } from "@/components/ui/table";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Edit, Trash2, Package, Newspaper, Users, Shield } from "lucide-react";
+import { Plus, Edit, Trash2, Package, Newspaper, Users, Shield, Star } from "lucide-react";
 import { MachineryFormDialog } from "@/components/admin/MachineryFormDialog";
 import { NewsFormDialog } from "@/components/admin/NewsFormDialog";
+import { format } from "date-fns";
 
 export function AdminPage() {
   const { toast } = useToast();
@@ -65,6 +66,11 @@ export function AdminPage() {
 
   const { data: forumTopics = [] } = useQuery<ForumTopic[]>({
     queryKey: ["/api/forum/topics"],
+    enabled: isAuthenticated,
+  });
+
+  const { data: reviews = [] } = useQuery<Review[]>({
+    queryKey: ["/api/admin/reviews"],
     enabled: isAuthenticated,
   });
 
@@ -119,6 +125,28 @@ export function AdminPage() {
       toast({
         title: "Тема удалена",
         description: "Тема успешно удалена",
+      });
+    },
+  });
+
+  const approveReviewMutation = useMutation({
+    mutationFn: (id: string) => apiRequest("POST", `/api/admin/reviews/${id}/approve`, undefined),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/reviews"] });
+      toast({
+        title: "Отзыв одобрен",
+        description: "Отзыв успешно опубликован",
+      });
+    },
+  });
+
+  const deleteReviewMutation = useMutation({
+    mutationFn: (id: string) => apiRequest("DELETE", `/api/admin/reviews/${id}`, undefined),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/reviews"] });
+      toast({
+        title: "Отзыв удален",
+        description: "Отзыв успешно удален",
       });
     },
   });
@@ -228,6 +256,10 @@ export function AdminPage() {
             <TabsTrigger value="moderation" data-testid="tab-moderation">
               <Shield className="h-4 w-4 mr-2" />
               Модерация
+            </TabsTrigger>
+            <TabsTrigger value="reviews" data-testid="tab-reviews">
+              <Star className="h-4 w-4 mr-2" />
+              Отзывы
             </TabsTrigger>
           </TabsList>
 
@@ -452,6 +484,88 @@ export function AdminPage() {
                 </Card>
               ))}
             </div>
+          </TabsContent>
+
+          <TabsContent value="reviews" className="space-y-4">
+            <div className="flex justify-between items-center">
+              <div>
+                <h2 className="text-2xl font-bold">Модерация отзывов</h2>
+                <p className="text-sm text-muted-foreground">
+                  Всего отзывов: {reviews.length}
+                </p>
+              </div>
+            </div>
+
+            <Card>
+              <CardContent className="p-0">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Станок</TableHead>
+                      <TableHead>Рейтинг</TableHead>
+                      <TableHead>Комментарий</TableHead>
+                      <TableHead>Дата</TableHead>
+                      <TableHead>Статус</TableHead>
+                      <TableHead className="text-right">Действия</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {reviews.map((review) => (
+                      <TableRow key={review.id} data-testid={`row-review-${review.id}`}>
+                        <TableCell className="font-medium">
+                          {machinery.find(m => m.id === review.machineryId)?.name || "Не найдено"}
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex items-center gap-1">
+                            {Array.from({ length: 5 }).map((_, i) => (
+                              <Star
+                                key={i}
+                                className={`h-3 w-3 ${i < review.rating ? "text-primary fill-current" : "text-muted"}`}
+                              />
+                            ))}
+                            <span className="ml-1 text-sm">({review.rating})</span>
+                          </div>
+                        </TableCell>
+                        <TableCell className="max-w-md truncate">
+                          {review.comment}
+                        </TableCell>
+                        <TableCell className="text-sm text-muted-foreground">
+                          {review.createdAt && format(new Date(review.createdAt), "dd.MM.yyyy")}
+                        </TableCell>
+                        <TableCell>
+                          {review.approved ? (
+                            <Badge variant="default">Одобрен</Badge>
+                          ) : (
+                            <Badge variant="secondary">На модерации</Badge>
+                          )}
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <div className="flex justify-end gap-2">
+                            {!review.approved && (
+                              <Button
+                                size="sm"
+                                onClick={() => approveReviewMutation.mutate(review.id)}
+                                data-testid={`button-approve-${review.id}`}
+                              >
+                                Одобрить
+                              </Button>
+                            )}
+                            <Button
+                              size="sm"
+                              variant="destructive"
+                              onClick={() => deleteReviewMutation.mutate(review.id)}
+                              data-testid={`button-delete-review-${review.id}`}
+                            >
+                              Удалить
+                            </Button>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </CardContent>
+            </Card>
           </TabsContent>
         </Tabs>
 
