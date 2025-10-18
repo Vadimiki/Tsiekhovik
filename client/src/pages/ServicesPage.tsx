@@ -102,7 +102,7 @@ export function ServicesPage() {
               Свяжитесь с нами, чтобы обсудить ваш проект. Мы предложим индивидуальное решение, которое поможет вашему бизнесу расти.
             </p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center pt-4">
-              <Button size="lg" asChild data-testid="button-contact">
+              <Button size="lg" asChild className="animate-pulse-gentle" data-testid="button-contact">
                 <a
                   href="https://wa.me/79180010007?text=Здравствуйте!%20Нам%20требуются%20ваши%20услуги!%20Мы%20пришли%20из%20приложения%20STQ"
                   target="_blank"

@@ -77,7 +77,7 @@ export function Header({ onChatOpen, onMenuToggle }: HeaderProps) {
             size="icon"
             variant="outline"
             onClick={onChatOpen}
-            className="relative"
+            className="relative animate-pulse-gentle"
             data-testid="button-chat-open"
           >
             <MessageCircle className="h-5 w-5" />
