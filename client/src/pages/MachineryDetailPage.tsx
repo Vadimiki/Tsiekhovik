@@ -12,7 +12,8 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "@/components/ui/carousel";
-import { InquiryModal } from "@/components/InquiryModal";
+import { RequestInvoiceModal } from "@/components/RequestInvoiceModal";
+import { RequestProposalModal } from "@/components/RequestProposalModal";
 import { ArrowLeft, Download, FileText, Star, Play } from "lucide-react";
 
 function getYouTubeEmbedUrl(url: string): string | null {
@@ -58,7 +59,8 @@ function VideoPlayer({ videoUrl }: { videoUrl: string }) {
 
 export function MachineryDetailPage() {
   const { id } = useParams();
-  const [inquiryOpen, setInquiryOpen] = useState(false);
+  const [invoiceOpen, setInvoiceOpen] = useState(false);
+  const [proposalOpen, setProposalOpen] = useState(false);
 
   const { data: machinery, isLoading } = useQuery<Machinery>({
     queryKey: ["/api/machinery", id],
@@ -208,24 +210,19 @@ export function MachineryDetailPage() {
             <div className="flex flex-col sm:flex-row gap-3">
               <Button
                 className="flex-1"
-                onClick={() => setInquiryOpen(true)}
-                data-testid="button-request-quote"
+                onClick={() => setInvoiceOpen(true)}
+                data-testid="button-request-invoice"
               >
                 Запросить счет
               </Button>
-              {machinery.proposalUrl && (
-                <Button
-                  variant="outline"
-                  className="flex-1"
-                  asChild
-                  data-testid="button-download-proposal"
-                >
-                  <a href={machinery.proposalUrl} download>
-                    <Download className="h-4 w-4 mr-2" />
-                    Скачать КП
-                  </a>
-                </Button>
-              )}
+              <Button
+                variant="outline"
+                className="flex-1"
+                onClick={() => setProposalOpen(true)}
+                data-testid="button-request-proposal"
+              >
+                Запросить коммерческое предложение
+              </Button>
             </div>
           </div>
         </div>
@@ -256,10 +253,14 @@ export function MachineryDetailPage() {
         )}
       </div>
 
-      <InquiryModal
-        open={inquiryOpen}
-        onOpenChange={setInquiryOpen}
-        machineryId={machinery.id}
+      <RequestInvoiceModal
+        open={invoiceOpen}
+        onOpenChange={setInvoiceOpen}
+        machineryName={machinery.name}
+      />
+      <RequestProposalModal
+        open={proposalOpen}
+        onOpenChange={setProposalOpen}
         machineryName={machinery.name}
       />
     </div>
