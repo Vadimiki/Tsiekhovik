@@ -30,15 +30,24 @@ export const categories = [
 
 export type Category = typeof categories[number];
 
+// User roles
+export const userRoles = ["admin", "editor", "viewer"] as const;
+export type UserRole = typeof userRoles[number];
+
 // Admin users
 export const users = pgTable("users", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   username: text("username").notNull().unique(),
   password: text("password").notNull(),
+  role: text("role").notNull().default("viewer"),
+  createdAt: timestamp("created_at").defaultNow(),
 });
 
 export const insertUserSchema = createInsertSchema(users).omit({
   id: true,
+  createdAt: true,
+}).extend({
+  role: z.enum(userRoles).default("viewer"),
 });
 
 export type InsertUser = z.infer<typeof insertUserSchema>;

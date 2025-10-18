@@ -1,11 +1,13 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertMachinerySchema, insertNewsSchema, insertInquirySchema } from "@shared/schema";
+import { insertMachinerySchema, insertNewsSchema, insertInquirySchema, insertUserSchema } from "@shared/schema";
 import multer from "multer";
 import path from "path";
 import { mkdir } from "fs/promises";
 import { existsSync } from "fs";
+import passport from "passport";
+import { hashPassword, isAuthenticated, hasRole } from "./auth";
 
 // Lazy load OpenAI to avoid startup errors if package is missing
 let openai: any = null;
@@ -57,6 +59,81 @@ const upload = multer({
 });
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Authentication routes
+  app.post("/api/auth/register", async (req, res) => {
+    try {
+      const validated = insertUserSchema.parse(req.body);
+      
+      // Check if user already exists
+      const existing = await storage.getUserByUsername(validated.username);
+      if (existing) {
+        return res.status(400).json({ error: "Пользователь с таким именем уже существует" });
+      }
+
+      // Hash password and create user - always default to viewer role
+      const hashedPassword = await hashPassword(validated.password);
+      const user = await storage.createUser({
+        username: validated.username,
+        password: hashedPassword,
+        role: "viewer", // Always create new users as viewers
+      });
+
+      // Auto-login after registration
+      req.login(user, (err) => {
+        if (err) {
+          return res.status(500).json({ error: "Ошибка авторизации" });
+        }
+        res.status(201).json({
+          id: user.id,
+          username: user.username,
+          role: user.role,
+        });
+      });
+    } catch (error) {
+      console.error("Registration error:", error);
+      res.status(500).json({ error: "Ошибка регистрации" });
+    }
+  });
+
+  app.post("/api/auth/login", (req, res, next) => {
+    passport.authenticate("local", (err: any, user: any, info: any) => {
+      if (err) {
+        return next(err);
+      }
+      if (!user) {
+        return res.status(401).json({ error: info?.message || "Неверные учетные данные" });
+      }
+      req.login(user, (err) => {
+        if (err) {
+          return next(err);
+        }
+        res.json({
+          id: user.id,
+          username: user.username,
+          role: user.role,
+        });
+      });
+    })(req, res, next);
+  });
+
+  app.post("/api/auth/logout", (req, res) => {
+    req.logout((err) => {
+      if (err) {
+        return res.status(500).json({ error: "Ошибка выхода" });
+      }
+      res.json({ message: "Вы вышли из системы" });
+    });
+  });
+
+  app.get("/api/auth/me", isAuthenticated, (req, res) => {
+    const user = req.user as any;
+    res.json({
+      id: user.id,
+      username: user.username,
+      role: user.role,
+    });
+  });
+
   // File upload endpoint for commercial proposals and images
   app.post("/api/upload", upload.single("file"), async (req, res) => {
     try {
@@ -99,7 +176,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/machinery", async (req, res) => {
+  app.post("/api/machinery", hasRole("admin", "editor"), async (req, res) => {
     try {
       const validated = insertMachinerySchema.parse(req.body);
       const machinery = await storage.createMachinery(validated);
@@ -109,7 +186,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put("/api/machinery/:id", async (req, res) => {
+  app.put("/api/machinery/:id", hasRole("admin", "editor"), async (req, res) => {
     try {
       const validated = insertMachinerySchema.partial().parse(req.body);
       const machinery = await storage.updateMachinery(req.params.id, validated);
@@ -122,7 +199,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/machinery/:id", async (req, res) => {
+  app.delete("/api/machinery/:id", hasRole("admin"), async (req, res) => {
     try {
       const deleted = await storage.deleteMachinery(req.params.id);
       if (!deleted) {
@@ -156,7 +233,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/news", async (req, res) => {
+  app.post("/api/news", hasRole("admin", "editor"), async (req, res) => {
     try {
       const validated = insertNewsSchema.parse(req.body);
       const news = await storage.createNews(validated);
@@ -166,7 +243,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put("/api/news/:id", async (req, res) => {
+  app.put("/api/news/:id", hasRole("admin", "editor"), async (req, res) => {
     try {
       const validated = insertNewsSchema.partial().parse(req.body);
       const news = await storage.updateNews(req.params.id, validated);
@@ -179,7 +256,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/news/:id", async (req, res) => {
+  app.delete("/api/news/:id", hasRole("admin"), async (req, res) => {
     try {
       const deleted = await storage.deleteNews(req.params.id);
       if (!deleted) {
@@ -202,7 +279,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/inquiries", async (req, res) => {
+  app.get("/api/inquiries", hasRole("admin", "editor"), async (req, res) => {
     try {
       const inquiries = await storage.getAllInquiries();
       res.json(inquiries);

@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { type Machinery, type News, categories } from "@shared/schema";
+import { LoginForm } from "@/components/LoginForm";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -25,13 +26,36 @@ export function AdminPage() {
   const [newsDialogOpen, setNewsDialogOpen] = useState(false);
   const [editingMachinery, setEditingMachinery] = useState<Machinery | null>(null);
   const [editingNews, setEditingNews] = useState<News | null>(null);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isCheckingAuth, setIsCheckingAuth] = useState(true);
+
+  // Check authentication status
+  useEffect(() => {
+    const checkAuth = async () => {
+      try {
+        const response = await fetch("/api/auth/me", {
+          credentials: "include",
+        });
+        if (response.ok) {
+          setIsAuthenticated(true);
+        }
+      } catch (error) {
+        setIsAuthenticated(false);
+      } finally {
+        setIsCheckingAuth(false);
+      }
+    };
+    checkAuth();
+  }, []);
 
   const { data: machinery = [] } = useQuery<Machinery[]>({
     queryKey: ["/api/machinery"],
+    enabled: isAuthenticated,
   });
 
   const { data: news = [] } = useQuery<News[]>({
     queryKey: ["/api/news"],
+    enabled: isAuthenticated,
   });
 
   const deleteMachineryMutation = useMutation({
@@ -72,6 +96,28 @@ export function AdminPage() {
     setEditingMachinery(null);
     setEditingNews(null);
   };
+
+  const handleLoginSuccess = () => {
+    setIsAuthenticated(true);
+    setIsCheckingAuth(false);
+  };
+
+  // Show loading state while checking auth
+  if (isCheckingAuth) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="text-center">
+          <div className="animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full mx-auto mb-4" />
+          <p className="text-muted-foreground">Проверка авторизации...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Show login form if not authenticated
+  if (!isAuthenticated) {
+    return <LoginForm onSuccess={handleLoginSuccess} />;
+  }
 
   return (
     <div className="flex-1 overflow-y-auto">

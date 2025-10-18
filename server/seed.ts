@@ -1,5 +1,6 @@
 import { db } from "./db";
-import { machinery, news } from "@shared/schema";
+import { machinery, news, users } from "@shared/schema";
+import { hashPassword } from "./auth";
 
 async function seed() {
   console.log("Seeding database...");
@@ -10,6 +11,15 @@ async function seed() {
     console.log("Database already seeded, skipping...");
     return;
   }
+
+  // Create default admin user
+  const hashedPassword = await hashPassword("admin123");
+  await db.insert(users).values({
+    username: "admin",
+    password: hashedPassword,
+    role: "admin",
+  });
+  console.log("Created default admin user (username: admin, password: admin123)");
 
   // Seed machinery
   const sampleMachinery = [
