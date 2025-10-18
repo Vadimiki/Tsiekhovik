@@ -28,7 +28,7 @@ export function Header({ onChatOpen, onMenuToggle }: HeaderProps) {
 
           <Link href="/" data-testid="link-home">
             <div className="flex items-center gap-3 hover-elevate active-elevate-2 rounded-md px-2 py-1">
-              <img src={logoUrl} alt="ЦЕХОВИК" className="h-[42px] w-auto brightness-125" />
+              <img src={logoUrl} alt="ЦЕХОВИК" className="h-[46px] w-auto brightness-125" />
               <span className="hidden sm:block text-xl font-bold tracking-tight">ЦЕХОВИК</span>
             </div>
           </Link>
