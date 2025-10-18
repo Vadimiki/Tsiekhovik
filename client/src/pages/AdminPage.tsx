@@ -102,6 +102,23 @@ export function AdminPage() {
     setIsCheckingAuth(false);
   };
 
+  const handleLogout = async () => {
+    try {
+      await apiRequest("POST", "/api/auth/logout", undefined);
+      setIsAuthenticated(false);
+      toast({
+        title: "Вы вышли из системы",
+        description: "До свидания!",
+      });
+    } catch (error) {
+      toast({
+        title: "Ошибка",
+        description: "Не удалось выйти из системы",
+        variant: "destructive",
+      });
+    }
+  };
+
   // Show loading state while checking auth
   if (isCheckingAuth) {
     return (
@@ -122,13 +139,22 @@ export function AdminPage() {
   return (
     <div className="flex-1 overflow-y-auto">
       <div className="max-w-7xl mx-auto p-6 space-y-6">
-        <div>
-          <h1 className="text-4xl font-bold tracking-tight" data-testid="text-page-title">
-            Админ-панель
-          </h1>
-          <p className="text-muted-foreground mt-2">
-            Управление каталогом станков и новостями
-          </p>
+        <div className="flex justify-between items-center">
+          <div>
+            <h1 className="text-4xl font-bold tracking-tight" data-testid="text-page-title">
+              Панель управления
+            </h1>
+            <p className="text-muted-foreground mt-2">
+              Управление каталогом станков и новостями
+            </p>
+          </div>
+          <Button
+            variant="outline"
+            onClick={handleLogout}
+            data-testid="button-logout"
+          >
+            Выход
+          </Button>
         </div>
 
         <Tabs defaultValue="machinery" className="space-y-6">
