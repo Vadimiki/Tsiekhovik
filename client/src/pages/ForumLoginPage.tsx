@@ -120,7 +120,7 @@ export default function ForumLoginPage() {
           <div className="inline-flex items-center gap-2 mb-4">
             <MessageSquare className="h-10 w-10 text-primary" />
           </div>
-          <h1 className="text-3xl font-bold tracking-tight mb-2">Форум STQ</h1>
+          <h1 className="text-3xl font-bold tracking-tight mb-2">Форум ЦЕХОВИК</h1>
           <p className="text-muted-foreground">
             Войдите или зарегистрируйтесь для доступа к форуму
           </p>

@@ -1,8 +1,8 @@
-# STQ - Промышленное оборудование и станки
+# ЦЕХОВИК - Промышленное оборудование и станки
 
 ## Overview
 
-STQ is a modern web platform designed for the sale of industrial machinery and equipment. The application features a comprehensive catalog with 21 equipment categories, an intelligent machine comparison system, an AI consultant powered by OpenAI, and a robust admin panel with authentication. The platform aims to streamline the process of browsing, selecting, and inquiring about industrial equipment for customers, while providing administrators with powerful tools for content management and customer request tracking.
+ЦЕХОВИК is a modern web platform designed for the sale of industrial machinery and equipment. The application features a comprehensive catalog with 21 equipment categories, an intelligent machine comparison system, an AI consultant powered by OpenAI, and a robust admin panel with authentication. The platform aims to streamline the process of browsing, selecting, and inquiring about industrial equipment for customers, while providing administrators with powerful tools for content management and customer request tracking.
 
 ## User Preferences
 

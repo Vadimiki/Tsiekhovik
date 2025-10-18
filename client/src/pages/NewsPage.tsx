@@ -33,7 +33,7 @@ export function NewsPage() {
             Новости
           </h1>
           <p className="text-muted-foreground mt-2">
-            Последние новости и обновления STQ
+            Последние новости и обновления ЦЕХОВИК
           </p>
         </div>
 

@@ -1,4 +1,4 @@
-# STQ Machinery Sales Platform - Design Guidelines
+# ЦЕХОВИК Machinery Sales Platform - Design Guidelines
 
 ## Design Approach
 **Industrial Brutalist Aesthetic** - Drawing inspiration from industrial equipment catalogs and modern B2B platforms, with a focus on functionality, technical precision, and professional credibility. The design emphasizes raw materials, bold typography, and utilitarian elements that resonate with the machinery industry.
@@ -65,7 +65,7 @@ Use Tailwind units: **2, 4, 6, 8, 12, 16, 20** for consistent rhythm
 ## Component Library
 
 ### Navigation
-- **Header**: Fixed dark header with STQ logo (left), category navigation (center), admin/chat buttons (right)
+- **Header**: Fixed dark header with ЦЕХОВИК logo (left), category navigation (center), admin/chat buttons (right)
 - Height: h-16 to h-20
 - Background: backdrop-blur with bg-neutral-950/90
 - Border: border-b border-neutral-800

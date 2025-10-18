@@ -21,7 +21,7 @@ export function ChatWidget({ isOpen, onClose }: ChatWidgetProps) {
   const [messages, setMessages] = useState<Message[]>([
     {
       role: "assistant",
-      content: "Здравствуйте! Я AI-консультант STQ. Помогу вам выбрать идеальное оборудование для вашего бизнеса. Расскажите, какие задачи вы планируете решать?",
+      content: "Здравствуйте! Я AI-консультант ЦЕХОВИК. Помогу вам выбрать идеальное оборудование для вашего бизнеса. Расскажите, какие задачи вы планируете решать?",
     },
   ]);
   const [input, setInput] = useState("");
@@ -93,7 +93,7 @@ export function ChatWidget({ isOpen, onClose }: ChatWidgetProps) {
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3 border-b border-card-border flex-shrink-0">
             <div className="flex items-center gap-2">
               <Bot className="h-5 w-5 text-primary" />
-              <CardTitle className="text-lg">AI Консультант STQ</CardTitle>
+              <CardTitle className="text-lg">AI Консультант ЦЕХОВИК</CardTitle>
             </div>
             <Button
               size="icon"
