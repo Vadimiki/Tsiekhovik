@@ -29,15 +29,25 @@ export function ChatWidget({ isOpen, onClose }: ChatWidgetProps) {
 
   const sendMutation = useMutation({
     mutationFn: async (userMessages: Message[]) => {
+      // Filter out any messages with null/empty content before sending
+      const validMessages = userMessages.filter(m => m.content && m.content.trim());
       const response = await apiRequest("POST", "/api/chat", {
-        messages: userMessages,
+        messages: validMessages,
       });
-      return response;
+      return await response.json();
     },
     onSuccess: (data: any) => {
+      const responseContent = data?.response || "Извините, произошла ошибка. Попробуйте еще раз.";
       setMessages((prev) => [
         ...prev,
-        { role: "assistant", content: data.response },
+        { role: "assistant", content: responseContent },
+      ]);
+    },
+    onError: (error: any) => {
+      console.error("Chat error:", error);
+      setMessages((prev) => [
+        ...prev,
+        { role: "assistant", content: "Извините, сервис временно недоступен. Пожалуйста, попробуйте позже или свяжитесь с нами по WhatsApp: +7 918 001-00-07" },
       ]);
     },
   });
