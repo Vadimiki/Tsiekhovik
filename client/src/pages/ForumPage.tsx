@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { Link } from "wouter";
-import { apiRequest, queryClient } from "@/lib/queryClient";
+import { Link, useLocation } from "wouter";
+import { apiRequest, queryClient, getQueryFn } from "@/lib/queryClient";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -13,12 +13,33 @@ import type { ForumTopic } from "@shared/schema";
 
 export default function ForumPage() {
   const { toast } = useToast();
+  const [, setLocation] = useLocation();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
 
+  // Check authentication
+  const { data: user, isLoading: isAuthLoading } = useQuery({
+    queryKey: ["/api/auth/me"],
+    queryFn: getQueryFn({ on401: "returnNull" }),
+    retry: false,
+  });
+
+  // Redirect to admin/login if not authenticated
+  useEffect(() => {
+    if (!isAuthLoading && !user) {
+      toast({
+        title: "Требуется авторизация",
+        description: "Для доступа к форуму необходимо войти в систему",
+        variant: "destructive",
+      });
+      setLocation("/admin");
+    }
+  }, [user, isAuthLoading, setLocation, toast]);
+
   const { data: topics, isLoading } = useQuery<ForumTopic[]>({
     queryKey: ["/api/forum/topics"],
+    enabled: !!user,
   });
 
   const createTopicMutation = useMutation({
@@ -57,7 +78,7 @@ export default function ForumPage() {
     createTopicMutation.mutate({ title, content });
   };
 
-  if (isLoading) {
+  if (isAuthLoading || isLoading || !user) {
     return (
       <div className="container max-w-4xl mx-auto p-6">
         <div className="text-center text-muted-foreground">Загрузка...</div>

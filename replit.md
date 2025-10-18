@@ -36,7 +36,7 @@ The platform employs a brutalist minimalist design with a dark color scheme (bla
   - Topic creation and discussion threads
   - Soft-delete moderation (topics/posts marked as deleted but preserved in database)
   - Admin moderation capabilities (block/unblock users, delete topics/posts)
-  - Authentication-gated access (forum only visible to logged-in users)
+  - **Authentication-gated access**: Clicking "Форум" redirects unauthenticated users to login page with notification. Only registered users can view and participate in forum discussions.
 
 ### System Design Choices
 The project is structured into `client`, `server`, and `shared` directories. The `server` handles API endpoints for authentication, machinery, news, inquiries, and AI chat. The `shared` directory defines data models and types using Drizzle ORM for a unified schema.

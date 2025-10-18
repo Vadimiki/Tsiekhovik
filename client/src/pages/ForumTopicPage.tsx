@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { useRoute, Link } from "wouter";
-import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useRoute, Link, useLocation } from "wouter";
+import { apiRequest, queryClient, getQueryFn } from "@/lib/queryClient";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -12,12 +12,32 @@ import type { ForumTopic, ForumPost } from "@shared/schema";
 export default function ForumTopicPage() {
   const { toast } = useToast();
   const [, params] = useRoute("/forum/:id");
+  const [, setLocation] = useLocation();
   const topicId = params?.id;
   const [replyContent, setReplyContent] = useState("");
 
+  // Check authentication
+  const { data: user, isLoading: isAuthLoading } = useQuery({
+    queryKey: ["/api/auth/me"],
+    queryFn: getQueryFn({ on401: "returnNull" }),
+    retry: false,
+  });
+
+  // Redirect to admin/login if not authenticated
+  useEffect(() => {
+    if (!isAuthLoading && !user) {
+      toast({
+        title: "Требуется авторизация",
+        description: "Для доступа к форуму необходимо войти в систему",
+        variant: "destructive",
+      });
+      setLocation("/admin");
+    }
+  }, [user, isAuthLoading, setLocation, toast]);
+
   const { data: topic } = useQuery<ForumTopic>({
     queryKey: ["/api/forum/topics", topicId],
-    enabled: !!topicId,
+    enabled: !!topicId && !!user,
   });
 
   const { data: posts, isLoading } = useQuery<ForumPost[]>({
@@ -29,7 +49,7 @@ export default function ForumTopicPage() {
       if (!response.ok) throw new Error("Failed to fetch posts");
       return response.json();
     },
-    enabled: !!topicId,
+    enabled: !!topicId && !!user,
   });
 
   const createPostMutation = useMutation({
@@ -66,7 +86,7 @@ export default function ForumTopicPage() {
     createPostMutation.mutate({ content: replyContent });
   };
 
-  if (!topic) {
+  if (isAuthLoading || !user || !topic) {
     return (
       <div className="container max-w-4xl mx-auto p-6">
         <div className="text-center text-muted-foreground">Загрузка...</div>
