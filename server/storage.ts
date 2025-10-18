@@ -13,6 +13,8 @@ import {
   type InsertForumPost,
   type Review,
   type InsertReview,
+  type PushSubscription,
+  type InsertPushSubscription,
   machinery as machineryTable,
   news as newsTable,
   users as usersTable,
@@ -20,6 +22,7 @@ import {
   forumTopics as forumTopicsTable,
   forumPosts as forumPostsTable,
   reviews as reviewsTable,
+  pushSubscriptions as pushSubscriptionsTable,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and } from "drizzle-orm";
@@ -72,6 +75,11 @@ export interface IStorage {
   approveReview(id: string): Promise<boolean>;
   deleteReview(id: string): Promise<boolean>;
   getAllReviews(): Promise<Review[]>;
+
+  // Push Subscriptions
+  createPushSubscription(subscription: InsertPushSubscription & { userId?: string }): Promise<PushSubscription>;
+  getAllPushSubscriptions(): Promise<PushSubscription[]>;
+  deletePushSubscription(endpoint: string): Promise<boolean>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -289,6 +297,40 @@ export class DatabaseStorage implements IStorage {
   async getAllReviews(): Promise<Review[]> {
     const result = await db.select().from(reviewsTable).orderBy(desc(reviewsTable.createdAt));
     return result;
+  }
+
+  // Push Subscriptions
+  async createPushSubscription(insertSubscription: InsertPushSubscription & { userId?: string }): Promise<PushSubscription> {
+    try {
+      const [subscription] = await db
+        .insert(pushSubscriptionsTable)
+        .values(insertSubscription)
+        .onConflictDoUpdate({
+          target: pushSubscriptionsTable.endpoint,
+          set: {
+            p256dh: insertSubscription.p256dh,
+            auth: insertSubscription.auth,
+            userId: insertSubscription.userId,
+          },
+        })
+        .returning();
+      return subscription;
+    } catch (error) {
+      console.error('Error creating push subscription:', error);
+      throw error;
+    }
+  }
+
+  async getAllPushSubscriptions(): Promise<PushSubscription[]> {
+    const result = await db.select().from(pushSubscriptionsTable);
+    return result;
+  }
+
+  async deletePushSubscription(endpoint: string): Promise<boolean> {
+    const result = await db
+      .delete(pushSubscriptionsTable)
+      .where(eq(pushSubscriptionsTable.endpoint, endpoint));
+    return result.rowCount !== null && result.rowCount > 0;
   }
 }
 

@@ -8,7 +8,8 @@ import {
   insertUserSchema,
   insertForumTopicSchema,
   insertForumPostSchema,
-  insertReviewSchema
+  insertReviewSchema,
+  insertPushSubscriptionSchema
 } from "@shared/schema";
 import multer from "multer";
 import path from "path";
@@ -16,6 +17,7 @@ import { mkdir } from "fs/promises";
 import { existsSync } from "fs";
 import passport from "passport";
 import { hashPassword, isAuthenticated, hasRole } from "./auth";
+import { getPublicVapidKey, sendPushToAllSubscribers } from "./push-notifications";
 
 // Lazy load OpenAI to avoid startup errors if package is missing
 let openai: any = null;
@@ -256,6 +258,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const validated = insertNewsSchema.parse(req.body);
       const news = await storage.createNews(validated);
+      
+      // Send push notifications to all subscribers
+      sendPushToAllSubscribers({
+        title: "Новая новость на ЦЕХОВИК",
+        body: news.title,
+        url: "/news",
+      }).catch((error) => {
+        console.error("Error sending push notifications:", error);
+      });
+      
       res.status(201).json(news);
     } catch (error) {
       res.status(400).json({ error: "Invalid news data" });
@@ -579,6 +591,47 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Delete review error:", error);
       res.status(500).json({ error: "Failed to delete review" });
+    }
+  });
+
+  // Push notification endpoints
+  app.get("/api/push/vapid-key", (req, res) => {
+    res.json({ publicKey: getPublicVapidKey() });
+  });
+
+  app.post("/api/push/subscribe", async (req, res) => {
+    try {
+      const validated = insertPushSubscriptionSchema.parse(req.body);
+      const userId = req.user ? (req.user as any).id : undefined;
+      
+      const subscription = await storage.createPushSubscription({
+        ...validated,
+        userId,
+      });
+      
+      res.status(201).json({ message: "Subscribed to push notifications", subscription });
+    } catch (error) {
+      console.error("Push subscribe error:", error);
+      res.status(500).json({ error: "Failed to subscribe to push notifications" });
+    }
+  });
+
+  app.post("/api/push/unsubscribe", async (req, res) => {
+    try {
+      const { endpoint } = req.body;
+      if (!endpoint) {
+        return res.status(400).json({ error: "Endpoint is required" });
+      }
+      
+      const success = await storage.deletePushSubscription(endpoint);
+      if (!success) {
+        return res.status(404).json({ error: "Subscription not found" });
+      }
+      
+      res.json({ message: "Unsubscribed from push notifications" });
+    } catch (error) {
+      console.error("Push unsubscribe error:", error);
+      res.status(500).json({ error: "Failed to unsubscribe from push notifications" });
     }
   });
 

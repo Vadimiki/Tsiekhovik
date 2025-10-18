@@ -2,6 +2,7 @@ import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Menu, Settings, MessageCircle } from "lucide-react";
 import logoUrl from "@assets/ЛОГОТИП ЦЕХОВИК_1760818472499.png";
+import { PushNotificationManager } from "@/components/PushNotificationManager";
 
 interface HeaderProps {
   onChatOpen: () => void;
@@ -82,6 +83,7 @@ export function Header({ onChatOpen, onMenuToggle }: HeaderProps) {
             <MessageCircle className="h-5 w-5" />
             <span className="hidden md:inline">Задать вопрос</span>
           </Button>
+          <PushNotificationManager />
           <Link href="/admin">
             <Button
               size="icon"
