@@ -99,6 +99,16 @@ export function MachineryDetailPage() {
   };
 
   const hasImages = machinery.images && machinery.images.length > 0;
+  const hasVideo = machinery.videoUrl && machinery.videoUrl.length > 0;
+  
+  // Combine images and video for unified carousel
+  const mediaItems = [];
+  if (hasImages && machinery.images) {
+    mediaItems.push(...machinery.images.map((img, idx) => ({ type: 'image', src: img, index: idx })));
+  }
+  if (hasVideo) {
+    mediaItems.push({ type: 'video', src: machinery.videoUrl, index: -1 });
+  }
 
   return (
     <div className="flex-1 overflow-y-auto">
@@ -111,30 +121,38 @@ export function MachineryDetailPage() {
         </Link>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          {/* Left: Images Gallery */}
+          {/* Left: Media Gallery (Images + Video) */}
           <div className="space-y-4">
-            {hasImages && machinery.images ? (
-              machinery.images.length === 1 ? (
+            {mediaItems.length > 0 ? (
+              mediaItems.length === 1 ? (
                 <div className="aspect-square w-full overflow-hidden rounded-lg bg-muted">
-                  <img
-                    src={machinery.images[0]}
-                    alt={machinery.name}
-                    className="w-full h-full object-cover"
-                    data-testid="img-machinery-detail"
-                  />
+                  {mediaItems[0].type === 'image' ? (
+                    <img
+                      src={mediaItems[0].src}
+                      alt={machinery.name}
+                      className="w-full h-full object-cover"
+                      data-testid="img-machinery-detail"
+                    />
+                  ) : (
+                    <VideoPlayer videoUrl={mediaItems[0].src} />
+                  )}
                 </div>
               ) : (
                 <Carousel className="w-full">
                   <CarouselContent>
-                    {machinery.images.map((image, index) => (
+                    {mediaItems.map((item, index) => (
                       <CarouselItem key={index}>
                         <div className="aspect-square w-full overflow-hidden rounded-lg bg-muted">
-                          <img
-                            src={image}
-                            alt={`${machinery.name} - изображение ${index + 1}`}
-                            className="w-full h-full object-cover"
-                            data-testid={`img-machinery-${index}`}
-                          />
+                          {item.type === 'image' ? (
+                            <img
+                              src={item.src}
+                              alt={`${machinery.name} - изображение ${item.index + 1}`}
+                              className="w-full h-full object-cover"
+                              data-testid={`img-machinery-${item.index}`}
+                            />
+                          ) : (
+                            <VideoPlayer videoUrl={item.src} />
+                          )}
                         </div>
                       </CarouselItem>
                     ))}
@@ -146,17 +164,6 @@ export function MachineryDetailPage() {
             ) : (
               <div className="aspect-square w-full rounded-lg bg-muted flex items-center justify-center">
                 <FileText className="h-24 w-24 text-muted-foreground" />
-              </div>
-            )}
-
-            {/* Video Player */}
-            {machinery.videoUrl && (
-              <div className="space-y-2">
-                <h3 className="text-lg font-semibold flex items-center gap-2">
-                  <Play className="h-5 w-5" />
-                  Видео-обзор
-                </h3>
-                <VideoPlayer videoUrl={machinery.videoUrl} />
               </div>
             )}
           </div>
