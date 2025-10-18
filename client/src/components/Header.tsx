@@ -27,7 +27,7 @@ export function Header({ onChatOpen, onMenuToggle }: HeaderProps) {
 
           <Link href="/" data-testid="link-home">
             <div className="flex items-center gap-3 hover-elevate active-elevate-2 rounded-md px-2 py-1">
-              <img src={logoUrl} alt="ЦЕХОВИК" className="h-10 w-auto" />
+              <img src={logoUrl} alt="ЦЕХОВИК" className="h-10 w-auto brightness-125" />
               <span className="hidden sm:block text-xl font-bold tracking-tight">ЦЕХОВИК</span>
             </div>
           </Link>
@@ -74,13 +74,13 @@ export function Header({ onChatOpen, onMenuToggle }: HeaderProps) {
 
         <div className="flex items-center gap-2">
           <Button
-            size="icon"
-            variant="outline"
             onClick={onChatOpen}
-            className="relative animate-pulse-gentle"
+            variant="outline"
+            className="relative animate-pulse-green gap-2"
             data-testid="button-chat-open"
           >
             <MessageCircle className="h-5 w-5" />
+            <span className="hidden md:inline">Задать вопрос</span>
           </Button>
           <Link href="/admin">
             <Button

@@ -18,14 +18,14 @@ import ForumTopicPage from "@/pages/ForumTopicPage";
 import ForumLoginPage from "@/pages/ForumLoginPage";
 import NotFound from "@/pages/not-found";
 
-function Router({ selectedCategory }: { selectedCategory: string | null }) {
+function Router({ selectedCategory, onChatOpen }: { selectedCategory: string | null; onChatOpen: () => void }) {
   return (
     <Switch>
       <Route path="/">
         <CatalogPage selectedCategory={selectedCategory} />
       </Route>
       <Route path="/machinery/:id">
-        <MachineryDetailPage />
+        <MachineryDetailPage onChatOpen={onChatOpen} />
       </Route>
       <Route path="/news">
         <NewsPage />
@@ -67,7 +67,7 @@ function App() {
             />
 
             <main className="flex-1 overflow-y-auto pb-16 md:pb-0">
-              <Router selectedCategory={selectedCategory} />
+              <Router selectedCategory={selectedCategory} onChatOpen={() => setChatOpen(true)} />
             </main>
           </div>
 

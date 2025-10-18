@@ -16,7 +16,7 @@ import {
 } from "@/components/ui/carousel";
 import { RequestInvoiceModal } from "@/components/RequestInvoiceModal";
 import { RequestProposalModal } from "@/components/RequestProposalModal";
-import { ArrowLeft, Download, FileText, Star, Play } from "lucide-react";
+import { ArrowLeft, Download, FileText, Star, Play, MessageCircle } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
@@ -62,7 +62,11 @@ function VideoPlayer({ videoUrl }: { videoUrl: string }) {
   );
 }
 
-export function MachineryDetailPage() {
+interface MachineryDetailPageProps {
+  onChatOpen?: () => void;
+}
+
+export function MachineryDetailPage({ onChatOpen }: MachineryDetailPageProps) {
   const { id } = useParams();
   const { toast } = useToast();
   const [invoiceOpen, setInvoiceOpen] = useState(false);
@@ -269,6 +273,18 @@ export function MachineryDetailPage() {
                 Запросить коммерческое предложение
               </Button>
             </div>
+
+            {onChatOpen && (
+              <Button
+                variant="outline"
+                onClick={onChatOpen}
+                className="w-full animate-pulse-green gap-2"
+                data-testid="button-chat-assistant"
+              >
+                <MessageCircle className="h-5 w-5" />
+                <span>Задать вопрос AI-консультанту</span>
+              </Button>
+            )}
           </div>
         </div>
 

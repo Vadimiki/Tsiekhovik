@@ -26,12 +26,13 @@ export function RequestInvoiceModal({
   const [clientName, setClientName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
+  const [inn, setInn] = useState("");
   const [comment, setComment] = useState("");
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
-    const message = `Здравствуйте! Запрашиваю счет на оборудование:\n\nНазвание: ${machineryName}\nИмя: ${clientName}\nТелефон: ${phone}\nEmail: ${email}\n${comment ? `Комментарий: ${comment}` : ""}`;
+    const message = `Здравствуйте! Запрашиваю счет на оборудование:\n\nНазвание: ${machineryName}\nИмя: ${clientName}\nТелефон: ${phone}\nEmail: ${email}\nИНН: ${inn}\n${comment ? `Комментарий: ${comment}` : ""}`;
 
     const whatsappUrl = `https://wa.me/79180010007?text=${encodeURIComponent(message)}`;
     window.open(whatsappUrl, "_blank");
@@ -41,6 +42,7 @@ export function RequestInvoiceModal({
     setClientName("");
     setPhone("");
     setEmail("");
+    setInn("");
     setComment("");
   };
 
@@ -90,6 +92,21 @@ export function RequestInvoiceModal({
               required
               placeholder="email@example.com"
               data-testid="input-invoice-email"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="invoice-inn">ИНН</Label>
+            <Input
+              id="invoice-inn"
+              value={inn}
+              onChange={(e) => setInn(e.target.value)}
+              required
+              placeholder="1234567890"
+              pattern="[0-9]{10,12}"
+              minLength={10}
+              maxLength={12}
+              data-testid="input-invoice-inn"
             />
           </div>
 
