@@ -31,6 +31,12 @@ The platform employs a brutalist minimalist design with a dark color scheme (bla
 - **Inquiry System**: Allows clients to request commercial offers.
 - **Admin Panel**: Provides full CRUD operations for machinery and news, user authentication with bcrypt and session management, and role-based access control.
 - **AI Consultant**: An AI-powered chatbot assists users in selecting equipment.
+- **Forum System**: A discussion platform for registered users to create topics and posts. Features include:
+  - Extended registration requiring email (unique), phone, and GDPR consent
+  - Topic creation and discussion threads
+  - Soft-delete moderation (topics/posts marked as deleted but preserved in database)
+  - Admin moderation capabilities (block/unblock users, delete topics/posts)
+  - Authentication-gated access (forum only visible to logged-in users)
 
 ### System Design Choices
 The project is structured into `client`, `server`, and `shared` directories. The `server` handles API endpoints for authentication, machinery, news, inquiries, and AI chat. The `shared` directory defines data models and types using Drizzle ORM for a unified schema.
