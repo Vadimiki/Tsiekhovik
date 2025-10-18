@@ -59,7 +59,7 @@ export function CategorySidebar({
               }}
               data-testid="button-category-all"
             >
-              <span className="text-sm font-medium">Все категории</span>
+              <span className="text-sm font-medium whitespace-normal break-words">Все категории</span>
             </Button>
 
             <div className="pt-2 space-y-1">
@@ -74,7 +74,7 @@ export function CategorySidebar({
                   }}
                   data-testid={`button-category-${index}`}
                 >
-                  <span className="text-sm leading-tight">{category}</span>
+                  <span className="text-sm leading-tight whitespace-normal break-words">{category}</span>
                 </Button>
               ))}
             </div>
