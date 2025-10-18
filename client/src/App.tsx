@@ -6,6 +6,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Header } from "@/components/Header";
 import { CategorySidebar } from "@/components/CategorySidebar";
+import { BottomNavigation } from "@/components/BottomNavigation";
 import { ChatWidget } from "@/components/ChatWidget";
 import { CatalogPage } from "@/pages/CatalogPage";
 import { MachineryDetailPage } from "@/pages/MachineryDetailPage";
@@ -65,11 +66,12 @@ function App() {
               onClose={() => setSidebarOpen(false)}
             />
 
-            <main className="flex-1 overflow-hidden">
+            <main className="flex-1 overflow-hidden pb-16 md:pb-0">
               <Router selectedCategory={selectedCategory} />
             </main>
           </div>
 
+          <BottomNavigation />
           <ChatWidget isOpen={chatOpen} onClose={() => setChatOpen(false)} />
         </div>
         <Toaster />
