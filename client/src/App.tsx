@@ -12,6 +12,8 @@ import { MachineryDetailPage } from "@/pages/MachineryDetailPage";
 import { NewsPage } from "@/pages/NewsPage";
 import { ServicesPage } from "@/pages/ServicesPage";
 import { AdminPage } from "@/pages/AdminPage";
+import ForumPage from "@/pages/ForumPage";
+import ForumTopicPage from "@/pages/ForumTopicPage";
 import NotFound from "@/pages/not-found";
 
 function Router({ selectedCategory }: { selectedCategory: string | null }) {
@@ -29,6 +31,8 @@ function Router({ selectedCategory }: { selectedCategory: string | null }) {
       <Route path="/services">
         <ServicesPage />
       </Route>
+      <Route path="/forum" component={ForumPage} />
+      <Route path="/forum/:id" component={ForumTopicPage} />
       <Route path="/admin">
         <AdminPage />
       </Route>

@@ -1,7 +1,14 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertMachinerySchema, insertNewsSchema, insertInquirySchema, insertUserSchema } from "@shared/schema";
+import { 
+  insertMachinerySchema, 
+  insertNewsSchema, 
+  insertInquirySchema, 
+  insertUserSchema,
+  insertForumTopicSchema,
+  insertForumPostSchema 
+} from "@shared/schema";
 import multer from "multer";
 import path from "path";
 import { mkdir } from "fs/promises";
@@ -70,11 +77,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: "Пользователь с таким именем уже существует" });
       }
 
+      // Check if email already exists
+      if (validated.email) {
+        const existingEmail = await storage.getUserByEmail(validated.email);
+        if (existingEmail) {
+          return res.status(400).json({ error: "Пользователь с таким email уже существует" });
+        }
+      }
+
       // Hash password and create user - always default to viewer role
       const hashedPassword = await hashPassword(validated.password);
       const user = await storage.createUser({
         username: validated.username,
         password: hashedPassword,
+        email: validated.email,
+        phone: validated.phone,
+        gdprConsent: validated.gdprConsent,
         role: "viewer", // Always create new users as viewers
       });
 
@@ -351,6 +369,143 @@ export async function registerRoutes(app: Express): Promise<Server> {
         error: "Failed to process chat message",
         response: "Извините, сервис временно недоступен. Пожалуйста, попробуйте позже.",
       });
+    }
+  });
+
+  // Forum Topics endpoints
+  app.get("/api/forum/topics", isAuthenticated, async (req, res) => {
+    try {
+      const topics = await storage.getAllForumTopics();
+      res.json(topics);
+    } catch (error) {
+      console.error("Get forum topics error:", error);
+      res.status(500).json({ error: "Failed to get forum topics" });
+    }
+  });
+
+  app.get("/api/forum/topics/:id", isAuthenticated, async (req, res) => {
+    try {
+      const topic = await storage.getForumTopicById(req.params.id);
+      if (!topic) {
+        return res.status(404).json({ error: "Topic not found" });
+      }
+      res.json(topic);
+    } catch (error) {
+      console.error("Get forum topic error:", error);
+      res.status(500).json({ error: "Failed to get forum topic" });
+    }
+  });
+
+  app.post("/api/forum/topics", isAuthenticated, async (req, res) => {
+    try {
+      // Check if user is blocked
+      if (req.user?.blocked) {
+        return res.status(403).json({ error: "Ваш аккаунт заблокирован" });
+      }
+
+      const validated = insertForumTopicSchema.parse(req.body);
+      const topic = await storage.createForumTopic({
+        ...validated,
+        authorId: req.user!.id,
+      });
+      res.status(201).json(topic);
+    } catch (error) {
+      console.error("Create forum topic error:", error);
+      res.status(500).json({ error: "Failed to create forum topic" });
+    }
+  });
+
+  // Forum Posts endpoints
+  app.get("/api/forum/topics/:topicId/posts", isAuthenticated, async (req, res) => {
+    try {
+      const posts = await storage.getForumPostsByTopicId(req.params.topicId);
+      res.json(posts);
+    } catch (error) {
+      console.error("Get forum posts error:", error);
+      res.status(500).json({ error: "Failed to get forum posts" });
+    }
+  });
+
+  app.post("/api/forum/topics/:topicId/posts", isAuthenticated, async (req, res) => {
+    try {
+      // Check if user is blocked
+      if (req.user?.blocked) {
+        return res.status(403).json({ error: "Ваш аккаунт заблокирован" });
+      }
+
+      const validated = insertForumPostSchema.parse(req.body);
+      const post = await storage.createForumPost({
+        ...validated,
+        topicId: req.params.topicId,
+        authorId: req.user!.id,
+      });
+      res.status(201).json(post);
+    } catch (error) {
+      console.error("Create forum post error:", error);
+      res.status(500).json({ error: "Failed to create forum post" });
+    }
+  });
+
+  // Admin moderation endpoints
+  app.delete("/api/forum/topics/:id", isAuthenticated, hasRole("admin"), async (req, res) => {
+    try {
+      const success = await storage.softDeleteForumTopic(req.params.id);
+      if (!success) {
+        return res.status(404).json({ error: "Topic not found" });
+      }
+      res.json({ message: "Topic deleted successfully" });
+    } catch (error) {
+      console.error("Delete forum topic error:", error);
+      res.status(500).json({ error: "Failed to delete forum topic" });
+    }
+  });
+
+  app.delete("/api/forum/posts/:id", isAuthenticated, hasRole("admin"), async (req, res) => {
+    try {
+      const success = await storage.softDeleteForumPost(req.params.id);
+      if (!success) {
+        return res.status(404).json({ error: "Post not found" });
+      }
+      res.json({ message: "Post deleted successfully" });
+    } catch (error) {
+      console.error("Delete forum post error:", error);
+      res.status(500).json({ error: "Failed to delete forum post" });
+    }
+  });
+
+  app.get("/api/admin/users", isAuthenticated, hasRole("admin"), async (req, res) => {
+    try {
+      const users = await storage.getAllUsers();
+      res.json(users);
+    } catch (error) {
+      console.error("Get users error:", error);
+      res.status(500).json({ error: "Failed to get users" });
+    }
+  });
+
+  app.post("/api/admin/users/:id/block", isAuthenticated, hasRole("admin"), async (req, res) => {
+    try {
+      const success = await storage.blockUser(req.params.id);
+      if (!success) {
+        return res.status(404).json({ error: "User not found" });
+      }
+      res.json({ message: "User blocked successfully" });
+    } catch (error) {
+      console.error("Block user error:", error);
+      res.status(500).json({ error: "Failed to block user" });
+    }
+  });
+
+  app.post("/api/admin/users/:id/unblock", isAuthenticated, hasRole("admin"), async (req, res) => {
+    try {
+      const success = await storage.unblockUser(req.params.id);
+      if (!success) {
+        return res.status(404).json({ error: "User not found" });
+      }
+      res.json({ message: "User unblocked successfully" });
+    } catch (error) {
+      console.error("Unblock user error:", error);
+      res.status(500).json({ error: "Failed to unblock user" });
     }
   });
 

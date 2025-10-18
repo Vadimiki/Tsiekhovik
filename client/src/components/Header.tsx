@@ -60,6 +60,15 @@ export function Header({ onChatOpen, onMenuToggle }: HeaderProps) {
               Услуги
             </Button>
           </Link>
+          <Link href="/forum">
+            <Button
+              variant={location.startsWith("/forum") ? "secondary" : "ghost"}
+              size="sm"
+              data-testid="link-forum"
+            >
+              Форум
+            </Button>
+          </Link>
         </nav>
 
         <div className="flex items-center gap-2">

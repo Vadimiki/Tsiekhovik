@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, integer, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, integer, timestamp, boolean } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -39,15 +39,25 @@ export const users = pgTable("users", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   username: text("username").notNull().unique(),
   password: text("password").notNull(),
+  email: text("email").unique(), // Optional for backward compatibility with existing admin users
+  phone: text("phone"), // Optional for backward compatibility
   role: text("role").notNull().default("viewer"),
+  blocked: boolean("blocked").notNull().default(false),
+  gdprConsent: boolean("gdpr_consent").notNull().default(false),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
 export const insertUserSchema = createInsertSchema(users).omit({
   id: true,
   createdAt: true,
+  blocked: true, // Only admins can set blocked status
 }).extend({
   role: z.enum(userRoles).default("viewer"),
+  email: z.string().email("Некорректный email"),
+  phone: z.string().min(10, "Введите корректный номер телефона"),
+  gdprConsent: z.boolean().refine((val) => val === true, {
+    message: "Необходимо согласие на обработку персональных данных",
+  }),
 });
 
 export type InsertUser = z.infer<typeof insertUserSchema>;
@@ -129,3 +139,44 @@ export const chatMessages = pgTable("chat_messages", {
 });
 
 export type ChatMessage = typeof chatMessages.$inferSelect;
+
+// Forum topics
+export const forumTopics = pgTable("forum_topics", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  title: text("title").notNull(),
+  content: text("content").notNull(),
+  authorId: varchar("author_id").notNull(),
+  isDeleted: boolean("is_deleted").notNull().default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertForumTopicSchema = createInsertSchema(forumTopics).omit({
+  id: true,
+  createdAt: true,
+  isDeleted: true,
+  authorId: true, // Set by backend from req.user
+});
+
+export type InsertForumTopic = z.infer<typeof insertForumTopicSchema>;
+export type ForumTopic = typeof forumTopics.$inferSelect;
+
+// Forum posts (replies to topics)
+export const forumPosts = pgTable("forum_posts", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  topicId: varchar("topic_id").notNull(),
+  authorId: varchar("author_id").notNull(),
+  content: text("content").notNull(),
+  isDeleted: boolean("is_deleted").notNull().default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertForumPostSchema = createInsertSchema(forumPosts).omit({
+  id: true,
+  createdAt: true,
+  isDeleted: true,
+  authorId: true, // Set by backend from req.user
+  topicId: true, // Set by backend from route params
+});
+
+export type InsertForumPost = z.infer<typeof insertForumPostSchema>;
+export type ForumPost = typeof forumPosts.$inferSelect;

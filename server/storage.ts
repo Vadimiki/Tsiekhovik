@@ -7,18 +7,25 @@ import {
   type InsertNews,
   type Inquiry,
   type InsertInquiry,
+  type ForumTopic,
+  type InsertForumTopic,
+  type ForumPost,
+  type InsertForumPost,
   machinery as machineryTable,
   news as newsTable,
   users as usersTable,
   inquiries as inquiriesTable,
+  forumTopics as forumTopicsTable,
+  forumPosts as forumPostsTable,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc } from "drizzle-orm";
+import { eq, desc, and } from "drizzle-orm";
 
 export interface IStorage {
   // Users
   getUser(id: string): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
+  getUserByEmail(email: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
 
   // Machinery
@@ -39,6 +46,22 @@ export interface IStorage {
   // Inquiries
   getAllInquiries(): Promise<Inquiry[]>;
   createInquiry(inquiry: InsertInquiry): Promise<Inquiry>;
+
+  // Forum Topics
+  getAllForumTopics(): Promise<ForumTopic[]>;
+  getForumTopicById(id: string): Promise<ForumTopic | undefined>;
+  createForumTopic(topic: InsertForumTopic): Promise<ForumTopic>;
+  softDeleteForumTopic(id: string): Promise<boolean>;
+
+  // Forum Posts
+  getForumPostsByTopicId(topicId: string): Promise<ForumPost[]>;
+  createForumPost(post: InsertForumPost): Promise<ForumPost>;
+  softDeleteForumPost(id: string): Promise<boolean>;
+  
+  // User Management
+  blockUser(userId: string): Promise<boolean>;
+  unblockUser(userId: string): Promise<boolean>;
+  getAllUsers(): Promise<User[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -50,6 +73,11 @@ export class DatabaseStorage implements IStorage {
 
   async getUserByUsername(username: string): Promise<User | undefined> {
     const [user] = await db.select().from(usersTable).where(eq(usersTable.username, username));
+    return user || undefined;
+  }
+
+  async getUserByEmail(email: string): Promise<User | undefined> {
+    const [user] = await db.select().from(usersTable).where(eq(usersTable.email, email));
     return user || undefined;
   }
 
@@ -142,6 +170,82 @@ export class DatabaseStorage implements IStorage {
   async createInquiry(insertInquiry: InsertInquiry): Promise<Inquiry> {
     const [inquiry] = await db.insert(inquiriesTable).values(insertInquiry).returning();
     return inquiry;
+  }
+
+  // Forum Topics
+  async getAllForumTopics(): Promise<ForumTopic[]> {
+    const result = await db
+      .select()
+      .from(forumTopicsTable)
+      .where(eq(forumTopicsTable.isDeleted, false))
+      .orderBy(desc(forumTopicsTable.createdAt));
+    return result;
+  }
+
+  async getForumTopicById(id: string): Promise<ForumTopic | undefined> {
+    const [topic] = await db
+      .select()
+      .from(forumTopicsTable)
+      .where(and(eq(forumTopicsTable.id, id), eq(forumTopicsTable.isDeleted, false)));
+    return topic || undefined;
+  }
+
+  async createForumTopic(insertTopic: InsertForumTopic): Promise<ForumTopic> {
+    const [topic] = await db.insert(forumTopicsTable).values(insertTopic).returning();
+    return topic;
+  }
+
+  async softDeleteForumTopic(id: string): Promise<boolean> {
+    const result = await db
+      .update(forumTopicsTable)
+      .set({ isDeleted: true })
+      .where(eq(forumTopicsTable.id, id));
+    return result.rowCount !== null && result.rowCount > 0;
+  }
+
+  // Forum Posts
+  async getForumPostsByTopicId(topicId: string): Promise<ForumPost[]> {
+    const result = await db
+      .select()
+      .from(forumPostsTable)
+      .where(and(eq(forumPostsTable.topicId, topicId), eq(forumPostsTable.isDeleted, false)))
+      .orderBy(forumPostsTable.createdAt);
+    return result;
+  }
+
+  async createForumPost(insertPost: InsertForumPost): Promise<ForumPost> {
+    const [post] = await db.insert(forumPostsTable).values(insertPost).returning();
+    return post;
+  }
+
+  async softDeleteForumPost(id: string): Promise<boolean> {
+    const result = await db
+      .update(forumPostsTable)
+      .set({ isDeleted: true })
+      .where(eq(forumPostsTable.id, id));
+    return result.rowCount !== null && result.rowCount > 0;
+  }
+
+  // User Management
+  async blockUser(userId: string): Promise<boolean> {
+    const result = await db
+      .update(usersTable)
+      .set({ blocked: true })
+      .where(eq(usersTable.id, userId));
+    return result.rowCount !== null && result.rowCount > 0;
+  }
+
+  async unblockUser(userId: string): Promise<boolean> {
+    const result = await db
+      .update(usersTable)
+      .set({ blocked: false })
+      .where(eq(usersTable.id, userId));
+    return result.rowCount !== null && result.rowCount > 0;
+  }
+
+  async getAllUsers(): Promise<User[]> {
+    const result = await db.select().from(usersTable).orderBy(desc(usersTable.createdAt));
+    return result;
   }
 }
 
