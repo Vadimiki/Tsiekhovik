@@ -1,0 +1,118 @@
+import { sql } from "drizzle-orm";
+import { pgTable, text, varchar, integer, timestamp } from "drizzle-orm/pg-core";
+import { createInsertSchema } from "drizzle-zod";
+import { z } from "zod";
+
+// Categories - 21 predefined machinery categories
+export const categories = [
+  "СТАНКИ ДЛЯ ПРОИЗВОДСТВА МЕБЕЛИ",
+  "СТАНКИ ДЛЯ ЛЕСОПИЛЕНИЯ И ОБРАБОТКИ БРЕВНА",
+  "ДЕРЕВООБРАБАТЫВАЮЩИЕ СТАНКИ",
+  "СТАНКИ ДЛЯ МЕТАЛЛООБРАБОТКИ",
+  "ОБОРУДОВАНИЕ ДЛЯ ПРОИЗВОДСТВА БАГЕТА И РАМОЧНЫХ ФАСАДОВ",
+  "ЛАЗЕРНЫЕ СТАНКИ",
+  "ЛЕНТОЧНО-ПИЛЬНЫЕ СТАНКИ ДЛЯ МЯСА И РЫБЫ",
+  "НАШЕ ПРОИЗВОДСТВО",
+  "ПОКРАСОЧНЫЕ КАМЕРЫ",
+  "СТАНКИ ПО КАМНЮ С ЧПУ",
+  "СТАНКИ ДЛЯ ПЛАЗМЕННОЙ РЕЗКИ С ЧПУ",
+  "СТАНКИ ДЛЯ ПРОИЗВОДСТВА СТУЛЬЕВ И СТОЛОВ",
+  "СТАНКИ С ЧПУ ДЛЯ ОБРАБОТКИ КАРТОНА, КОЖИ, ТКАНЕВЫХ МАТЕРИАЛОВ, ПОРОЛОНА И ВСПЕНЕННОГО ПВХ",
+  "ЛАЗЕРНЫЕ МАРКИРОВЩИКИ",
+  "ПЫЛЕУЛАВЛИВАЮЩИЕ АГРЕГАТЫ",
+  "ВИЛОЧНЫЕ ПОГРУЗЧИКИ",
+  "КОМПРЕССОРЫ, ОСУШИТЕЛИ, РЕСИВЕРЫ",
+  "РЕЖУЩИЙ ИНСТРУМЕНТ И КОМПЛЕКТУЮЩИЕ",
+  "ЗАПЧАСТИ И КОМПЛЕКТУЮЩИЕ",
+  "СКИДКИ НА СТАНКИ",
+  "СТАНКИ Б/У"
+] as const;
+
+export type Category = typeof categories[number];
+
+// Admin users
+export const users = pgTable("users", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  username: text("username").notNull().unique(),
+  password: text("password").notNull(),
+});
+
+export const insertUserSchema = createInsertSchema(users).omit({
+  id: true,
+});
+
+export type InsertUser = z.infer<typeof insertUserSchema>;
+export type User = typeof users.$inferSelect;
+
+// Machinery/Equipment
+export const machinery = pgTable("machinery", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  category: text("category").notNull(),
+  description: text("description").notNull(),
+  specifications: text("specifications").notNull(), // JSON string of specs
+  rating: integer("rating").notNull().default(3), // 1-5 rating for comparison
+  imageUrl: text("image_url"),
+  proposalUrl: text("proposal_url"), // Commercial proposal file path
+  price: integer("price"), // Optional price in rubles
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertMachinerySchema = createInsertSchema(machinery).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertMachinery = z.infer<typeof insertMachinerySchema>;
+export type Machinery = typeof machinery.$inferSelect;
+
+// News articles
+export const news = pgTable("news", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  title: text("title").notNull(),
+  content: text("content").notNull(),
+  imageUrl: text("image_url"),
+  publishedAt: timestamp("published_at").defaultNow(),
+});
+
+export const insertNewsSchema = createInsertSchema(news).omit({
+  id: true,
+  publishedAt: true,
+});
+
+export type InsertNews = z.infer<typeof insertNewsSchema>;
+export type News = typeof news.$inferSelect;
+
+// Invoice/Quote inquiries
+export const inquiries = pgTable("inquiries", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  machineryId: varchar("machinery_id").notNull(),
+  machineryName: text("machinery_name").notNull(),
+  companyName: text("company_name").notNull(),
+  contactPerson: text("contact_person").notNull(),
+  email: text("email").notNull(),
+  phone: text("phone").notNull(),
+  inn: text("inn"), // Tax ID
+  address: text("address"),
+  message: text("message"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertInquirySchema = createInsertSchema(inquiries).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertInquiry = z.infer<typeof insertInquirySchema>;
+export type Inquiry = typeof inquiries.$inferSelect;
+
+// Chat messages for AI assistant
+export const chatMessages = pgTable("chat_messages", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  sessionId: text("session_id").notNull(),
+  role: text("role").notNull(), // 'user' | 'assistant'
+  content: text("content").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export type ChatMessage = typeof chatMessages.$inferSelect;

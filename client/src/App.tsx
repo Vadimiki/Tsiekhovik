@@ -1,0 +1,75 @@
+import { useState } from "react";
+import { Switch, Route } from "wouter";
+import { queryClient } from "./lib/queryClient";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { Toaster } from "@/components/ui/toaster";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { Header } from "@/components/Header";
+import { CategorySidebar } from "@/components/CategorySidebar";
+import { ChatWidget } from "@/components/ChatWidget";
+import { CatalogPage } from "@/pages/CatalogPage";
+import { MachineryDetailPage } from "@/pages/MachineryDetailPage";
+import { NewsPage } from "@/pages/NewsPage";
+import { ServicesPage } from "@/pages/ServicesPage";
+import { AdminPage } from "@/pages/AdminPage";
+import NotFound from "@/pages/not-found";
+
+function Router({ selectedCategory }: { selectedCategory: string | null }) {
+  return (
+    <Switch>
+      <Route path="/">
+        <CatalogPage selectedCategory={selectedCategory} />
+      </Route>
+      <Route path="/machinery/:id">
+        <MachineryDetailPage />
+      </Route>
+      <Route path="/news">
+        <NewsPage />
+      </Route>
+      <Route path="/services">
+        <ServicesPage />
+      </Route>
+      <Route path="/admin">
+        <AdminPage />
+      </Route>
+      <Route component={NotFound} />
+    </Switch>
+  );
+}
+
+function App() {
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [chatOpen, setChatOpen] = useState(false);
+
+  return (
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
+        <div className="flex flex-col h-screen bg-background text-foreground">
+          <Header
+            onChatOpen={() => setChatOpen(true)}
+            onMenuToggle={() => setSidebarOpen(!sidebarOpen)}
+          />
+
+          <div className="flex flex-1 overflow-hidden">
+            <CategorySidebar
+              selectedCategory={selectedCategory}
+              onCategorySelect={setSelectedCategory}
+              isOpen={sidebarOpen}
+              onClose={() => setSidebarOpen(false)}
+            />
+
+            <main className="flex-1 overflow-hidden">
+              <Router selectedCategory={selectedCategory} />
+            </main>
+          </div>
+
+          <ChatWidget isOpen={chatOpen} onClose={() => setChatOpen(false)} />
+        </div>
+        <Toaster />
+      </TooltipProvider>
+    </QueryClientProvider>
+  );
+}
+
+export default App;

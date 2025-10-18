@@ -1,0 +1,178 @@
+import { useState } from "react";
+import { useParams, Link } from "wouter";
+import { useQuery } from "@tanstack/react-query";
+import { type Machinery } from "@shared/schema";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { InquiryModal } from "@/components/InquiryModal";
+import { ArrowLeft, Download, FileText, Star } from "lucide-react";
+
+export function MachineryDetailPage() {
+  const { id } = useParams();
+  const [inquiryOpen, setInquiryOpen] = useState(false);
+
+  const { data: machinery, isLoading } = useQuery<Machinery>({
+    queryKey: ["/api/machinery", id],
+  });
+
+  if (isLoading) {
+    return (
+      <div className="flex-1 p-6">
+        <div className="max-w-5xl mx-auto space-y-6">
+          <div className="h-8 w-32 bg-card rounded animate-pulse" />
+          <div className="h-96 bg-card rounded-lg animate-pulse" />
+        </div>
+      </div>
+    );
+  }
+
+  if (!machinery) {
+    return (
+      <div className="flex-1 p-6">
+        <div className="max-w-5xl mx-auto text-center py-12">
+          <h2 className="text-2xl font-bold mb-4">Станок не найден</h2>
+          <Link href="/">
+            <Button>Вернуться к каталогу</Button>
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  const specifications = machinery.specifications
+    ? JSON.parse(machinery.specifications)
+    : {};
+
+  const getRatingColor = (rating: number) => {
+    if (rating >= 4) return "text-primary";
+    if (rating <= 2) return "text-destructive";
+    return "text-muted-foreground";
+  };
+
+  return (
+    <div className="flex-1 overflow-y-auto">
+      <div className="max-w-5xl mx-auto p-6 space-y-6">
+        <Link href="/">
+          <Button variant="ghost" size="sm" data-testid="button-back">
+            <ArrowLeft className="h-4 w-4 mr-2" />
+            К каталогу
+          </Button>
+        </Link>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          {/* Left: Image */}
+          <div className="space-y-4">
+            {machinery.imageUrl ? (
+              <div className="aspect-square w-full overflow-hidden rounded-lg bg-muted">
+                <img
+                  src={machinery.imageUrl}
+                  alt={machinery.name}
+                  className="w-full h-full object-cover"
+                  data-testid="img-machinery-detail"
+                />
+              </div>
+            ) : (
+              <div className="aspect-square w-full rounded-lg bg-muted flex items-center justify-center">
+                <FileText className="h-24 w-24 text-muted-foreground" />
+              </div>
+            )}
+          </div>
+
+          {/* Right: Details */}
+          <div className="space-y-6">
+            <div>
+              <Badge variant="outline" className="mb-3" data-testid="badge-category">
+                {machinery.category}
+              </Badge>
+              <h1 className="text-4xl font-bold tracking-tight mb-4" data-testid="text-machinery-name">
+                {machinery.name}
+              </h1>
+
+              <div className="flex items-center gap-3 mb-4">
+                <div className="flex items-center gap-1">
+                  {Array.from({ length: 5 }).map((_, i) => (
+                    <Star
+                      key={i}
+                      className={`h-5 w-5 ${i < machinery.rating ? getRatingColor(machinery.rating) : "text-muted"} ${i < machinery.rating ? "fill-current" : ""}`}
+                    />
+                  ))}
+                </div>
+                <span className={`text-lg font-medium ${getRatingColor(machinery.rating)}`} data-testid="text-rating">
+                  {machinery.rating}/5
+                </span>
+              </div>
+
+              {machinery.price && (
+                <div className="mb-6">
+                  <span className="text-3xl font-bold" data-testid="text-price">
+                    {machinery.price.toLocaleString('ru-RU')} ₽
+                  </span>
+                </div>
+              )}
+
+              <p className="text-muted-foreground leading-relaxed" data-testid="text-description">
+                {machinery.description}
+              </p>
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-3">
+              <Button
+                className="flex-1"
+                onClick={() => setInquiryOpen(true)}
+                data-testid="button-request-quote"
+              >
+                Запросить счет
+              </Button>
+              {machinery.proposalUrl && (
+                <Button
+                  variant="outline"
+                  className="flex-1"
+                  asChild
+                  data-testid="button-download-proposal"
+                >
+                  <a href={machinery.proposalUrl} download>
+                    <Download className="h-4 w-4 mr-2" />
+                    Скачать КП
+                  </a>
+                </Button>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Specifications */}
+        {Object.keys(specifications).length > 0 && (
+          <Card>
+            <CardHeader>
+              <CardTitle>Технические характеристики</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {Object.entries(specifications).map(([key, value]) => (
+                  <div
+                    key={key}
+                    className="flex justify-between items-start p-3 rounded-md bg-muted/50"
+                    data-testid={`spec-${key}`}
+                  >
+                    <span className="font-medium text-sm">{key}</span>
+                    <span className="text-sm text-muted-foreground text-right ml-4">
+                      {String(value)}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        )}
+      </div>
+
+      <InquiryModal
+        open={inquiryOpen}
+        onOpenChange={setInquiryOpen}
+        machineryId={machinery.id}
+        machineryName={machinery.name}
+      />
+    </div>
+  );
+}

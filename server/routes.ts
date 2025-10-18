@@ -1,0 +1,282 @@
+import type { Express } from "express";
+import { createServer, type Server } from "http";
+import { storage } from "./storage";
+import { insertMachinerySchema, insertNewsSchema, insertInquirySchema } from "@shared/schema";
+import multer from "multer";
+import path from "path";
+import { mkdir } from "fs/promises";
+import { existsSync } from "fs";
+
+// Lazy load OpenAI to avoid startup errors if package is missing
+let openai: any = null;
+async function getOpenAI() {
+  if (!openai) {
+    try {
+      const OpenAI = (await import("openai")).default;
+      openai = new OpenAI({
+        apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY,
+        baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
+      });
+    } catch (error) {
+      console.error("OpenAI package not installed:", error);
+      return null;
+    }
+  }
+  return openai;
+}
+
+// Setup multer for file uploads
+const uploadsDir = path.join(process.cwd(), "uploads");
+if (!existsSync(uploadsDir)) {
+  await mkdir(uploadsDir, { recursive: true });
+}
+
+const upload = multer({
+  storage: multer.diskStorage({
+    destination: uploadsDir,
+    filename: (req, file, cb) => {
+      const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
+      cb(null, file.fieldname + "-" + uniqueSuffix + path.extname(file.originalname));
+    },
+  }),
+  limits: {
+    fileSize: 10 * 1024 * 1024, // 10MB limit
+  },
+  fileFilter: (req, file, cb) => {
+    // Allow common document and image formats based on extension
+    // MIME types can vary, so we primarily check extensions
+    const allowedExtensions = /\.(pdf|doc|docx|jpg|jpeg|png|gif)$/i;
+    const extname = allowedExtensions.test(file.originalname);
+    
+    if (extname) {
+      cb(null, true);
+    } else {
+      cb(new Error("Only PDF, DOC, DOCX, and image files are allowed"));
+    }
+  },
+});
+
+export async function registerRoutes(app: Express): Promise<Server> {
+  // File upload endpoint for commercial proposals and images
+  app.post("/api/upload", upload.single("file"), async (req, res) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ error: "No file uploaded" });
+      }
+
+      const fileUrl = `/uploads/${req.file.filename}`;
+      res.json({
+        url: fileUrl,
+        filename: req.file.filename,
+        originalName: req.file.originalname,
+        size: req.file.size,
+      });
+    } catch (error) {
+      console.error("Upload error:", error);
+      res.status(500).json({ error: "Failed to upload file" });
+    }
+  });
+
+  // Machinery endpoints
+  app.get("/api/machinery", async (req, res) => {
+    try {
+      const machinery = await storage.getAllMachinery();
+      res.json(machinery);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch machinery" });
+    }
+  });
+
+  app.get("/api/machinery/:id", async (req, res) => {
+    try {
+      const machinery = await storage.getMachineryById(req.params.id);
+      if (!machinery) {
+        return res.status(404).json({ error: "Machinery not found" });
+      }
+      res.json(machinery);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch machinery" });
+    }
+  });
+
+  app.post("/api/machinery", async (req, res) => {
+    try {
+      const validated = insertMachinerySchema.parse(req.body);
+      const machinery = await storage.createMachinery(validated);
+      res.status(201).json(machinery);
+    } catch (error) {
+      res.status(400).json({ error: "Invalid machinery data" });
+    }
+  });
+
+  app.put("/api/machinery/:id", async (req, res) => {
+    try {
+      const validated = insertMachinerySchema.partial().parse(req.body);
+      const machinery = await storage.updateMachinery(req.params.id, validated);
+      if (!machinery) {
+        return res.status(404).json({ error: "Machinery not found" });
+      }
+      res.json(machinery);
+    } catch (error) {
+      res.status(400).json({ error: "Invalid machinery data" });
+    }
+  });
+
+  app.delete("/api/machinery/:id", async (req, res) => {
+    try {
+      const deleted = await storage.deleteMachinery(req.params.id);
+      if (!deleted) {
+        return res.status(404).json({ error: "Machinery not found" });
+      }
+      res.status(204).send();
+    } catch (error) {
+      res.status(500).json({ error: "Failed to delete machinery" });
+    }
+  });
+
+  // News endpoints
+  app.get("/api/news", async (req, res) => {
+    try {
+      const news = await storage.getAllNews();
+      res.json(news);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch news" });
+    }
+  });
+
+  app.get("/api/news/:id", async (req, res) => {
+    try {
+      const news = await storage.getNewsById(req.params.id);
+      if (!news) {
+        return res.status(404).json({ error: "News not found" });
+      }
+      res.json(news);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch news" });
+    }
+  });
+
+  app.post("/api/news", async (req, res) => {
+    try {
+      const validated = insertNewsSchema.parse(req.body);
+      const news = await storage.createNews(validated);
+      res.status(201).json(news);
+    } catch (error) {
+      res.status(400).json({ error: "Invalid news data" });
+    }
+  });
+
+  app.put("/api/news/:id", async (req, res) => {
+    try {
+      const validated = insertNewsSchema.partial().parse(req.body);
+      const news = await storage.updateNews(req.params.id, validated);
+      if (!news) {
+        return res.status(404).json({ error: "News not found" });
+      }
+      res.json(news);
+    } catch (error) {
+      res.status(400).json({ error: "Invalid news data" });
+    }
+  });
+
+  app.delete("/api/news/:id", async (req, res) => {
+    try {
+      const deleted = await storage.deleteNews(req.params.id);
+      if (!deleted) {
+        return res.status(404).json({ error: "News not found" });
+      }
+      res.status(204).send();
+    } catch (error) {
+      res.status(500).json({ error: "Failed to delete news" });
+    }
+  });
+
+  // Inquiry endpoints
+  app.post("/api/inquiries", async (req, res) => {
+    try {
+      const validated = insertInquirySchema.parse(req.body);
+      const inquiry = await storage.createInquiry(validated);
+      res.status(201).json(inquiry);
+    } catch (error) {
+      res.status(400).json({ error: "Invalid inquiry data" });
+    }
+  });
+
+  app.get("/api/inquiries", async (req, res) => {
+    try {
+      const inquiries = await storage.getAllInquiries();
+      res.json(inquiries);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch inquiries" });
+    }
+  });
+
+  // AI Chat endpoint
+  app.post("/api/chat", async (req, res) => {
+    try {
+      const { message, sessionId } = req.body;
+
+      if (!message || typeof message !== "string") {
+        return res.status(400).json({ error: "Message is required" });
+      }
+
+      const client = await getOpenAI();
+      
+      if (!client) {
+        // Fallback response when OpenAI is not available
+        return res.json({
+          response: "Здравствуйте! Я AI-консультант STQ. К сожалению, сервис временно недоступен. Пожалуйста, свяжитесь с нами напрямую для консультации по выбору оборудования. Мы специализируемся на промышленных станках для деревообработки, металлообработки, лазерной резки и многом другом.",
+        });
+      }
+
+      const systemPrompt = `Вы - AI-консультант компании STQ, которая продает промышленные станки и оборудование.
+Ваша задача - помогать клиентам выбрать подходящее оборудование из следующих категорий:
+
+1. Станки для производства мебели
+2. Станки для лесопиления и обработки бревна
+3. Деревообрабатывающие станки
+4. Станки для металлообработки
+5. Оборудование для производства багета и рамочных фасадов
+6. Лазерные станки
+7. Ленточно-пильные станки для мяса и рыбы
+8. Покрасочные камеры
+9. Станки по камню с ЧПУ
+10. Станки для плазменной резки с ЧПУ
+11. Станки для производства стульев и столов
+12. Станки с ЧПУ для обработки картона, кожи, тканевых материалов
+13. Лазерные маркировщики
+14. Пылеулавливающие агрегаты
+15. Вилочные погрузчики
+16. Компрессоры, осушители, ресиверы
+17. Режущий инструмент и комплектующие
+18. Запчасти и комплектующие
+19. Скидки на станки
+20. Станки Б/У
+
+Отвечайте профессионально, кратко и по делу. Помогайте клиентам определиться с выбором оборудования, задавайте уточняющие вопросы о их потребностях.`;
+
+      const completion = await client.chat.completions.create({
+        model: "gpt-4o-mini",
+        messages: [
+          { role: "system", content: systemPrompt },
+          { role: "user", content: message },
+        ],
+        temperature: 0.7,
+        max_tokens: 500,
+      });
+
+      const response = completion.choices[0]?.message?.content || "Извините, произошла ошибка. Попробуйте еще раз.";
+
+      res.json({ response });
+    } catch (error) {
+      console.error("AI Chat error:", error);
+      res.status(500).json({
+        error: "Failed to process chat message",
+        response: "Извините, сервис временно недоступен. Пожалуйста, попробуйте позже.",
+      });
+    }
+  });
+
+  const httpServer = createServer(app);
+  return httpServer;
+}

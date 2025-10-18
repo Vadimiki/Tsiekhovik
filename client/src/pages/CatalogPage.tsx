@@ -1,0 +1,167 @@
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { type Machinery } from "@shared/schema";
+import { MachineryCard } from "@/components/MachineryCard";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { Search, GitCompare, X } from "lucide-react";
+
+interface CatalogPageProps {
+  selectedCategory: string | null;
+}
+
+export function CatalogPage({ selectedCategory }: CatalogPageProps) {
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedForComparison, setSelectedForComparison] = useState<string[]>([]);
+  const [comparisonMode, setComparisonMode] = useState(false);
+
+  const { data: machinery = [], isLoading } = useQuery<Machinery[]>({
+    queryKey: ["/api/machinery"],
+  });
+
+  const filteredMachinery = machinery.filter((item) => {
+    const matchesCategory = !selectedCategory || item.category === selectedCategory;
+    const matchesSearch =
+      !searchQuery ||
+      item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      item.description.toLowerCase().includes(searchQuery.toLowerCase());
+    return matchesCategory && matchesSearch;
+  });
+
+  const comparisonMachinery = machinery.filter((item) =>
+    selectedForComparison.includes(item.id)
+  );
+
+  const handleToggleSelect = (id: string) => {
+    setSelectedForComparison((prev) =>
+      prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]
+    );
+  };
+
+  const handleClearComparison = () => {
+    setSelectedForComparison([]);
+    setComparisonMode(false);
+  };
+
+  const getComparisonHighlight = (item: Machinery): "best" | "worst" | null => {
+    if (!comparisonMode || comparisonMachinery.length < 2) return null;
+    const ratings = comparisonMachinery.map((m) => m.rating);
+    const maxRating = Math.max(...ratings);
+    const minRating = Math.min(...ratings);
+    if (item.rating === maxRating && maxRating !== minRating) return "best";
+    if (item.rating === minRating && maxRating !== minRating) return "worst";
+    return null;
+  };
+
+  if (isLoading) {
+    return (
+      <div className="flex-1 p-6">
+        <div className="max-w-7xl mx-auto">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div key={i} className="h-96 bg-card rounded-lg animate-pulse" />
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex-1 overflow-y-auto">
+      <div className="max-w-7xl mx-auto p-6 space-y-6">
+        {/* Header */}
+        <div className="space-y-4">
+          <div>
+            <h1 className="text-4xl font-bold tracking-tight" data-testid="text-page-title">
+              {selectedCategory || "Все станки"}
+            </h1>
+            <p className="text-muted-foreground mt-2">
+              Найдено станков: {filteredMachinery.length}
+            </p>
+          </div>
+
+          {/* Search and comparison controls */}
+          <div className="flex flex-col sm:flex-row gap-3">
+            <div className="relative flex-1">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                placeholder="Поиск по названию или описанию..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="pl-9"
+                data-testid="input-search"
+              />
+            </div>
+            <div className="flex gap-2">
+              <Button
+                variant={comparisonMode ? "default" : "outline"}
+                onClick={() => setComparisonMode(!comparisonMode)}
+                data-testid="button-toggle-comparison"
+              >
+                <GitCompare className="h-4 w-4 mr-2" />
+                Сравнение
+                {selectedForComparison.length > 0 && (
+                  <Badge variant="secondary" className="ml-2">
+                    {selectedForComparison.length}
+                  </Badge>
+                )}
+              </Button>
+              {selectedForComparison.length > 0 && (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={handleClearComparison}
+                  data-testid="button-clear-comparison"
+                >
+                  <X className="h-4 w-4" />
+                </Button>
+              )}
+            </div>
+          </div>
+
+          {comparisonMode && selectedForComparison.length > 0 && (
+            <div className="p-4 bg-muted rounded-lg">
+              <p className="text-sm text-muted-foreground">
+                {selectedForComparison.length < 2
+                  ? "Выберите минимум 2 станка для сравнения"
+                  : `Сравниваются ${selectedForComparison.length} станка. Лучшие отмечены зеленым, худшие - красным.`}
+              </p>
+            </div>
+          )}
+        </div>
+
+        {/* Machinery grid */}
+        {filteredMachinery.length === 0 ? (
+          <div className="text-center py-12">
+            <p className="text-muted-foreground text-lg">
+              Станки не найдены. Попробуйте изменить фильтры поиска.
+            </p>
+          </div>
+        ) : (
+          <div
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+            data-testid="grid-machinery"
+          >
+            {(comparisonMode && selectedForComparison.length > 0
+              ? comparisonMachinery
+              : filteredMachinery
+            ).map((item) => (
+              <MachineryCard
+                key={item.id}
+                machinery={item}
+                isSelected={selectedForComparison.includes(item.id)}
+                onToggleSelect={handleToggleSelect}
+                comparisonMode={comparisonMode}
+                comparisonHighlight={
+                  comparisonMode ? getComparisonHighlight(item) : null
+                }
+              />
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
