@@ -542,13 +542,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/machinery/:machineryId/reviews", isAuthenticated, async (req, res) => {
+  app.post("/api/machinery/:machineryId/reviews", async (req, res) => {
     try {
       const validated = insertReviewSchema.parse(req.body);
       const review = await storage.createReview({
         ...validated,
         machineryId: req.params.machineryId,
-        userId: (req.user as any).id,
+        userId: req.user ? (req.user as any).id : null,
       });
       res.status(201).json(review);
     } catch (error) {

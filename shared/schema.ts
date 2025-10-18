@@ -197,9 +197,10 @@ export const insertReviewSchema = createInsertSchema(reviews).omit({
   createdAt: true,
   approved: true, // Set by admin during moderation
   userId: true, // Set by backend from req.user
+  machineryId: true, // Set by backend from req.params
 }).extend({
   rating: z.number().int().min(1).max(5),
-  comment: z.string().min(10, "Отзыв должен содержать минимум 10 символов"),
+  comment: z.string().min(5, "Отзыв должен содержать минимум 5 символов"),
 });
 
 export type InsertReview = z.infer<typeof insertReviewSchema>;

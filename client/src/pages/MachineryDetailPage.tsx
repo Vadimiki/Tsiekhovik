@@ -360,14 +360,14 @@ export function MachineryDetailPage({ onChatOpen }: MachineryDetailPageProps) {
                   id="comment"
                   value={comment}
                   onChange={(e) => setComment(e.target.value)}
-                  placeholder="Поделитесь своим опытом использования этого оборудования (минимум 10 символов)"
+                  placeholder="Поделитесь своим опытом использования этого оборудования (минимум 5 символов)"
                   rows={4}
                   data-testid="input-review-comment"
                 />
               </div>
               <Button
                 onClick={handleSubmitReview}
-                disabled={createReviewMutation.isPending || comment.length < 10}
+                disabled={createReviewMutation.isPending || comment.length < 5}
                 data-testid="button-submit-review"
               >
                 {createReviewMutation.isPending ? "Отправка..." : "Отправить отзыв"}
