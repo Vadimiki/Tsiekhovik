@@ -39,7 +39,7 @@ export function MachineryCard({
         <div className="flex items-start justify-between gap-2">
           <div className="flex-1">
             <Link href={`/machinery/${machinery.id}`}>
-              <h3 className="text-lg font-semibold leading-tight hover:text-primary transition-colors cursor-pointer" data-testid={`text-machinery-name-${machinery.id}`}>
+              <h3 className="text-lg font-semibold leading-tight hover:text-primary transition-colors cursor-pointer line-clamp-2" data-testid={`text-machinery-name-${machinery.id}`}>
                 {machinery.name}
               </h3>
             </Link>
