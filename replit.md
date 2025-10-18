@@ -43,9 +43,14 @@ The platform employs a brutalist minimalist design with a dark color scheme (bla
   - Up to 10 images plus video displayed in carousel format
   - Responsive design with carousel navigation controls
 - **Mobile Navigation**: 
-  - Sheet-based mobile menu with navigation links (Каталог, Новости, Услуги, Форум)
-  - Separate desktop category sidebar toggle
-  - Responsive breakpoint at md (768px)
+  - Bottom navigation bar with 4 buttons: Каталог, Новости, Услуги, Форум (native app style)
+  - Fixed at bottom of screen on mobile devices (< 768px)
+  - Hidden on desktop (>= 768px)
+  - Active state indicated by primary color
+- **Desktop Navigation**:
+  - Category sidebar always visible on left side
+  - Top navigation in Header (Каталог, Новости, Услуги, Форум)
+  - Menu button toggles category sidebar on mobile
 - **WhatsApp Integration**: 
   - All service contact buttons link to WhatsApp: https://wa.me/79180010007
   - Pre-filled message: "Здравствуйте! Нам требуются ваши услуги! Мы пришли из приложения STQ"
