@@ -5,8 +5,56 @@ import { type Machinery } from "@shared/schema";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from "@/components/ui/carousel";
 import { InquiryModal } from "@/components/InquiryModal";
-import { ArrowLeft, Download, FileText, Star } from "lucide-react";
+import { ArrowLeft, Download, FileText, Star, Play } from "lucide-react";
+
+function getYouTubeEmbedUrl(url: string): string | null {
+  const patterns = [
+    /(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&\n?#]+)/,
+    /youtube\.com\/embed\/([^&\n?#]+)/,
+  ];
+
+  for (const pattern of patterns) {
+    const match = url.match(pattern);
+    if (match) {
+      return `https://www.youtube.com/embed/${match[1]}`;
+    }
+  }
+  return null;
+}
+
+function getVimeoEmbedUrl(url: string): string | null {
+  const match = url.match(/vimeo\.com\/(\d+)/);
+  if (match) {
+    return `https://player.vimeo.com/video/${match[1]}`;
+  }
+  return null;
+}
+
+function VideoPlayer({ videoUrl }: { videoUrl: string }) {
+  const youtubeUrl = getYouTubeEmbedUrl(videoUrl);
+  const vimeoUrl = getVimeoEmbedUrl(videoUrl);
+  const embedUrl = youtubeUrl || vimeoUrl || videoUrl;
+
+  return (
+    <div className="aspect-video w-full overflow-hidden rounded-lg bg-muted">
+      <iframe
+        src={embedUrl}
+        className="w-full h-full"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+        allowFullScreen
+        data-testid="video-player"
+      />
+    </div>
+  );
+}
 
 export function MachineryDetailPage() {
   const { id } = useParams();
@@ -50,6 +98,8 @@ export function MachineryDetailPage() {
     return "text-muted-foreground";
   };
 
+  const hasImages = machinery.images && machinery.images.length > 0;
+
   return (
     <div className="flex-1 overflow-y-auto">
       <div className="max-w-5xl mx-auto p-6 space-y-6">
@@ -61,20 +111,52 @@ export function MachineryDetailPage() {
         </Link>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          {/* Left: Image */}
+          {/* Left: Images Gallery */}
           <div className="space-y-4">
-            {machinery.imageUrl ? (
-              <div className="aspect-square w-full overflow-hidden rounded-lg bg-muted">
-                <img
-                  src={machinery.imageUrl}
-                  alt={machinery.name}
-                  className="w-full h-full object-cover"
-                  data-testid="img-machinery-detail"
-                />
-              </div>
+            {hasImages && machinery.images ? (
+              machinery.images.length === 1 ? (
+                <div className="aspect-square w-full overflow-hidden rounded-lg bg-muted">
+                  <img
+                    src={machinery.images[0]}
+                    alt={machinery.name}
+                    className="w-full h-full object-cover"
+                    data-testid="img-machinery-detail"
+                  />
+                </div>
+              ) : (
+                <Carousel className="w-full">
+                  <CarouselContent>
+                    {machinery.images.map((image, index) => (
+                      <CarouselItem key={index}>
+                        <div className="aspect-square w-full overflow-hidden rounded-lg bg-muted">
+                          <img
+                            src={image}
+                            alt={`${machinery.name} - изображение ${index + 1}`}
+                            className="w-full h-full object-cover"
+                            data-testid={`img-machinery-${index}`}
+                          />
+                        </div>
+                      </CarouselItem>
+                    ))}
+                  </CarouselContent>
+                  <CarouselPrevious className="left-2" />
+                  <CarouselNext className="right-2" />
+                </Carousel>
+              )
             ) : (
               <div className="aspect-square w-full rounded-lg bg-muted flex items-center justify-center">
                 <FileText className="h-24 w-24 text-muted-foreground" />
+              </div>
+            )}
+
+            {/* Video Player */}
+            {machinery.videoUrl && (
+              <div className="space-y-2">
+                <h3 className="text-lg font-semibold flex items-center gap-2">
+                  <Play className="h-5 w-5" />
+                  Видео-обзор
+                </h3>
+                <VideoPlayer videoUrl={machinery.videoUrl} />
               </div>
             )}
           </div>

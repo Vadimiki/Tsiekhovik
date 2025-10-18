@@ -61,7 +61,8 @@ export const machinery = pgTable("machinery", {
   description: text("description").notNull(),
   specifications: text("specifications").notNull(), // JSON string of specs
   rating: integer("rating").notNull().default(3), // 1-5 rating for comparison
-  imageUrl: text("image_url"),
+  images: text("images").array().default(sql`'{}'`), // Array of up to 10 image URLs
+  videoUrl: text("video_url"), // Video URL (YouTube, Vimeo, or direct URL)
   proposalUrl: text("proposal_url"), // Commercial proposal file path
   price: integer("price"), // Optional price in rubles
   createdAt: timestamp("created_at").defaultNow(),
@@ -70,6 +71,9 @@ export const machinery = pgTable("machinery", {
 export const insertMachinerySchema = createInsertSchema(machinery).omit({
   id: true,
   createdAt: true,
+}).extend({
+  images: z.array(z.string().url()).max(10).default([]),
+  videoUrl: z.string().url().optional().or(z.literal('')),
 });
 
 export type InsertMachinery = z.infer<typeof insertMachinerySchema>;

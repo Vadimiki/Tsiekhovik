@@ -2,6 +2,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { insertMachinerySchema, type InsertMachinery, type Machinery, categories } from "@shared/schema";
 import { z } from "zod";
+import { useState } from "react";
 import {
   Dialog,
   DialogContent,
@@ -31,6 +32,7 @@ import { useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useEffect } from "react";
+import { Plus, X } from "lucide-react";
 
 interface MachineryFormDialogProps {
   open: boolean;
@@ -51,6 +53,7 @@ export function MachineryFormDialog({
 }: MachineryFormDialogProps) {
   const { toast } = useToast();
   const isEditing = !!machinery;
+  const [imageUrls, setImageUrls] = useState<string[]>([""]);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -60,7 +63,8 @@ export function MachineryFormDialog({
       description: "",
       specifications: "",
       rating: 3,
-      imageUrl: "",
+      images: [],
+      videoUrl: "",
       proposalUrl: "",
       price: undefined,
     },
@@ -68,24 +72,29 @@ export function MachineryFormDialog({
 
   useEffect(() => {
     if (machinery) {
+      const machineryImages = machinery.images && machinery.images.length > 0 ? machinery.images : [""];
+      setImageUrls(machineryImages);
       form.reset({
         name: machinery.name,
         category: machinery.category,
         description: machinery.description,
         specifications: machinery.specifications,
         rating: machinery.rating,
-        imageUrl: machinery.imageUrl || "",
+        images: machinery.images || [],
+        videoUrl: machinery.videoUrl || "",
         proposalUrl: machinery.proposalUrl || "",
         price: machinery.price || undefined,
       });
     } else {
+      setImageUrls([""]);
       form.reset({
         name: "",
         category: categories[0],
         description: "",
         specifications: "",
         rating: 3,
-        imageUrl: "",
+        images: [],
+        videoUrl: "",
         proposalUrl: "",
         price: undefined,
       });
@@ -94,10 +103,13 @@ export function MachineryFormDialog({
 
   const saveMutation = useMutation({
     mutationFn: async (data: z.infer<typeof formSchema>) => {
+      const filteredImages = imageUrls.filter(url => url.trim() !== "");
+      const submitData = { ...data, images: filteredImages };
+      
       if (isEditing) {
-        return apiRequest("PUT", `/api/machinery/${machinery.id}`, data);
+        return apiRequest("PUT", `/api/machinery/${machinery.id}`, submitData);
       } else {
-        return apiRequest("POST", "/api/machinery", data);
+        return apiRequest("POST", "/api/machinery", submitData);
       }
     },
     onSuccess: () => {
@@ -119,6 +131,23 @@ export function MachineryFormDialog({
 
   const onSubmit = (data: z.infer<typeof formSchema>) => {
     saveMutation.mutate(data);
+  };
+
+  const addImageUrl = () => {
+    if (imageUrls.length < 10) {
+      setImageUrls([...imageUrls, ""]);
+    }
+  };
+
+  const removeImageUrl = (index: number) => {
+    const updated = imageUrls.filter((_, i) => i !== index);
+    setImageUrls(updated.length > 0 ? updated : [""]);
+  };
+
+  const updateImageUrl = (index: number, value: string) => {
+    const updated = [...imageUrls];
+    updated[index] = value;
+    setImageUrls(updated);
   };
 
   return (
@@ -237,15 +266,62 @@ export function MachineryFormDialog({
               />
             </div>
 
+            <div className="space-y-2">
+              <FormLabel>URL изображений (до 10)</FormLabel>
+              <FormDescription>
+                Добавьте ссылки на изображения станка
+              </FormDescription>
+              {imageUrls.map((url, index) => (
+                <div key={index} className="flex gap-2">
+                  <Input
+                    value={url}
+                    onChange={(e) => updateImageUrl(index, e.target.value)}
+                    placeholder="https://example.com/image.jpg"
+                    data-testid={`input-image-url-${index}`}
+                  />
+                  {imageUrls.length > 1 && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="icon"
+                      onClick={() => removeImageUrl(index)}
+                      data-testid={`button-remove-image-${index}`}
+                    >
+                      <X className="h-4 w-4" />
+                    </Button>
+                  )}
+                </div>
+              ))}
+              {imageUrls.length < 10 && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={addImageUrl}
+                  data-testid="button-add-image"
+                >
+                  <Plus className="h-4 w-4 mr-2" />
+                  Добавить изображение
+                </Button>
+              )}
+            </div>
+
             <FormField
               control={form.control}
-              name="imageUrl"
+              name="videoUrl"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>URL изображения</FormLabel>
+                  <FormLabel>URL видео</FormLabel>
                   <FormControl>
-                    <Input {...field} placeholder="https://example.com/image.jpg" data-testid="input-image-url" />
+                    <Input 
+                      {...field} 
+                      placeholder="https://www.youtube.com/watch?v=..." 
+                      data-testid="input-video-url"
+                    />
                   </FormControl>
+                  <FormDescription>
+                    YouTube, Vimeo или прямая ссылка на видео
+                  </FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
@@ -258,7 +334,7 @@ export function MachineryFormDialog({
                 <FormItem>
                   <FormLabel>URL коммерческого предложения</FormLabel>
                   <FormControl>
-                    <Input {...field} placeholder="/uploads/proposal.pdf" data-testid="input-proposal-url" />
+                    <Input {...field} value={field.value || ""} placeholder="/uploads/proposal.pdf" data-testid="input-proposal-url" />
                   </FormControl>
                   <FormDescription>
                     Путь к файлу КП на сервере

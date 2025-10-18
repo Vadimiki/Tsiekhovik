@@ -80,11 +80,11 @@ export function MachineryCard({
         </div>
       </CardHeader>
 
-      {machinery.imageUrl && (
+      {machinery.images && machinery.images.length > 0 && (
         <div className="px-6 pb-3">
           <div className="aspect-video w-full overflow-hidden rounded-md bg-muted">
             <img
-              src={machinery.imageUrl}
+              src={machinery.images[0]}
               alt={machinery.name}
               className="w-full h-full object-cover"
               data-testid={`img-machinery-${machinery.id}`}
