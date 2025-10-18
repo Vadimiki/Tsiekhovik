@@ -30,7 +30,14 @@ The platform employs a brutalist minimalist design with a dark color scheme (bla
 - **Smart Comparison**: Highlights best (green) and worst (red) rated machines within a category when two or more are selected.
 - **Inquiry System**: Allows clients to request commercial offers.
 - **Admin Panel**: Provides full CRUD operations for machinery and news, user authentication with bcrypt and session management, and role-based access control.
-- **AI Consultant**: An AI-powered chatbot assists users in selecting equipment.
+- **AI Consultant**: An AI-powered chatbot assists users in selecting equipment. Features include:
+  - Aggressive sales-oriented personality matching custom GPT behavior
+  - Full conversation history support for contextual responses
+  - System prompt optimized for product recommendations, objection handling, and closing deals
+  - Mobile: fullscreen overlay (fixed inset-0) with auto-scroll
+  - Desktop: floating widget (bottom-right, w-96 h-[600px])
+  - Auto-scroll to latest message using scrollIntoView
+  - Response validation and error handling with WhatsApp fallback contact
 - **Forum System**: A discussion platform for registered users to create topics and posts. Features include:
   - Extended registration requiring email (unique), phone, and GDPR consent
   - Topic creation and discussion threads
