@@ -15,7 +15,11 @@ I prefer the AI to maintain a professional and helpful tone.
 ## System Architecture
 
 ### UI/UX Decisions
-The platform employs a brutalist minimalist design with a dark color scheme (black, grey) accented by green for positive elements and red for warnings. The typography uses Segoe UI / Roboto for consistency. The design emphasizes responsive layouts and consistent spacing and typography.
+The platform employs a brutalist minimalist design with a dark color scheme (black, grey) accented by green (#35a776) for positive elements and red for warnings. The typography uses Segoe UI / Roboto for consistency. The design emphasizes responsive layouts and consistent spacing and typography.
+
+**Visual Enhancements**:
+- Logo brightness enhanced with Tailwind brightness-125 filter for better visibility against dark backgrounds
+- Green pulsing animation (animate-pulse-green) used for call-to-action elements to draw attention without being intrusive
 
 ### Technical Implementations
 - **Frontend**: Built with React 18 and TypeScript, utilizing Wouter for routing, TanStack Query for state management, Shadcn UI with Tailwind CSS for the interface, and React Hook Form with Zod for form validation.
@@ -28,7 +32,9 @@ The platform employs a brutalist minimalist design with a dark color scheme (bla
 ### Feature Specifications
 - **Catalog**: Displays machinery with detailed specifications, galleries (up to 10 images), videos, prices, and descriptions.
 - **Smart Comparison**: Highlights best (green) and worst (red) rated machines within a category when two or more are selected.
-- **Inquiry System**: Allows clients to request commercial offers.
+- **Inquiry System**: Allows clients to request commercial offers and invoices via WhatsApp integration.
+  - Invoice request modal includes taxpayer identification field (ИНН) with 10-12 digit validation
+  - All inquiry data submitted through WhatsApp to +7 918 001-00-07 for immediate processing
 - **Admin Panel**: Provides full CRUD operations for machinery and news, user authentication with bcrypt and session management, and role-based access control.
 - **AI Consultant**: An AI-powered chatbot assists users in selecting equipment. Features include:
   - Aggressive sales-oriented personality matching custom GPT behavior
@@ -38,6 +44,8 @@ The platform employs a brutalist minimalist design with a dark color scheme (bla
   - Desktop: floating widget (bottom-right, w-96 h-[600px])
   - Auto-scroll to latest message using scrollIntoView
   - Response validation and error handling with WhatsApp fallback contact
+  - **Enhanced visibility**: Header displays "Задать вопрос" text next to chat button with green pulsing animation (animate-pulse-green)
+  - **Detail page integration**: AI consultant button available on machinery detail pages with text "Задать вопрос AI-консультанту"
 - **Forum System**: A discussion platform for registered users to create topics and posts. Features include:
   - Extended registration requiring email (unique), phone, and GDPR consent
   - Topic creation and discussion threads
