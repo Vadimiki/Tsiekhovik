@@ -102,12 +102,12 @@ export function MachineryDetailPage() {
   const hasVideo = machinery.videoUrl && machinery.videoUrl.length > 0;
   
   // Combine images and video for unified carousel
-  const mediaItems = [];
+  const mediaItems: Array<{ type: 'image' | 'video'; src: string; index: number }> = [];
   if (hasImages && machinery.images) {
-    mediaItems.push(...machinery.images.map((img, idx) => ({ type: 'image', src: img, index: idx })));
+    mediaItems.push(...machinery.images.map((img, idx) => ({ type: 'image' as const, src: img, index: idx })));
   }
-  if (hasVideo) {
-    mediaItems.push({ type: 'video', src: machinery.videoUrl, index: -1 });
+  if (hasVideo && machinery.videoUrl) {
+    mediaItems.push({ type: 'video' as const, src: machinery.videoUrl, index: -1 });
   }
 
   return (
