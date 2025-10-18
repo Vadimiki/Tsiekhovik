@@ -21,17 +21,16 @@ export function ChatWidget({ isOpen, onClose }: ChatWidgetProps) {
   const [messages, setMessages] = useState<Message[]>([
     {
       role: "assistant",
-      content: "Здравствуйте! Я помогу вам выбрать подходящее оборудование. Какие станки вас интересуют?",
+      content: "Здравствуйте! Я AI-консультант STQ. Помогу вам выбрать идеальное оборудование для вашего бизнеса. Расскажите, какие задачи вы планируете решать?",
     },
   ]);
   const [input, setInput] = useState("");
-  const scrollRef = useRef<HTMLDivElement>(null);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const sendMutation = useMutation({
-    mutationFn: async (message: string) => {
+    mutationFn: async (userMessages: Message[]) => {
       const response = await apiRequest("POST", "/api/chat", {
-        message,
-        sessionId: "default", // In production, use a unique session ID
+        messages: userMessages,
       });
       return response;
     },
@@ -47,9 +46,10 @@ export function ChatWidget({ isOpen, onClose }: ChatWidgetProps) {
     if (!input.trim()) return;
 
     const userMessage = input.trim();
-    setMessages((prev) => [...prev, { role: "user", content: userMessage }]);
+    const newMessages = [...messages, { role: "user" as const, content: userMessage }];
+    setMessages(newMessages);
     setInput("");
-    sendMutation.mutate(userMessage);
+    sendMutation.mutate(newMessages);
   };
 
   const handleKeyPress = (e: React.KeyboardEvent) => {
@@ -60,94 +60,109 @@ export function ChatWidget({ isOpen, onClose }: ChatWidgetProps) {
   };
 
   useEffect(() => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
-    }
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
   if (!isOpen) return null;
 
   return (
-    <div className="fixed bottom-4 right-4 z-50" data-testid="widget-chat">
-      <Card className="w-96 h-[600px] flex flex-col shadow-xl">
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3 border-b border-card-border">
-          <div className="flex items-center gap-2">
-            <Bot className="h-5 w-5 text-primary" />
-            <CardTitle className="text-lg">AI Консультант</CardTitle>
-          </div>
-          <Button
-            size="icon"
-            variant="ghost"
-            onClick={onClose}
-            data-testid="button-chat-close"
-          >
-            <X className="h-4 w-4" />
-          </Button>
-        </CardHeader>
+    <>
+      {/* Mobile overlay */}
+      <div
+        className="fixed inset-0 bg-black/80 z-40 md:hidden"
+        onClick={onClose}
+        data-testid="overlay-chat"
+      />
 
-        <ScrollArea className="flex-1 p-4" ref={scrollRef as any}>
-          <div className="space-y-4">
-            {messages.map((message, index) => (
-              <div
-                key={index}
-                className={`flex gap-3 ${message.role === "user" ? "justify-end" : "justify-start"}`}
-                data-testid={`message-${message.role}-${index}`}
-              >
-                {message.role === "assistant" && (
-                  <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
-                    <Bot className="h-4 w-4 text-primary" />
-                  </div>
-                )}
-                <div
-                  className={`rounded-lg px-4 py-2 max-w-[75%] ${
-                    message.role === "user"
-                      ? "bg-primary text-primary-foreground"
-                      : "bg-muted text-foreground"
-                  }`}
-                >
-                  <p className="text-sm whitespace-pre-wrap">{message.content}</p>
-                </div>
-                {message.role === "user" && (
-                  <div className="h-8 w-8 rounded-full bg-secondary flex items-center justify-center flex-shrink-0">
-                    <User className="h-4 w-4" />
-                  </div>
-                )}
-              </div>
-            ))}
-            {sendMutation.isPending && (
-              <div className="flex gap-3 justify-start">
-                <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
-                  <Bot className="h-4 w-4 text-primary animate-pulse" />
-                </div>
-                <div className="rounded-lg px-4 py-2 bg-muted">
-                  <p className="text-sm text-muted-foreground">Печатаю...</p>
-                </div>
-              </div>
-            )}
-          </div>
-        </ScrollArea>
-
-        <CardFooter className="border-t border-card-border pt-3">
-          <div className="flex w-full gap-2">
-            <Input
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              onKeyPress={handleKeyPress}
-              placeholder="Напишите ваш вопрос..."
-              disabled={sendMutation.isPending}
-              data-testid="input-chat-message"
-            />
+      {/* Chat widget - fullscreen on mobile, floating on desktop */}
+      <div 
+        className="fixed inset-0 md:inset-auto md:bottom-4 md:right-4 z-50 md:w-96 md:h-[600px]" 
+        data-testid="widget-chat"
+      >
+        <Card className="h-full flex flex-col shadow-xl">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3 border-b border-card-border flex-shrink-0">
+            <div className="flex items-center gap-2">
+              <Bot className="h-5 w-5 text-primary" />
+              <CardTitle className="text-lg">AI Консультант STQ</CardTitle>
+            </div>
             <Button
               size="icon"
-              onClick={handleSend}
-              disabled={!input.trim() || sendMutation.isPending}
-              data-testid="button-send-message"
+              variant="ghost"
+              onClick={onClose}
+              data-testid="button-chat-close"
             >
-              <Send className="h-4 w-4" />
+              <X className="h-4 w-4" />
             </Button>
+          </CardHeader>
+
+          <div className="flex-1 overflow-hidden">
+            <ScrollArea className="h-full">
+              <div className="p-4 space-y-4">
+                {messages.map((message, index) => (
+                  <div
+                    key={index}
+                    className={`flex gap-3 ${message.role === "user" ? "justify-end" : "justify-start"}`}
+                    data-testid={`message-${message.role}-${index}`}
+                  >
+                    {message.role === "assistant" && (
+                      <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                        <Bot className="h-4 w-4 text-primary" />
+                      </div>
+                    )}
+                    <div
+                      className={`rounded-lg px-4 py-2 max-w-[85%] md:max-w-[75%] ${
+                        message.role === "user"
+                          ? "bg-primary text-primary-foreground"
+                          : "bg-muted text-foreground"
+                      }`}
+                    >
+                      <p className="text-sm whitespace-pre-wrap break-words">{message.content}</p>
+                    </div>
+                    {message.role === "user" && (
+                      <div className="h-8 w-8 rounded-full bg-secondary flex items-center justify-center flex-shrink-0">
+                        <User className="h-4 w-4" />
+                      </div>
+                    )}
+                  </div>
+                ))}
+                {sendMutation.isPending && (
+                  <div className="flex gap-3 justify-start">
+                    <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                      <Bot className="h-4 w-4 text-primary animate-pulse" />
+                    </div>
+                    <div className="rounded-lg px-4 py-2 bg-muted">
+                      <p className="text-sm text-muted-foreground">Печатаю...</p>
+                    </div>
+                  </div>
+                )}
+                <div ref={messagesEndRef} />
+              </div>
+            </ScrollArea>
           </div>
-        </CardFooter>
-      </Card>
-    </div>
+
+          <CardFooter className="border-t border-card-border pt-3 pb-4 flex-shrink-0">
+            <div className="flex w-full gap-2">
+              <Input
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                onKeyPress={handleKeyPress}
+                placeholder="Напишите ваш вопрос..."
+                disabled={sendMutation.isPending}
+                data-testid="input-chat-message"
+                className="flex-1"
+              />
+              <Button
+                size="icon"
+                onClick={handleSend}
+                disabled={!input.trim() || sendMutation.isPending}
+                data-testid="button-send-message"
+              >
+                <Send className="h-4 w-4" />
+              </Button>
+            </div>
+          </CardFooter>
+        </Card>
+      </div>
+    </>
   );
 }
