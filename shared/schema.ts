@@ -69,7 +69,7 @@ export const machinery = pgTable("machinery", {
   name: text("name").notNull(),
   category: text("category").notNull(),
   description: text("description").notNull(),
-  specifications: text("specifications").notNull(), // JSON string of specs
+  specifications: text("specifications").notNull(), // Plain text specs with line breaks
   rating: integer("rating").notNull().default(3), // 1-5 rating for comparison
   images: text("images").array().default(sql`'{}'`), // Array of up to 10 image URLs
   videoUrl: text("video_url"), // Video URL (YouTube, Vimeo, or direct URL)

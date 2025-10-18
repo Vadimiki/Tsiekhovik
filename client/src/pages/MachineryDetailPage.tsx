@@ -90,9 +90,8 @@ export function MachineryDetailPage() {
     );
   }
 
-  const specifications = machinery.specifications
-    ? JSON.parse(machinery.specifications)
-    : {};
+  // Specifications as plain text (not JSON)
+  const specifications = machinery.specifications || "";
 
   const getRatingColor = (rating: number) => {
     if (rating >= 4) return "text-primary";
@@ -228,25 +227,16 @@ export function MachineryDetailPage() {
         </div>
 
         {/* Specifications */}
-        {Object.keys(specifications).length > 0 && (
+        {specifications && specifications.length > 0 && (
           <Card>
             <CardHeader>
               <CardTitle>Технические характеристики</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {Object.entries(specifications).map(([key, value]) => (
-                  <div
-                    key={key}
-                    className="flex justify-between items-start p-3 rounded-md bg-muted/50"
-                    data-testid={`spec-${key}`}
-                  >
-                    <span className="font-medium text-sm">{key}</span>
-                    <span className="text-sm text-muted-foreground text-right ml-4">
-                      {String(value)}
-                    </span>
-                  </div>
-                ))}
+              <div className="prose prose-sm max-w-none dark:prose-invert">
+                <pre className="whitespace-pre-wrap font-sans text-sm leading-relaxed" data-testid="text-specifications">
+                  {specifications}
+                </pre>
               </div>
             </CardContent>
           </Card>
