@@ -36,7 +36,19 @@ The platform employs a brutalist minimalist design with a dark color scheme (bla
   - Topic creation and discussion threads
   - Soft-delete moderation (topics/posts marked as deleted but preserved in database)
   - Admin moderation capabilities (block/unblock users, delete topics/posts)
-  - **Authentication-gated access**: Clicking "Форум" redirects unauthenticated users to login page with notification. Only registered users can view and participate in forum discussions.
+  - **Separate authentication**: Forum has dedicated login page at /forum/login (separate from admin panel)
+  - **Authentication-gated access**: Unauthenticated users are redirected to /forum/login when accessing forum
+- **Machinery Detail Page**: 
+  - Unified media carousel combining images and videos in single gallery
+  - Up to 10 images plus video displayed in carousel format
+  - Responsive design with carousel navigation controls
+- **Mobile Navigation**: 
+  - Sheet-based mobile menu with navigation links (Каталог, Новости, Услуги, Форум)
+  - Separate desktop category sidebar toggle
+  - Responsive breakpoint at md (768px)
+- **WhatsApp Integration**: 
+  - All service contact buttons link to WhatsApp: https://wa.me/79180010007
+  - Pre-filled message: "Здравствуйте! Нам требуются ваши услуги! Мы пришли из приложения STQ"
 
 ### System Design Choices
 The project is structured into `client`, `server`, and `shared` directories. The `server` handles API endpoints for authentication, machinery, news, inquiries, and AI chat. The `shared` directory defines data models and types using Drizzle ORM for a unified schema.
