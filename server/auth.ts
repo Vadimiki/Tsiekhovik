@@ -51,6 +51,11 @@ export function setupAuth(app: Express) {
           return done(null, false, { message: "Неверное имя пользователя или пароль" });
         }
 
+        // Check if user is blocked
+        if (user.blocked) {
+          return done(null, false, { message: "Пользователь заблокирован" });
+        }
+
         return done(null, user);
       } catch (error) {
         return done(error);
