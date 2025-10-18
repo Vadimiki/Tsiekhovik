@@ -1,19 +1,37 @@
 import webpush from 'web-push';
 import { storage } from './storage';
 
-// VAPID keys for web push
-const VAPID_PUBLIC_KEY = 'BIOUGa-E4-daWLixEO57bZF2Jm49DxzIY_pD1EyVErgs9jQ_bhkyMgBxWzWKVopuUKzpit86jLrHDBNRz58B9_A';
-const VAPID_PRIVATE_KEY = 'KbRgQVVfSGlwZKPtX2TxIrd-rcK6XqEkNUbbsTsYKIY';
-const VAPID_SUBJECT = 'mailto:support@tsekhovik.ru';
+// VAPID keys from environment variables
+const VAPID_PUBLIC_KEY = process.env.VAPID_PUBLIC_KEY;
+const VAPID_PRIVATE_KEY = process.env.VAPID_PRIVATE_KEY;
+const VAPID_SUBJECT = process.env.VAPID_SUBJECT || 'mailto:support@tsekhovik.ru';
 
-// Configure web-push with VAPID details
-webpush.setVapidDetails(
-  VAPID_SUBJECT,
-  VAPID_PUBLIC_KEY,
-  VAPID_PRIVATE_KEY
-);
+let isVapidConfigured = false;
 
-export const getPublicVapidKey = () => VAPID_PUBLIC_KEY;
+if (!VAPID_PUBLIC_KEY || !VAPID_PRIVATE_KEY) {
+  console.error('VAPID keys are not configured. Push notifications will not work.');
+  console.error('Please set VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY environment variables.');
+} else {
+  try {
+    // Configure web-push with VAPID details
+    webpush.setVapidDetails(
+      VAPID_SUBJECT,
+      VAPID_PUBLIC_KEY,
+      VAPID_PRIVATE_KEY
+    );
+    isVapidConfigured = true;
+    console.log('VAPID configuration successful. Push notifications enabled.');
+  } catch (error) {
+    console.error('Failed to configure VAPID:', error);
+  }
+}
+
+export const getPublicVapidKey = (): string => {
+  if (!isVapidConfigured || !VAPID_PUBLIC_KEY) {
+    throw new Error('VAPID keys are not configured');
+  }
+  return VAPID_PUBLIC_KEY;
+};
 
 export interface PushNotificationPayload {
   title: string;
@@ -33,6 +51,11 @@ export async function sendPushNotification(
   },
   payload: PushNotificationPayload
 ): Promise<boolean> {
+  if (!isVapidConfigured) {
+    console.warn('Cannot send push notification: VAPID not configured');
+    return false;
+  }
+
   try {
     const pushSubscription = {
       endpoint: subscription.endpoint,
@@ -66,6 +89,11 @@ export async function sendPushNotification(
 }
 
 export async function sendPushToAllSubscribers(payload: PushNotificationPayload): Promise<void> {
+  if (!isVapidConfigured) {
+    console.warn('Cannot send push notifications: VAPID not configured');
+    return;
+  }
+
   try {
     const subscriptions = await storage.getAllPushSubscriptions();
     console.log(`Sending push notifications to ${subscriptions.length} subscribers`);

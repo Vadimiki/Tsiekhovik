@@ -596,7 +596,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Push notification endpoints
   app.get("/api/push/vapid-key", (req, res) => {
-    res.json({ publicKey: getPublicVapidKey() });
+    try {
+      const publicKey = getPublicVapidKey();
+      res.json({ publicKey });
+    } catch (error) {
+      console.error("VAPID key error:", error);
+      res.status(503).json({ error: "Push notifications are not configured" });
+    }
   });
 
   app.post("/api/push/subscribe", async (req, res) => {
