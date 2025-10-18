@@ -1,7 +1,7 @@
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Menu, Settings, MessageCircle } from "lucide-react";
-import logoUrl from "@assets/55555_1760790614138.png";
+import logoUrl from "@assets/ЛОГОТИП ЦЕХОВИК_1760818472499.png";
 
 interface HeaderProps {
   onChatOpen: () => void;
