@@ -69,7 +69,7 @@ export function CatalogPage({ selectedCategory }: CatalogPageProps) {
   }
 
   return (
-    <div className="flex-1 overflow-y-auto">
+    <div className="w-full">
       <div className="max-w-7xl mx-auto p-6 space-y-6">
         {/* Header */}
         <div className="space-y-4">
