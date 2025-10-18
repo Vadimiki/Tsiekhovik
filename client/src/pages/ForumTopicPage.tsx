@@ -23,7 +23,7 @@ export default function ForumTopicPage() {
     retry: false,
   });
 
-  // Redirect to admin/login if not authenticated
+  // Redirect to forum/login if not authenticated
   useEffect(() => {
     if (!isAuthLoading && !user) {
       toast({
@@ -31,7 +31,7 @@ export default function ForumTopicPage() {
         description: "Для доступа к форуму необходимо войти в систему",
         variant: "destructive",
       });
-      setLocation("/admin");
+      setLocation("/forum/login");
     }
   }, [user, isAuthLoading, setLocation, toast]);
 

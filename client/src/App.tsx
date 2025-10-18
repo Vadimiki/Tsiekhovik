@@ -14,6 +14,7 @@ import { ServicesPage } from "@/pages/ServicesPage";
 import { AdminPage } from "@/pages/AdminPage";
 import ForumPage from "@/pages/ForumPage";
 import ForumTopicPage from "@/pages/ForumTopicPage";
+import ForumLoginPage from "@/pages/ForumLoginPage";
 import NotFound from "@/pages/not-found";
 
 function Router({ selectedCategory }: { selectedCategory: string | null }) {
@@ -31,6 +32,7 @@ function Router({ selectedCategory }: { selectedCategory: string | null }) {
       <Route path="/services">
         <ServicesPage />
       </Route>
+      <Route path="/forum/login" component={ForumLoginPage} />
       <Route path="/forum" component={ForumPage} />
       <Route path="/forum/:id" component={ForumTopicPage} />
       <Route path="/admin">
