@@ -1,227 +1,49 @@
 # STQ - Промышленное оборудование и станки
 
-## Обзор проекта
+## Overview
 
-STQ - это современная веб-платформа для продажи промышленных станков и оборудования. Приложение предоставляет полнофункциональный каталог с 21 категорией оборудования, систему сравнения станков, AI-консультанта на базе OpenAI, админ-панель с аутентификацией и многое другое.
+STQ is a modern web platform designed for the sale of industrial machinery and equipment. The application features a comprehensive catalog with 21 equipment categories, an intelligent machine comparison system, an AI consultant powered by OpenAI, and a robust admin panel with authentication. The platform aims to streamline the process of browsing, selecting, and inquiring about industrial equipment for customers, while providing administrators with powerful tools for content management and customer request tracking.
 
-## Основные возможности
+## User Preferences
 
-### Для клиентов:
-- **Каталог станков**: Просмотр станков с фильтрацией по 21 категории
-- **Умное сравнение**: Автоматическое выделение лучших (зеленый) и худших (красный) станков в категории по рейтингу
-- **Детальная информация**: Просмотр технических характеристик, фото, цен и описаний
-- **Скачивание КП**: Загрузка коммерческих предложений для каждого станка
-- **Запрос счета**: Форма для отправки заявки на коммерческое предложение
-- **AI-консультант**: Чат с искусственным интеллектом для помощи в выборе оборудования
-- **Новости**: Раздел с актуальными новостями компании
-- **Услуги**: Информация о создании сайтов и digital-маркетинге
+I prefer clear and concise information.
+I appreciate detailed explanations, especially for complex features.
+Please ask for confirmation before implementing significant architectural changes or adding new external dependencies.
+I value a systematic approach to development, focusing on one feature at a time.
+I prefer the AI to maintain a professional and helpful tone.
 
-### Для администраторов:
-- **Аутентификация**: Безопасный вход с паролями bcrypt и session-based авторизацией
-- **Ролевая система**: Три уровня доступа (admin, editor, viewer)
-- **Управление каталогом**: Добавление, редактирование, удаление станков (требует admin права)
-- **Управление новостями**: Публикация и редактирование новостных статей (требует admin права)
-- **Загрузка файлов**: Прикрепление коммерческих предложений и изображений
-- **Просмотр заявок**: Отслеживание запросов от клиентов
+## System Architecture
 
-## Технологический стек
+### UI/UX Decisions
+The platform employs a brutalist minimalist design with a dark color scheme (black, grey) accented by green for positive elements and red for warnings. The typography uses Segoe UI / Roboto for consistency. The design emphasizes responsive layouts and consistent spacing and typography.
 
-### Frontend:
-- React 18 с TypeScript
-- Wouter для роутинга
-- TanStack Query для управления состоянием
-- Shadcn UI + Tailwind CSS для интерфейса
-- React Hook Form + Zod для валидации форм
+### Technical Implementations
+- **Frontend**: Built with React 18 and TypeScript, utilizing Wouter for routing, TanStack Query for state management, Shadcn UI with Tailwind CSS for the interface, and React Hook Form with Zod for form validation.
+- **Backend**: Implemented using Express.js.
+- **Database**: PostgreSQL (Neon) managed with Drizzle ORM.
+- **Authentication**: Passport.js for session-based authentication with bcrypt for password hashing. Role-based access control (admin, editor, viewer) is enforced.
+- **File Uploads**: Multer is used for handling file uploads, including multiple images for machinery.
+- **AI Integration**: OpenAI is integrated via Replit AI Integrations for the AI consultant feature.
 
-### Backend:
-- Express.js
-- PostgreSQL (Neon) с Drizzle ORM
-- Passport.js для аутентификации
-- Bcrypt для хеширования паролей
-- Express-session для управления сессиями
-- Multer для загрузки файлов
-- OpenAI интеграция через Replit AI Integrations
+### Feature Specifications
+- **Catalog**: Displays machinery with detailed specifications, galleries (up to 10 images), videos, prices, and descriptions.
+- **Smart Comparison**: Highlights best (green) and worst (red) rated machines within a category when two or more are selected.
+- **Inquiry System**: Allows clients to request commercial offers.
+- **Admin Panel**: Provides full CRUD operations for machinery and news, user authentication with bcrypt and session management, and role-based access control.
+- **AI Consultant**: An AI-powered chatbot assists users in selecting equipment.
 
-### Дизайн:
-- Brutalist минималистичный стиль
-- Темная цветовая схема (черный, серый)
-- Зеленые акценты для позитивных элементов
-- Красные акценты для предупреждений
-- Шрифт: Segoe UI / Roboto
+### System Design Choices
+The project is structured into `client`, `server`, and `shared` directories. The `server` handles API endpoints for authentication, machinery, news, inquiries, and AI chat. The `shared` directory defines data models and types using Drizzle ORM for a unified schema.
 
-## Структура проекта
+## External Dependencies
 
-```
-├── client/
-│   ├── src/
-│   │   ├── components/
-│   │   │   ├── admin/          # Админ-компоненты
-│   │   │   ├── ui/             # Shadcn UI компоненты
-│   │   │   ├── Header.tsx
-│   │   │   ├── CategorySidebar.tsx
-│   │   │   ├── MachineryCard.tsx
-│   │   │   ├── InquiryModal.tsx
-│   │   │   ├── ChatWidget.tsx
-│   │   │   └── LoginForm.tsx
-│   │   ├── pages/
-│   │   │   ├── CatalogPage.tsx
-│   │   │   ├── MachineryDetailPage.tsx
-│   │   │   ├── NewsPage.tsx
-│   │   │   ├── ServicesPage.tsx
-│   │   │   └── AdminPage.tsx
-│   │   ├── App.tsx
-│   │   └── index.css
-├── server/
-│   ├── routes.ts           # API endpoints
-│   ├── storage.ts          # Database storage interface
-│   ├── db.ts               # Drizzle database connection
-│   ├── auth.ts             # Passport authentication setup
-│   ├── seed.ts             # Database seeding script
-│   └── index.ts
-├── shared/
-│   └── schema.ts           # Data models and types
-└── design_guidelines.md    # Дизайн-система проекта
-```
-
-## 21 Категория оборудования
-
-1. Станки для производства мебели
-2. Станки для лесопиления и обработки бревна
-3. Деревообрабатывающие станки
-4. Станки для металлообработки
-5. Оборудование для производства багета и рамочных фасадов
-6. Лазерные станки
-7. Ленточно-пильные станки для мяса и рыбы
-8. Наше производство
-9. Покрасочные камеры
-10. Станки по камню с ЧПУ
-11. Станки для плазменной резки с ЧПУ
-12. Станки для производства стульев и столов
-13. Станки с ЧПУ для обработки картона, кожи, тканевых материалов, поролона и вспененного ПВХ
-14. Лазерные маркировщики
-15. Пылеулавливающие агрегаты
-16. Вилочные погрузчики
-17. Компрессоры, осушители, ресиверы
-18. Режущий инструмент и комплектующие
-19. Запчасти и комплектующие
-20. Скидки на станки
-21. Станки Б/У
-
-## API Endpoints
-
-### Authentication:
-- `POST /api/auth/register` - Регистрация нового пользователя (по умолчанию роль "viewer")
-- `POST /api/auth/login` - Вход в систему
-- `POST /api/auth/logout` - Выход из системы
-- `GET /api/auth/me` - Получить информацию о текущем пользователе
-
-### Machinery (требует admin права для POST/PUT/DELETE):
-- `GET /api/machinery` - Получить все станки
-- `GET /api/machinery/:id` - Получить станок по ID
-- `POST /api/machinery` - Создать новый станок
-- `PUT /api/machinery/:id` - Обновить станок
-- `DELETE /api/machinery/:id` - Удалить станок
-
-### News (требует admin права для POST/PUT/DELETE):
-- `GET /api/news` - Получить все новости
-- `POST /api/news` - Создать новость
-- `PUT /api/news/:id` - Обновить новость
-- `DELETE /api/news/:id` - Удалить новость
-
-### Inquiries:
-- `POST /api/inquiries` - Отправить заявку на счет
-- `GET /api/inquiries` - Получить все заявки (требует admin права)
-
-### AI Chat:
-- `POST /api/chat` - Отправить сообщение AI-консультанту
-
-## База данных
-
-### Схема PostgreSQL:
-- **users**: id, username, password (bcrypt hash), role (admin/editor/viewer), createdAt
-- **machinery**: id, name, category, description, price, rating, specifications (JSON), image, proposalFile, createdAt
-- **news**: id, title, content, image, createdAt
-- **inquiries**: id, name, email, phone, machineryId, message, status, createdAt
-- **chat_messages**: id, userId, role (user/assistant), content, createdAt
-
-## Переменные окружения
-
-- `DATABASE_URL` - PostgreSQL connection string (автоматически через Replit)
-- `SESSION_SECRET` - Секрет для сессий (требуется для безопасности)
-- `AI_INTEGRATIONS_OPENAI_API_KEY` - API ключ OpenAI (автоматически через Replit AI Integrations)
-- `AI_INTEGRATIONS_OPENAI_BASE_URL` - Base URL для OpenAI (автоматически)
-
-## Аутентификация и безопасность
-
-### Учетные данные администраторов:
-1. **Логин**: admin | **Пароль**: admin123
-2. **Логин**: pmtindustry@yandex.ru | **Пароль**: Asd123polo
-
-### Безопасность:
-- Пароли хешируются с помощью bcrypt (10 раундов)
-- Session-based аутентификация с secure cookies
-- Роли ограничены через Zod enum (admin/editor/viewer)
-- Регистрация создает только viewer-пользователей
-- Все admin CRUD endpoints защищены middleware `hasRole("admin")`
-- Все fetch запросы включают `credentials: "include"` для сохранения сессии
-
-### Роли пользователей:
-- **admin**: Полный доступ ко всем функциям (CRUD для станков, новостей, просмотр заявок)
-- **editor**: Возможность редактирования контента (планируется в будущем)
-- **viewer**: Только просмотр публичного контента
-
-## Особенности реализации
-
-### Система сравнения станков:
-- Клиент может выбрать несколько станков в одной категории
-- При активации режима сравнения лучший станок (с максимальным рейтингом) подсвечивается зеленым
-- Худший станок (с минимальным рейтингом) подсвечивается красным
-- Работает только при выборе 2+ станков
-
-### AI-консультант:
-- Использует OpenAI GPT через Replit AI Integrations
-- Помогает клиентам выбрать подходящее оборудование
-- Знает о категориях и особенностях станков
-- Отвечает на русском языке
-
-### Дизайн-система:
-- Следует brutalist минималистичному стилю
-- Темная тема по умолчанию (class="dark" в HTML)
-- Консистентное использование spacing и typography
-- Hover и active состояния через elevation система
-- Responsive дизайн для всех экранов
-
-## Последние изменения
-
-**2025-10-18 (Evening)**: 
-- Миграция с in-memory на PostgreSQL с Drizzle ORM
-- Реализована полная система аутентификации с Passport.js и bcrypt
-- Добавлены роли пользователей (admin/editor/viewer)
-- Защищены все admin endpoints с middleware проверкой прав
-- Создан LoginForm компонент и интегрирован в AdminPage
-- Исправлены уязвимости безопасности (role validation, session persistence)
-
-**2025-10-18 (Initial)**: Создание полного MVP с каталогом, админ-панелью, AI-чатом, новостями и услугами
-
-## Запуск приложения
-
-1. Установите зависимости (автоматически через Replit)
-2. Убедитесь, что PostgreSQL база данных создана
-3. Запустите `npm run db:push` для создания таблиц
-4. Запустите `npm run seed` для заполнения начальными данными
-5. Запустите `npm run dev` для старта приложения
-
-## Планы развития
-
-### Реализовано:
-- ✅ PostgreSQL база данных с Drizzle ORM
-- ✅ Аутентификация и авторизация с ролями
-
-### Планируется:
-- Расширенная фильтрация и поиск (price range, multi-criteria)
-- Analytics dashboard с Recharts (просмотры, загрузки, заявки)
-- Email-уведомления о новых заявках
-- Генерация PDF счетов
-- Wishlist/Favorites функциональность
-- Интеграция с CRM системами
-- Многоязычная поддержка
+- **PostgreSQL (Neon)**: Relational database for persistent storage.
+- **OpenAI**: AI model for the AI consultant feature, integrated via Replit AI Integrations.
+- **YouTube/Vimeo**: Embedded video content for machinery overviews.
+- **Passport.js**: Authentication middleware.
+- **Bcrypt**: Password hashing library.
+- **Multer**: Middleware for handling `multipart/form-data`.
+- **Wouter**: React-friendly routing library.
+- **TanStack Query**: Data fetching and state management library.
+- **Shadcn UI + Tailwind CSS**: UI component library and CSS framework.
+- **React Hook Form + Zod**: Form management and validation.
