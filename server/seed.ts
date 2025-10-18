@@ -35,6 +35,7 @@ async function seed() {
       }),
       rating: 5,
       price: 125000,
+      imageUrl: "https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?w=800&auto=format&fit=crop",
     },
     {
       name: "Токарный станок 1К62",
@@ -48,6 +49,7 @@ async function seed() {
       }),
       rating: 4,
       price: 450000,
+      imageUrl: "https://images.unsplash.com/photo-1581092160562-40aa08e78837?w=800&auto=format&fit=crop",
     },
     {
       name: "Лазерный гравер CO2 60W",
@@ -61,6 +63,7 @@ async function seed() {
       }),
       rating: 5,
       price: 280000,
+      imageUrl: "https://images.unsplash.com/photo-1635070041078-e363dbe005cb?w=800&auto=format&fit=crop",
     },
     {
       name: "Ленточная пила для мяса",
@@ -74,6 +77,7 @@ async function seed() {
       }),
       rating: 4,
       price: 95000,
+      imageUrl: "https://images.unsplash.com/photo-1599629954294-8c3566cc4563?w=800&auto=format&fit=crop",
     },
     {
       name: "Форматно-раскроечный станок",
@@ -87,6 +91,7 @@ async function seed() {
       }),
       rating: 5,
       price: 620000,
+      imageUrl: "https://images.unsplash.com/photo-1504148455328-c376907d081c?w=800&auto=format&fit=crop",
     },
     {
       name: "Покрасочная камера SPK-8",
@@ -100,6 +105,7 @@ async function seed() {
       }),
       rating: 4,
       price: 890000,
+      imageUrl: "https://images.unsplash.com/photo-1589939705384-5185137a7f0f?w=800&auto=format&fit=crop",
     },
   ];
 
