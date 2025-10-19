@@ -3,8 +3,25 @@ import { pgTable, text, varchar, integer, timestamp, boolean } from "drizzle-orm
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
-// Categories - 21 predefined machinery categories
-export const categories = [
+// Categories table - Hierarchical structure for machinery categories
+export const categoriesTable = pgTable("categories", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  slug: text("slug").notNull().unique(),
+  parentId: varchar("parent_id"), // null for root categories
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertCategorySchema = createInsertSchema(categoriesTable).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertCategory = z.infer<typeof insertCategorySchema>;
+export type Category = typeof categoriesTable.$inferSelect;
+
+// Legacy categories array - for backward compatibility during migration
+export const legacyCategories = [
   "СТАНКИ ДЛЯ ПРОИЗВОДСТВА МЕБЕЛИ",
   "СТАНКИ ДЛЯ ЛЕСОПИЛЕНИЯ И ОБРАБОТКИ БРЕВНА",
   "ДЕРЕВООБРАБАТЫВАЮЩИЕ СТАНКИ",
@@ -27,8 +44,6 @@ export const categories = [
   "СКИДКИ НА СТАНКИ",
   "СТАНКИ Б/У"
 ] as const;
-
-export type Category = typeof categories[number];
 
 // User roles
 export const userRoles = ["admin", "editor", "viewer"] as const;
@@ -67,7 +82,8 @@ export type User = typeof users.$inferSelect;
 export const machinery = pgTable("machinery", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   name: text("name").notNull(),
-  category: text("category").notNull(),
+  category: text("category").notNull(), // Legacy field - kept for backward compatibility
+  categoryId: varchar("category_id"), // New hierarchical category reference
   description: text("description").notNull(),
   specifications: text("specifications").notNull(), // Plain text specs with line breaks
   rating: integer("rating").notNull().default(3), // 1-5 rating for comparison
