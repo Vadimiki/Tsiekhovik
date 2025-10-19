@@ -175,6 +175,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Category endpoints
+  app.get("/api/categories", async (req, res) => {
+    try {
+      const categories = await storage.getAllCategories();
+      res.json(categories);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/categories/:id", async (req, res) => {
+    try {
+      const category = await storage.getCategoryById(req.params.id);
+      if (!category) {
+        return res.status(404).json({ message: "Category not found" });
+      }
+      res.json(category);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/categories/parent/:parentId", async (req, res) => {
+    try {
+      const parentId = req.params.parentId === "null" ? null : req.params.parentId;
+      const categories = await storage.getCategoriesByParentId(parentId);
+      res.json(categories);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   // Machinery endpoints
   app.get("/api/machinery", async (req, res) => {
     try {
@@ -194,6 +226,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(machinery);
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch machinery" });
+    }
+  });
+
+  app.get("/api/machinery/category/:categoryId", async (req, res) => {
+    try {
+      const machinery = await storage.getMachineryByCategoryId(req.params.categoryId);
+      res.json(machinery);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
     }
   });
 
