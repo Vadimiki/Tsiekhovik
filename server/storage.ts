@@ -15,6 +15,8 @@ import {
   type InsertReview,
   type PushSubscription,
   type InsertPushSubscription,
+  type Category,
+  type InsertCategory,
   machinery as machineryTable,
   news as newsTable,
   users as usersTable,
@@ -23,9 +25,10 @@ import {
   forumPosts as forumPostsTable,
   reviews as reviewsTable,
   pushSubscriptions as pushSubscriptionsTable,
+  categoriesTable,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc, and } from "drizzle-orm";
+import { eq, desc, and, sql } from "drizzle-orm";
 
 export interface IStorage {
   // Users
@@ -34,10 +37,17 @@ export interface IStorage {
   getUserByEmail(email: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
 
+  // Categories
+  getAllCategories(): Promise<Category[]>;
+  getCategoryById(id: string): Promise<Category | undefined>;
+  getCategoriesByParentId(parentId: string | null): Promise<Category[]>;
+  createCategory(category: InsertCategory): Promise<Category>;
+
   // Machinery
   getAllMachinery(): Promise<Machinery[]>;
   getMachineryById(id: string): Promise<Machinery | undefined>;
   getMachineryByCategory(category: string): Promise<Machinery[]>;
+  getMachineryByCategoryId(categoryId: string): Promise<Machinery[]>;
   createMachinery(machinery: InsertMachinery): Promise<Machinery>;
   updateMachinery(id: string, machinery: Partial<InsertMachinery>): Promise<Machinery | undefined>;
   deleteMachinery(id: string): Promise<boolean>;
@@ -104,6 +114,31 @@ export class DatabaseStorage implements IStorage {
     return user;
   }
 
+  // Categories
+  async getAllCategories(): Promise<Category[]> {
+    const result = await db.select().from(categoriesTable).orderBy(categoriesTable.name);
+    return result;
+  }
+
+  async getCategoryById(id: string): Promise<Category | undefined> {
+    const [category] = await db.select().from(categoriesTable).where(eq(categoriesTable.id, id));
+    return category || undefined;
+  }
+
+  async getCategoriesByParentId(parentId: string | null): Promise<Category[]> {
+    const result = await db
+      .select()
+      .from(categoriesTable)
+      .where(parentId === null ? eq(categoriesTable.parentId, sql`NULL`) : eq(categoriesTable.parentId, parentId))
+      .orderBy(categoriesTable.name);
+    return result;
+  }
+
+  async createCategory(insertCategory: InsertCategory): Promise<Category> {
+    const [category] = await db.insert(categoriesTable).values(insertCategory).returning();
+    return category;
+  }
+
   // Machinery
   async getAllMachinery(): Promise<Machinery[]> {
     const result = await db.select().from(machineryTable).orderBy(desc(machineryTable.createdAt));
@@ -120,6 +155,15 @@ export class DatabaseStorage implements IStorage {
       .select()
       .from(machineryTable)
       .where(eq(machineryTable.category, category))
+      .orderBy(desc(machineryTable.rating));
+    return result;
+  }
+
+  async getMachineryByCategoryId(categoryId: string): Promise<Machinery[]> {
+    const result = await db
+      .select()
+      .from(machineryTable)
+      .where(eq(machineryTable.categoryId, categoryId))
       .orderBy(desc(machineryTable.rating));
     return result;
   }
