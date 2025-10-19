@@ -116,7 +116,7 @@ export class DatabaseStorage implements IStorage {
 
   // Categories
   async getAllCategories(): Promise<Category[]> {
-    const result = await db.select().from(categoriesTable).orderBy(categoriesTable.name);
+    const result = await db.select().from(categoriesTable).orderBy(categoriesTable.sortOrder, categoriesTable.name);
     return result;
   }
 
@@ -130,7 +130,7 @@ export class DatabaseStorage implements IStorage {
       .select()
       .from(categoriesTable)
       .where(parentId === null ? eq(categoriesTable.parentId, sql`NULL`) : eq(categoriesTable.parentId, parentId))
-      .orderBy(categoriesTable.name);
+      .orderBy(categoriesTable.sortOrder, categoriesTable.name);
     return result;
   }
 

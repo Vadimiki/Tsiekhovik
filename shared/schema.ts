@@ -9,6 +9,7 @@ export const categoriesTable = pgTable("categories", {
   name: text("name").notNull(),
   slug: text("slug").notNull().unique(),
   parentId: varchar("parent_id"), // null for root categories
+  sortOrder: integer("sort_order").notNull().default(0), // For custom ordering
   createdAt: timestamp("created_at").defaultNow(),
 });
 
