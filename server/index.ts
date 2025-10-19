@@ -2,6 +2,7 @@ import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 import { setupAuth } from "./auth";
+import { ensureCategoriesExist } from "./seed-categories";
 import path from "path";
 
 const app = express();
@@ -45,6 +46,15 @@ app.use((req, res, next) => {
 });
 
 (async () => {
+  // Auto-seed categories in production if they don't exist
+  if (app.get("env") === "production") {
+    try {
+      await ensureCategoriesExist();
+    } catch (error) {
+      console.error("Failed to seed categories:", error);
+    }
+  }
+  
   const server = await registerRoutes(app);
 
   app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
