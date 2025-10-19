@@ -2,7 +2,7 @@
 
 ## Overview
 
-ЦЕХОВИК is a modern web platform designed for the sale of industrial machinery and equipment. The application features a comprehensive catalog with 21 equipment categories, an intelligent machine comparison system, an AI consultant powered by OpenAI, and a robust admin panel with authentication. The platform aims to streamline the process of browsing, selecting, and inquiring about industrial equipment for customers, while providing administrators with powerful tools for content management and customer request tracking.
+ЦЕХОВИК is a modern web platform designed for the sale of industrial machinery and equipment. The application features a comprehensive catalog with hierarchical category structure (70 categories across 3 levels), an intelligent machine comparison system, an AI consultant powered by OpenAI, and a robust admin panel with authentication. The platform aims to streamline the process of browsing, selecting, and inquiring about industrial equipment for customers, while providing administrators with powerful tools for content management and customer request tracking.
 
 ## User Preferences
 
@@ -30,8 +30,19 @@ The platform employs a brutalist minimalist design with a dark color scheme (bla
 - **AI Integration**: OpenAI is integrated via Replit AI Integrations for the AI consultant feature.
 
 ### Feature Specifications
+- **Hierarchical Category System**: 
+  - 3-level category hierarchy stored in `categoriesTable` with `parentId` relationships
+  - 5 main categories (level 0): Цеховик (legacy 21 subcategories), ЦСТ, WoodTec, MetalTec, IRONMAC
+  - Total 70 categories across all levels
+  - Category sidebar displays hierarchical structure using Accordion UI
+  - Mobile: drawer overlay; Desktop: persistent left sidebar
+  - API endpoints: GET /api/categories, GET /api/categories/:id, GET /api/categories/parent/:parentId
+  - Machinery filtering by categoryId (foreign key to categories table)
 - **Catalog**: Displays machinery with detailed specifications, galleries (up to 10 images), videos, prices, and descriptions.
-- **Smart Comparison**: Highlights best (green) and worst (red) rated machines within a category when two or more are selected.
+- **Smart Comparison**: 
+  - Highlights best (green) and worst (red) rated machines when 2+ are selected
+  - **Fixed**: Comparison mode now shows all available machinery (not just selected), allowing users to scroll and select multiple items without UI blocking
+  - Selection persists across scrolling; clear button resets all selections
 - **Inquiry System**: Allows clients to request commercial offers and invoices via WhatsApp integration.
   - Invoice request modal includes taxpayer identification field (ИНН) with 10-12 digit validation
   - All inquiry data submitted through WhatsApp to +7 918 001-00-07 for immediate processing
