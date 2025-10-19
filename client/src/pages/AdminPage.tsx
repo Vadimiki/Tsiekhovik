@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { type Machinery, type News, type User, type ForumTopic, type ForumPost, type Review, categories } from "@shared/schema";
+import { type Machinery, type News, type User, type ForumTopic, type ForumPost, type Review } from "@shared/schema";
 import { LoginForm } from "@/components/LoginForm";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";

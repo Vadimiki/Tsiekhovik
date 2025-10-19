@@ -34,10 +34,6 @@ export function CatalogPage({ selectedCategoryId }: CatalogPageProps) {
     return matchesCategory && matchesSearch;
   });
 
-  const comparisonMachinery = machinery.filter((item) =>
-    selectedForComparison.includes(item.id)
-  );
-
   const handleToggleSelect = (id: string) => {
     setSelectedForComparison((prev) =>
       prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]
@@ -50,12 +46,13 @@ export function CatalogPage({ selectedCategoryId }: CatalogPageProps) {
   };
 
   const getComparisonHighlight = (item: Machinery): "best" | "worst" | null => {
-    if (!comparisonMode || comparisonMachinery.length < 2) return null;
-    const ratings = comparisonMachinery.map((m) => m.rating);
+    if (!comparisonMode || selectedForComparison.length < 2) return null;
+    const selectedMachinery = machinery.filter((m) => selectedForComparison.includes(m.id));
+    const ratings = selectedMachinery.map((m) => m.rating);
     const maxRating = Math.max(...ratings);
     const minRating = Math.min(...ratings);
-    if (item.rating === maxRating && maxRating !== minRating) return "best";
-    if (item.rating === minRating && maxRating !== minRating) return "worst";
+    if (item.rating === maxRating && maxRating !== minRating && selectedForComparison.includes(item.id)) return "best";
+    if (item.rating === minRating && maxRating !== minRating && selectedForComparison.includes(item.id)) return "worst";
     return null;
   };
 
@@ -149,10 +146,7 @@ export function CatalogPage({ selectedCategoryId }: CatalogPageProps) {
             className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
             data-testid="grid-machinery"
           >
-            {(comparisonMode && selectedForComparison.length > 0
-              ? comparisonMachinery
-              : filteredMachinery
-            ).map((item) => (
+            {filteredMachinery.map((item) => (
               <MachineryCard
                 key={item.id}
                 machinery={item}
@@ -160,7 +154,9 @@ export function CatalogPage({ selectedCategoryId }: CatalogPageProps) {
                 onToggleSelect={handleToggleSelect}
                 comparisonMode={comparisonMode}
                 comparisonHighlight={
-                  comparisonMode ? getComparisonHighlight(item) : null
+                  comparisonMode && selectedForComparison.length >= 2
+                    ? getComparisonHighlight(item)
+                    : null
                 }
               />
             ))}

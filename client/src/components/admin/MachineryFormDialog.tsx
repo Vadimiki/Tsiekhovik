@@ -1,6 +1,6 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { insertMachinerySchema, type InsertMachinery, type Machinery, categories } from "@shared/schema";
+import { insertMachinerySchema, type InsertMachinery, type Machinery, type Category } from "@shared/schema";
 import { z } from "zod";
 import { useState } from "react";
 import {
@@ -28,7 +28,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useEffect } from "react";
@@ -55,11 +55,15 @@ export function MachineryFormDialog({
   const isEditing = !!machinery;
   const [imageUrls, setImageUrls] = useState<string[]>([""]);
 
+  const { data: categories = [] } = useQuery<Category[]>({
+    queryKey: ["/api/categories"],
+  });
+
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       name: "",
-      category: categories[0],
+      category: "",
       description: "",
       specifications: "",
       rating: 3,
@@ -89,7 +93,7 @@ export function MachineryFormDialog({
       setImageUrls([""]);
       form.reset({
         name: "",
-        category: categories[0],
+        category: "",
         description: "",
         specifications: "",
         rating: 3,
@@ -189,8 +193,8 @@ export function MachineryFormDialog({
                     </FormControl>
                     <SelectContent>
                       {categories.map((category) => (
-                        <SelectItem key={category} value={category}>
-                          {category}
+                        <SelectItem key={category.id} value={category.id}>
+                          {category.name}
                         </SelectItem>
                       ))}
                     </SelectContent>
