@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { type Machinery } from "@shared/schema";
+import { type Machinery, type Category } from "@shared/schema";
 import { MachineryCard } from "@/components/MachineryCard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -8,10 +8,10 @@ import { Badge } from "@/components/ui/badge";
 import { Search, GitCompare, X } from "lucide-react";
 
 interface CatalogPageProps {
-  selectedCategory: string | null;
+  selectedCategoryId: string | null;
 }
 
-export function CatalogPage({ selectedCategory }: CatalogPageProps) {
+export function CatalogPage({ selectedCategoryId }: CatalogPageProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedForComparison, setSelectedForComparison] = useState<string[]>([]);
   const [comparisonMode, setComparisonMode] = useState(false);
@@ -20,8 +20,13 @@ export function CatalogPage({ selectedCategory }: CatalogPageProps) {
     queryKey: ["/api/machinery"],
   });
 
+  const { data: category } = useQuery<Category>({
+    queryKey: ["/api/categories", selectedCategoryId],
+    enabled: !!selectedCategoryId,
+  });
+
   const filteredMachinery = machinery.filter((item) => {
-    const matchesCategory = !selectedCategory || item.category === selectedCategory;
+    const matchesCategory = !selectedCategoryId || item.categoryId === selectedCategoryId;
     const matchesSearch =
       !searchQuery ||
       item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -75,7 +80,7 @@ export function CatalogPage({ selectedCategory }: CatalogPageProps) {
         <div className="space-y-4">
           <div>
             <h1 className="text-4xl font-bold tracking-tight" data-testid="text-page-title">
-              {selectedCategory || "Все станки"}
+              {category?.name || "Все станки"}
             </h1>
             <p className="text-muted-foreground mt-2">
               Найдено станков: {filteredMachinery.length}

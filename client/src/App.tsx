@@ -18,11 +18,11 @@ import ForumTopicPage from "@/pages/ForumTopicPage";
 import ForumLoginPage from "@/pages/ForumLoginPage";
 import NotFound from "@/pages/not-found";
 
-function Router({ selectedCategory, onChatOpen }: { selectedCategory: string | null; onChatOpen: () => void }) {
+function Router({ selectedCategoryId, onChatOpen }: { selectedCategoryId: string | null; onChatOpen: () => void }) {
   return (
     <Switch>
       <Route path="/">
-        <CatalogPage selectedCategory={selectedCategory} />
+        <CatalogPage selectedCategoryId={selectedCategoryId} />
       </Route>
       <Route path="/machinery/:id">
         <MachineryDetailPage onChatOpen={onChatOpen} />
@@ -45,7 +45,7 @@ function Router({ selectedCategory, onChatOpen }: { selectedCategory: string | n
 }
 
 function App() {
-  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
 
@@ -60,14 +60,14 @@ function App() {
 
           <div className="flex flex-1 overflow-hidden">
             <CategorySidebar
-              selectedCategory={selectedCategory}
-              onCategorySelect={setSelectedCategory}
+              selectedCategoryId={selectedCategoryId}
+              onCategorySelect={setSelectedCategoryId}
               isOpen={sidebarOpen}
               onClose={() => setSidebarOpen(false)}
             />
 
             <main className="flex-1 overflow-y-auto pb-16 md:pb-0">
-              <Router selectedCategory={selectedCategory} onChatOpen={() => setChatOpen(true)} />
+              <Router selectedCategoryId={selectedCategoryId} onChatOpen={() => setChatOpen(true)} />
             </main>
           </div>
 
