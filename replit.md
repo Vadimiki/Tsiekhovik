@@ -2,7 +2,7 @@
 
 ## Overview
 
-ЦЕХОВИК is a modern web platform designed for the sale of industrial machinery and equipment. The application features a comprehensive catalog with hierarchical category structure (70 categories across 3 levels), an intelligent machine comparison system, an AI consultant powered by OpenAI, and a robust admin panel with authentication. The platform aims to streamline the process of browsing, selecting, and inquiring about industrial equipment for customers, while providing administrators with powerful tools for content management and customer request tracking.
+ЦЕХОВИК is a modern web platform designed for the sale of industrial machinery and equipment. The application features a comprehensive catalog with hierarchical category structure (69 categories across 3 levels), an intelligent machine comparison system, an AI consultant powered by OpenAI, and a robust admin panel with authentication. The platform aims to streamline the process of browsing, selecting, and inquiring about industrial equipment for customers, while providing administrators with powerful tools for content management and customer request tracking.
 
 ## User Preferences
 
@@ -32,8 +32,15 @@ The platform employs a brutalist minimalist design with a dark color scheme (bla
 ### Feature Specifications
 - **Hierarchical Category System**: 
   - 3-level category hierarchy stored in `categoriesTable` with `parentId` relationships
-  - 5 main categories (level 0): Цеховик (legacy 21 subcategories), ЦСТ, WoodTec, MetalTec, IRONMAC
-  - Total 70 categories across all levels
+  - 5 main categories (level 0): Цеховик, ЦСТ, WoodTec, MetalTec, IRONMAC
+  - **Цеховик**: 20 subcategories (Станки для производства мебели, Вилочные погрузчики, etc.)
+  - **ЦСТ**: 6 subcategories (Форматно-раскроечные станки и центры, Кромкооблицовочные станки, etc.)
+  - **WoodTec**: 2 level-1 subcategories with level-2 items:
+    - Для производства мебели (9 subcategories level 2)
+    - Для деревообработки (14 subcategories level 2)
+  - **MetalTec**: 9 subcategories (Фрезерные обрабатывающие центры с ЧПУ, Токарные станки с ЧПУ, etc.)
+  - **IRONMAC**: 4 subcategories (Винтовые компрессоры, Блочные станции, Ресиверы, Рефрижераторные осушители)
+  - Total 69 categories across all levels
   - Category sidebar displays hierarchical structure using Accordion UI
   - Mobile: drawer overlay; Desktop: persistent left sidebar
   - API endpoints: GET /api/categories, GET /api/categories/:id, GET /api/categories/parent/:parentId
