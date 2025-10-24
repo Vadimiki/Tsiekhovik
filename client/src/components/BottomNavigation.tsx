@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { Home, Newspaper, Wrench, MessageSquare } from "lucide-react";
+import { Home, Newspaper, Phone, MessageSquare } from "lucide-react";
 
 export function BottomNavigation() {
   const [location] = useLocation();
@@ -7,7 +7,7 @@ export function BottomNavigation() {
   const navItems = [
     { href: "/", icon: Home, label: "Каталог", testId: "bottom-nav-catalog" },
     { href: "/news", icon: Newspaper, label: "Новости", testId: "bottom-nav-news" },
-    { href: "/services", icon: Wrench, label: "Услуги", testId: "bottom-nav-services" },
+    { href: "/contacts", icon: Phone, label: "Контакты", testId: "bottom-nav-contacts" },
     { href: "/forum", icon: MessageSquare, label: "Форум", testId: "bottom-nav-forum" },
   ];
 

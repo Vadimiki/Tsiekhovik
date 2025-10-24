@@ -61,6 +61,15 @@ export function Header({ onChatOpen, onMenuToggle }: HeaderProps) {
               Услуги
             </Button>
           </Link>
+          <Link href="/contacts">
+            <Button
+              variant={location === "/contacts" ? "secondary" : "ghost"}
+              size="sm"
+              data-testid="link-contacts"
+            >
+              Контакты
+            </Button>
+          </Link>
           <Link href="/forum">
             <Button
               variant={location.startsWith("/forum") ? "secondary" : "ghost"}

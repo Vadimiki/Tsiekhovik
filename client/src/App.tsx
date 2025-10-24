@@ -12,6 +12,7 @@ import { CatalogPage } from "@/pages/CatalogPage";
 import { MachineryDetailPage } from "@/pages/MachineryDetailPage";
 import { NewsPage } from "@/pages/NewsPage";
 import { ServicesPage } from "@/pages/ServicesPage";
+import ContactsPage from "@/pages/ContactsPage";
 import { AdminPage } from "@/pages/AdminPage";
 import ForumPage from "@/pages/ForumPage";
 import ForumTopicPage from "@/pages/ForumTopicPage";
@@ -32,6 +33,9 @@ function Router({ selectedCategoryId, onChatOpen }: { selectedCategoryId: string
       </Route>
       <Route path="/services">
         <ServicesPage />
+      </Route>
+      <Route path="/contacts">
+        <ContactsPage />
       </Route>
       <Route path="/forum/login" component={ForumLoginPage} />
       <Route path="/forum" component={ForumPage} />
