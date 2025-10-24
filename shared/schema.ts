@@ -79,6 +79,43 @@ export const insertUserSchema = createInsertSchema(users).omit({
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
 
+// Machine type options for filtering
+export const machineTypes = [
+  "Токарный",
+  "Фрезерный",
+  "Лазерный",
+  "Плазменный",
+  "Ленточнопильный",
+  "Форматно-раскроечный",
+  "Кромкооблицовочный",
+  "Сверлильно-присадочный",
+  "Шлифовальный",
+  "Обрабатывающий центр с ЧПУ",
+  "Компрессор",
+  "Погрузчик",
+  "Другое"
+] as const;
+
+// Material options for filtering
+export const materials = [
+  "Дерево",
+  "Металл",
+  "Пластик",
+  "Кожа",
+  "Ткань",
+  "Картон",
+  "Камень",
+  "Мясо/Рыба",
+  "Универсальный"
+] as const;
+
+// Purpose options for filtering
+export const purposes = [
+  "Хобби",
+  "Малый бизнес",
+  "Промышленность"
+] as const;
+
 // Machinery/Equipment
 export const machinery = pgTable("machinery", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -92,6 +129,12 @@ export const machinery = pgTable("machinery", {
   videoUrl: text("video_url"), // Video URL (YouTube, Vimeo, or direct URL)
   proposalUrl: text("proposal_url"), // Commercial proposal file path
   price: integer("price"), // Optional price in rubles
+  // New filtering fields
+  machineType: text("machine_type"), // Type of machine (токарный, фрезерный, etc)
+  material: text("material"), // Material being processed (дерево, металл, etc)
+  power: text("power"), // Power specification (e.g., "5.5 кВт")
+  dimensions: text("dimensions"), // Dimensions (e.g., "1200x800x1500 мм")
+  purpose: text("purpose"), // Purpose (хобби, малый бизнес, промышленность)
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -101,6 +144,11 @@ export const insertMachinerySchema = createInsertSchema(machinery).omit({
 }).extend({
   images: z.array(z.string().url()).max(10).default([]),
   videoUrl: z.string().url().optional().or(z.literal('')),
+  machineType: z.string().optional(),
+  material: z.string().optional(),
+  power: z.string().optional(),
+  dimensions: z.string().optional(),
+  purpose: z.string().optional(),
 });
 
 export type InsertMachinery = z.infer<typeof insertMachinerySchema>;
