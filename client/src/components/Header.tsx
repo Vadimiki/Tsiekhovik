@@ -1,7 +1,6 @@
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Menu, Settings, MessageCircle } from "lucide-react";
-import logoUrl from "@assets/ЛОГОТИП ЦЕХОВИК_1760818472499.png";
 import { PushNotificationManager } from "@/components/PushNotificationManager";
 
 interface HeaderProps {
@@ -28,7 +27,7 @@ export function Header({ onChatOpen, onMenuToggle }: HeaderProps) {
 
           <Link href="/" data-testid="link-home">
             <div className="flex items-center gap-3 hover-elevate active-elevate-2 rounded-md px-2 py-1">
-              <img src={logoUrl} alt="ЦЕХОВИК" className="h-[51px] w-auto brightness-125" />
+              <img src="/logo.png" alt="ЦЕХОВИК" className="h-[51px] w-auto" />
               <span className="hidden sm:block text-xl font-bold tracking-tight">ЦЕХОВИК</span>
             </div>
           </Link>
