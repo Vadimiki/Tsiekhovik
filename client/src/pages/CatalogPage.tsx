@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { type Machinery, type Category } from "@shared/schema";
 import { MachineryCard } from "@/components/MachineryCard";
+import { MachineryFilters, type MachineryFilterState } from "@/components/MachineryFilters";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -11,10 +12,19 @@ interface CatalogPageProps {
   selectedCategoryId: string | null;
 }
 
+const initialFilters: MachineryFilterState = {
+  machineType: "",
+  material: "",
+  purpose: "",
+  minPrice: "",
+  maxPrice: "",
+};
+
 export function CatalogPage({ selectedCategoryId }: CatalogPageProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedForComparison, setSelectedForComparison] = useState<string[]>([]);
   const [comparisonMode, setComparisonMode] = useState(false);
+  const [filters, setFilters] = useState<MachineryFilterState>(initialFilters);
 
   const { data: machinery = [], isLoading } = useQuery<Machinery[]>({
     queryKey: ["/api/machinery"],
@@ -26,12 +36,33 @@ export function CatalogPage({ selectedCategoryId }: CatalogPageProps) {
   });
 
   const filteredMachinery = machinery.filter((item) => {
+    // Category filter
     const matchesCategory = !selectedCategoryId || item.categoryId === selectedCategoryId;
+    
+    // Search filter
     const matchesSearch =
       !searchQuery ||
       item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      item.description.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesCategory && matchesSearch;
+      item.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      item.specifications.toLowerCase().includes(searchQuery.toLowerCase());
+    
+    // Machine type filter
+    const matchesMachineType = !filters.machineType || item.machineType === filters.machineType;
+    
+    // Material filter
+    const matchesMaterial = !filters.material || item.material === filters.material;
+    
+    // Purpose filter
+    const matchesPurpose = !filters.purpose || item.purpose === filters.purpose;
+    
+    // Price range filter
+    const minPrice = filters.minPrice ? parseFloat(filters.minPrice) : null;
+    const maxPrice = filters.maxPrice ? parseFloat(filters.maxPrice) : null;
+    const matchesPrice =
+      (!minPrice || !item.price || item.price >= minPrice) &&
+      (!maxPrice || !item.price || item.price <= maxPrice);
+    
+    return matchesCategory && matchesSearch && matchesMachineType && matchesMaterial && matchesPurpose && matchesPrice;
   });
 
   const handleToggleSelect = (id: string) => {
@@ -133,6 +164,13 @@ export function CatalogPage({ selectedCategoryId }: CatalogPageProps) {
             </div>
           )}
         </div>
+
+        {/* Filters */}
+        <MachineryFilters
+          filters={filters}
+          onFilterChange={setFilters}
+          onReset={() => setFilters(initialFilters)}
+        />
 
         {/* Machinery grid */}
         {filteredMachinery.length === 0 ? (
