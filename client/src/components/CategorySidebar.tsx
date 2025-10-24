@@ -37,26 +37,21 @@ export function CategorySidebar({
     if (hasChildren) {
       return (
         <AccordionItem key={category.id} value={category.id} className="border-0">
-          <div className="flex items-center">
-            <AccordionTrigger
-              className="flex-1 py-2 px-3 text-sm hover-elevate rounded-md flex items-center justify-between"
-              data-testid={`accordion-category-${category.slug}`}
-            >
-              <span className="text-left font-medium">{category.name}</span>
-            </AccordionTrigger>
-            <Button
-              size="sm"
-              variant={isSelected ? "secondary" : "ghost"}
-              className="ml-1 h-8 px-2"
-              onClick={() => {
-                onCategorySelect(category.id);
-                onClose();
-              }}
-              data-testid={`button-category-${category.slug}`}
-            >
-              <ChevronRight className="h-4 w-4" />
-            </Button>
-          </div>
+          <AccordionTrigger
+            className={`w-full py-3 px-4 text-sm rounded-md flex items-center justify-between mb-1 steel-button-3d ${isSelected ? 'steel-selected' : ''}`}
+            data-testid={`accordion-category-${category.slug}`}
+            onClick={(e) => {
+              // Allow accordion to expand, but also select category
+              if (e.currentTarget === e.target || e.currentTarget.contains(e.target as Node)) {
+                setTimeout(() => {
+                  onCategorySelect(category.id);
+                  onClose();
+                }, 50);
+              }
+            }}
+          >
+            <span className="text-left font-medium whitespace-normal break-words flex-1">{category.name}</span>
+          </AccordionTrigger>
           <AccordionContent className="pl-4 pt-1 pb-0">
             {children.map((child) => renderCategory(child, level + 1))}
           </AccordionContent>
@@ -65,18 +60,17 @@ export function CategorySidebar({
     }
 
     return (
-      <Button
+      <button
         key={category.id}
-        variant={isSelected ? "secondary" : "ghost"}
-        className="w-full justify-start text-left h-auto py-2 px-3 mb-1"
+        className={`w-full text-left py-3 px-4 mb-1 rounded-md steel-button-3d ${isSelected ? 'steel-selected' : ''}`}
         onClick={() => {
           onCategorySelect(category.id);
           onClose();
         }}
         data-testid={`button-category-${category.slug}`}
       >
-        <span className="text-sm whitespace-normal break-words">{category.name}</span>
-      </Button>
+        <span className="text-sm whitespace-normal break-words block">{category.name}</span>
+      </button>
     );
   };
 
@@ -114,17 +108,16 @@ export function CategorySidebar({
 
         <ScrollArea className="h-full pb-4">
           <div className="p-4 space-y-1">
-            <Button
-              variant={selectedCategoryId === null ? "secondary" : "ghost"}
-              className="w-full justify-start text-left h-auto py-3 px-3 mb-2"
+            <button
+              className={`w-full text-left py-3 px-4 mb-2 rounded-md steel-button-3d ${selectedCategoryId === null ? 'steel-selected' : ''}`}
               onClick={() => {
                 onCategorySelect(null);
                 onClose();
               }}
               data-testid="button-category-all"
             >
-              <span className="text-sm font-medium">Все категории</span>
-            </Button>
+              <span className="text-sm font-medium block">Все категории</span>
+            </button>
 
             {isLoading ? (
               <div className="text-sm text-muted-foreground p-3">Загрузка категорий...</div>
