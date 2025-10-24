@@ -54,7 +54,10 @@ The platform employs a brutalist minimalist design with a dark color scheme (bla
   - **IRONMAC**: 4 subcategories (Винтовые компрессоры, Блочные станции, Ресиверы, Рефрижераторные осушители)
   - Total 69 categories across all levels
   - Category sidebar displays hierarchical structure using Accordion UI
-  - Mobile: drawer overlay; Desktop: persistent left sidebar
+  - Mobile: drawer overlay with manual close (stays open when selecting categories); Desktop: persistent left sidebar
+  - **UX Improvement**: On mobile, sidebar remains open when selecting categories - users can browse multiple categories without sidebar closing automatically
+  - Manual close options: X button in sidebar header or click on overlay background
+  - Z-index layering: Overlay (z-40), Sidebar (z-60), ensuring proper interaction
   - API endpoints: GET /api/categories, GET /api/categories/:id, GET /api/categories/parent/:parentId
   - Machinery filtering by categoryId (foreign key to categories table)
 - **Catalog**: Displays machinery with detailed specifications, galleries (up to 10 images), videos, prices, and descriptions.
@@ -100,11 +103,11 @@ The platform employs a brutalist minimalist design with a dark color scheme (bla
     - Phone: +7 977 804-04-33
     - Pre-filled message: "Я пришел из приложения Цеховик, мне нужен лизинг"
 - **Mobile Navigation**: 
-  - Bottom navigation bar with 4 buttons: Каталог, Новости, Контакты, Форум (native app style)
+  - Bottom navigation bar with 5 buttons: Каталог, Новости, Услуги, Контакты, Форум (native app style)
   - Fixed at bottom of screen on mobile devices (< 768px)
   - Hidden on desktop (>= 768px)
   - Active state indicated by primary color
-  - "Услуги" replaced with "Контакты" for better user access to company information
+  - Wrench icon (🔧) for "Услуги" indicating industrial services
 - **Desktop Navigation**:
   - Category sidebar always visible on left side
   - Top navigation in Header (Каталог, Новости, Услуги, Контакты, Форум)
