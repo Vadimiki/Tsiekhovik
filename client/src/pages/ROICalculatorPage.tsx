@@ -293,7 +293,7 @@ export default function ROICalculatorPage() {
                 </Button>
                 <Button asChild variant="outline">
                   <a 
-                    href="https://wa.me/79180010007?text=Здравствуйте!%20Мне%20нужна%20помощь%20с%20расчетом%20окупаемости%20станка"
+                    href="https://wa.me/79180010007?text=Я%20пришел%20из%20приложения%20Цеховик%2C%20нужна%20консультация%20по%20расчету%20окупаемости%20станка"
                     target="_blank"
                     rel="noopener noreferrer"
                     data-testid="button-whatsapp-roi"
