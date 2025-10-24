@@ -21,6 +21,17 @@ The platform employs a brutalist minimalist design with a dark color scheme (bla
 - New logo featuring "ЦЕХОВИК СТАНКИ" with gear iconography (uploaded October 2025)
 - Logo stored at `/logo.png` and used as favicon
 - Green pulsing animation (animate-pulse-green) used for call-to-action elements to draw attention without being intrusive
+- **3D Steel Category Buttons**: All category navigation buttons feature industrial 3D steel design with:
+  - Metallic gradient appearance (dark gray tones simulating steel)
+  - Realistic crack texture overlay using CSS gradients for industrial authenticity
+  - 3D depth with multi-layered box shadows
+  - Metal shine effect via gradient overlays
+  - Interactive hover state (buttons lift slightly with enhanced shadow)
+  - Pressed state animation (buttons depress when clicked)
+  - Selected state with green accent glow (#35a776) matching brand color
+  - CSS classes: `.steel-button-3d` (base style), `.steel-selected` (selected state)
+  - Fully clickable button area (not just text) for improved UX
+  - Applied to all category buttons in CategorySidebar including "Все категории" and accordion triggers
 
 ### Technical Implementations
 - **Frontend**: Built with React 18 and TypeScript, utilizing Wouter for routing, TanStack Query for state management, Shadcn UI with Tailwind CSS for the interface, and React Hook Form with Zod for form validation.
