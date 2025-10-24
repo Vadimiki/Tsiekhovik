@@ -23,7 +23,7 @@ export function setupAuth(app: Express) {
   // Session configuration
   app.use(
     session({
-      secret: process.env.SESSION_SECRET || "stq-machinery-secret-key-change-in-production",
+      secret: process.env.SESSION_SECRET || "cehovik-machinery-secret-key-change-in-production",
       resave: false,
       saveUninitialized: false,
       cookie: {
