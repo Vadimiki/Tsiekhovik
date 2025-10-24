@@ -86,9 +86,10 @@ export function CategorySidebar({
       {/* Sidebar */}
       <aside
         className={`
-          fixed md:sticky top-16 left-0 z-40 h-[calc(100vh-4rem)] w-72 
+          fixed md:sticky top-16 left-0 z-[60] h-[calc(100vh-4rem)] w-72 
           border-r border-border bg-card transition-transform duration-300
-          ${isOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"}
+          ${isOpen ? "translate-x-0" : "-translate-x-full"}
+          md:translate-x-0
         `}
         data-testid="sidebar-categories"
       >
