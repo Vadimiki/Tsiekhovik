@@ -110,11 +110,20 @@ The platform employs a brutalist minimalist design with a dark color scheme (bla
   - Input parameters: machine cost, product price, monthly production, outsourcing costs, operating expenses
   - Output metrics: payback period (months), monthly revenue, monthly profit, first-year profit, ROI percentage
   - Real-time calculation updates
-  - WhatsApp consultation integration
+  - WhatsApp consultation integration (+7 918 001-00-07)
   - Route: /roi-calculator
+- **Services Page**: Comprehensive industrial machinery services hub
+  - **ROI Calculator**: Link to investment calculator with metrics analysis
+  - **Equipment Leasing**: WhatsApp integration (+7 977 804-04-33) for leasing inquiries
+  - **Installation & Setup**: Professional mounting and configuration services
+  - **Personnel Training**: Staff training on machinery operation
+  - **Technical Support**: 24/7 technical assistance and maintenance
+  - Each service includes features list and direct CTA button
+  - Route: /services
 - **WhatsApp Integration**: 
-  - All service contact buttons link to WhatsApp: https://wa.me/79180010007
-  - Pre-filled message: "Здравствуйте! Нам требуются ваши услуги! Мы пришли из приложения STQ"
+  - Standardized message format: "Я пришел из приложения Цеховик, [purpose]"
+  - Service contact: +7 918 001-00-07 (general inquiries, installation, training, support)
+  - Leasing contact: +7 977 804-04-33 (equipment leasing)
 - **Review System**: 
   - Users can leave reviews and ratings (1-5) for machinery
   - Reviews require admin moderation before appearing publicly

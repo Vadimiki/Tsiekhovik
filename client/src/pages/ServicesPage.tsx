@@ -1,52 +1,78 @@
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Code, Megaphone, Laptop, TrendingUp, Mail } from "lucide-react";
+import { Calculator, CreditCard, Wrench, GraduationCap, Headphones, Mail } from "lucide-react";
+import { Link } from "wouter";
 
 export function ServicesPage() {
   const services = [
     {
-      icon: Laptop,
-      title: "Разработка сайтов",
-      description: "Создание современных, адаптивных веб-сайтов для вашего бизнеса с учетом всех требований и пожеланий",
+      icon: Calculator,
+      title: "Калькулятор окупаемости",
+      description: "Рассчитайте срок окупаемости оборудования и оцените эффективность инвестиций в ваш бизнес",
       features: [
-        "Индивидуальный дизайн",
-        "Адаптивная верстка",
-        "SEO-оптимизация",
-        "Интеграция с CRM",
+        "Расчет периода окупаемости",
+        "Прогноз прибыли",
+        "Анализ ROI",
+        "Консультация специалиста",
       ],
+      link: "/roi-calculator",
+      linkText: "Рассчитать окупаемость",
     },
     {
-      icon: Code,
-      title: "Веб-приложения",
-      description: "Разработка функциональных веб-приложений на современных технологиях для автоматизации бизнес-процессов",
+      icon: CreditCard,
+      title: "Лизинг оборудования",
+      description: "Приобретайте станки и оборудование в лизинг с минимальными первоначальными вложениями",
       features: [
-        "Кастомная разработка",
-        "Панели управления",
-        "API интеграции",
-        "Облачные решения",
+        "Первый взнос от 10%",
+        "Гибкие условия",
+        "Быстрое оформление",
+        "Налоговые преференции",
       ],
+      link: "https://wa.me/79778040433?text=Я%20пришел%20из%20приложения%20Цеховик%2C%20мне%20нужен%20лизинг",
+      linkText: "Оформить лизинг",
+      isExternal: true,
     },
     {
-      icon: Megaphone,
-      title: "Продвижение сайтов",
-      description: "Комплексное продвижение в поисковых системах для увеличения посещаемости и конверсии",
+      icon: Wrench,
+      title: "Монтаж и наладка",
+      description: "Профессиональная установка, монтаж и настройка промышленного оборудования под ключ",
       features: [
-        "SEO-оптимизация",
-        "Контекстная реклама",
-        "SMM продвижение",
-        "Аналитика и отчеты",
+        "Доставка и установка",
+        "Настройка оборудования",
+        "Пусконаладочные работы",
+        "Гарантийное обслуживание",
       ],
+      link: "https://wa.me/79180010007?text=Я%20пришел%20из%20приложения%20Цеховик%2C%20нужен%20монтаж%20оборудования",
+      linkText: "Заказать монтаж",
+      isExternal: true,
     },
     {
-      icon: TrendingUp,
-      title: "Маркетинговые стратегии",
-      description: "Разработка эффективных маркетинговых стратегий для роста вашего бизнеса в интернете",
+      icon: GraduationCap,
+      title: "Обучение персонала",
+      description: "Комплексное обучение ваших сотрудников работе с новым оборудованием и технологиями",
       features: [
-        "Анализ конкурентов",
-        "Целевая аудитория",
-        "Контент-стратегия",
-        "Email-маркетинг",
+        "Теория и практика",
+        "Выездное обучение",
+        "Сертификаты",
+        "Техническая документация",
       ],
+      link: "https://wa.me/79180010007?text=Я%20пришел%20из%20приложения%20Цеховик%2C%20нужно%20обучение%20персонала",
+      linkText: "Записаться на обучение",
+      isExternal: true,
+    },
+    {
+      icon: Headphones,
+      title: "Техническая поддержка",
+      description: "Круглосуточная техническая поддержка и сервисное обслуживание вашего оборудования",
+      features: [
+        "Поддержка 24/7",
+        "Плановое ТО",
+        "Ремонт и запчасти",
+        "Консультации",
+      ],
+      link: "https://wa.me/79180010007?text=Я%20пришел%20из%20приложения%20Цеховик%2C%20нужна%20техническая%20поддержка",
+      linkText: "Получить поддержку",
+      isExternal: true,
     },
   ];
 
@@ -56,10 +82,10 @@ export function ServicesPage() {
         {/* Hero Section */}
         <div className="text-center space-y-4">
           <h1 className="text-5xl font-bold tracking-tight" data-testid="text-page-title">
-            Создание сайтов и продвижение
+            Услуги и сервисы
           </h1>
           <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
-            Профессиональные услуги по разработке веб-сайтов, приложений и digital-маркетингу для роста вашего бизнеса
+            Полный комплекс услуг по продаже, монтажу и обслуживанию промышленного оборудования
           </p>
         </div>
 
@@ -78,7 +104,7 @@ export function ServicesPage() {
                     {service.description}
                   </CardDescription>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="space-y-4">
                   <ul className="space-y-2">
                     {service.features.map((feature, i) => (
                       <li key={i} className="flex items-center text-sm">
@@ -87,6 +113,19 @@ export function ServicesPage() {
                       </li>
                     ))}
                   </ul>
+                  {service.isExternal ? (
+                    <Button asChild className="w-full" data-testid={`button-service-${index}`}>
+                      <a href={service.link} target="_blank" rel="noopener noreferrer">
+                        {service.linkText}
+                      </a>
+                    </Button>
+                  ) : (
+                    <Link href={service.link}>
+                      <Button className="w-full" data-testid={`button-service-${index}`}>
+                        {service.linkText}
+                      </Button>
+                    </Link>
+                  )}
                 </CardContent>
               </Card>
             );
@@ -97,27 +136,23 @@ export function ServicesPage() {
         <Card className="bg-gradient-to-br from-primary/10 to-transparent border-primary/20">
           <CardContent className="p-8 text-center space-y-4">
             <Mail className="h-12 w-12 mx-auto text-primary" />
-            <h2 className="text-3xl font-bold">Готовы начать проект?</h2>
+            <h2 className="text-3xl font-bold">Нужна консультация?</h2>
             <p className="text-muted-foreground max-w-2xl mx-auto">
-              Свяжитесь с нами, чтобы обсудить ваш проект. Мы предложим индивидуальное решение, которое поможет вашему бизнесу расти.
+              Свяжитесь с нашими специалистами. Мы поможем подобрать оборудование и рассчитаем оптимальные условия сотрудничества.
             </p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center pt-4">
               <Button size="lg" asChild className="animate-pulse-gentle" data-testid="button-contact">
                 <a
-                  href="https://wa.me/79180010007?text=Здравствуйте!%20Нам%20требуются%20ваши%20услуги!%20Мы%20пришли%20из%20приложения%20ЦЕХОВИК"
+                  href="https://wa.me/79180010007?text=Я%20пришел%20из%20приложения%20Цеховик%2C%20нужна%20консультация"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
                   Связаться с нами
                 </a>
               </Button>
-              <Button size="lg" variant="outline" asChild data-testid="button-portfolio">
-                <a
-                  href="https://wa.me/79180010007?text=Здравствуйте!%20Нам%20требуются%20ваши%20услуги!%20Мы%20пришли%20из%20приложения%20ЦЕХОВИК"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Посмотреть портфолио
+              <Button size="lg" variant="outline" asChild data-testid="button-call-services">
+                <a href="tel:+79180010007">
+                  Позвонить
                 </a>
               </Button>
             </div>
@@ -130,16 +165,16 @@ export function ServicesPage() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {[
               {
-                title: "Опыт",
-                description: "Более 10 лет на рынке разработки и продвижения",
+                title: "Опыт и экспертиза",
+                description: "Многолетний опыт работы с промышленным оборудованием",
               },
               {
-                title: "Качество",
-                description: "Используем только современные и проверенные технологии",
+                title: "Надежность",
+                description: "Поставляем только сертифицированное оборудование",
               },
               {
-                title: "Поддержка",
-                description: "Техническая поддержка и сопровождение проектов 24/7",
+                title: "Полный сервис",
+                description: "От подбора до установки, обучения и поддержки",
               },
             ].map((item, index) => (
               <Card key={index} className="text-center" data-testid={`card-benefit-${index}`}>
