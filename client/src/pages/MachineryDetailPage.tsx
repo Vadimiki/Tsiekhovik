@@ -16,7 +16,7 @@ import {
 } from "@/components/ui/carousel";
 import { RequestInvoiceModal } from "@/components/RequestInvoiceModal";
 import { RequestProposalModal } from "@/components/RequestProposalModal";
-import { ArrowLeft, Download, FileText, Star, Play, MessageCircle } from "lucide-react";
+import { ArrowLeft, Download, FileText, Star, Play, MessageCircle, CreditCard } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
@@ -285,6 +285,22 @@ export function MachineryDetailPage({ onChatOpen }: MachineryDetailPageProps) {
                 <span>Задать вопрос AI-консультанту</span>
               </Button>
             )}
+
+            <Button
+              asChild
+              variant="secondary"
+              className="w-full gap-2"
+              data-testid="button-request-leasing"
+            >
+              <a
+                href="https://wa.me/79778040433?text=Я%20пришел%20из%20приложения%20Цеховик%2C%20мне%20нужен%20лизинг"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <CreditCard className="h-5 w-5" />
+                <span>Получить расчет лизинга</span>
+              </a>
+            </Button>
           </div>
         </div>
 

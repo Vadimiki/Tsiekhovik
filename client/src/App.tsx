@@ -13,6 +13,7 @@ import { MachineryDetailPage } from "@/pages/MachineryDetailPage";
 import { NewsPage } from "@/pages/NewsPage";
 import { ServicesPage } from "@/pages/ServicesPage";
 import ContactsPage from "@/pages/ContactsPage";
+import ROICalculatorPage from "@/pages/ROICalculatorPage";
 import { AdminPage } from "@/pages/AdminPage";
 import ForumPage from "@/pages/ForumPage";
 import ForumTopicPage from "@/pages/ForumTopicPage";
@@ -36,6 +37,9 @@ function Router({ selectedCategoryId, onChatOpen }: { selectedCategoryId: string
       </Route>
       <Route path="/contacts">
         <ContactsPage />
+      </Route>
+      <Route path="/roi-calculator">
+        <ROICalculatorPage />
       </Route>
       <Route path="/forum/login" component={ForumLoginPage} />
       <Route path="/forum" component={ForumPage} />

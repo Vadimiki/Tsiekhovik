@@ -18,7 +18,8 @@ I prefer the AI to maintain a professional and helpful tone.
 The platform employs a brutalist minimalist design with a dark color scheme (black, grey) accented by green (#35a776) for positive elements and red for warnings. The typography uses Segoe UI / Roboto for consistency. The design emphasizes responsive layouts and consistent spacing and typography.
 
 **Visual Enhancements**:
-- Logo brightness enhanced with Tailwind brightness-125 filter for better visibility against dark backgrounds
+- New logo featuring "ЦЕХОВИК СТАНКИ" with gear iconography (uploaded October 2025)
+- Logo stored at `/logo.png` and used as favicon
 - Green pulsing animation (animate-pulse-green) used for call-to-action elements to draw attention without being intrusive
 
 ### Technical Implementations
@@ -46,6 +47,15 @@ The platform employs a brutalist minimalist design with a dark color scheme (bla
   - API endpoints: GET /api/categories, GET /api/categories/:id, GET /api/categories/parent/:parentId
   - Machinery filtering by categoryId (foreign key to categories table)
 - **Catalog**: Displays machinery with detailed specifications, galleries (up to 10 images), videos, prices, and descriptions.
+  - **Advanced Filtering**: Multi-criteria filtering system with:
+    - Machine type (Токарный, Фрезерный, Лазерный, Плазменный, etc.)
+    - Material processing (Дерево, Металл, Пластик, Кожа, Ткань, Камень, etc.)
+    - Purpose (Хобби, Малый бизнес, Промышленность)
+    - Price range (min/max filters)
+    - Power specifications
+    - Dimensions
+  - **Keyword Search**: Full-text search across name, description, and specifications
+  - Filter component located in MachineryFilters.tsx with reset functionality
 - **Smart Comparison**: 
   - Highlights best (green) and worst (red) rated machines when 2+ are selected
   - **Fixed**: Comparison mode now shows all available machinery (not just selected), allowing users to scroll and select multiple items without UI blocking
@@ -75,15 +85,33 @@ The platform employs a brutalist minimalist design with a dark color scheme (bla
   - Unified media carousel combining images and videos in single gallery
   - Up to 10 images plus video displayed in carousel format
   - Responsive design with carousel navigation controls
+  - **Leasing Calculator Button**: WhatsApp integration for leasing inquiries
+    - Phone: +7 977 804-04-33
+    - Pre-filled message: "Я пришел из приложения Цеховик, мне нужен лизинг"
 - **Mobile Navigation**: 
-  - Bottom navigation bar with 4 buttons: Каталог, Новости, Услуги, Форум (native app style)
+  - Bottom navigation bar with 4 buttons: Каталог, Новости, Контакты, Форум (native app style)
   - Fixed at bottom of screen on mobile devices (< 768px)
   - Hidden on desktop (>= 768px)
   - Active state indicated by primary color
+  - "Услуги" replaced with "Контакты" for better user access to company information
 - **Desktop Navigation**:
   - Category sidebar always visible on left side
-  - Top navigation in Header (Каталог, Новости, Услуги, Форум)
+  - Top navigation in Header (Каталог, Новости, Услуги, Контакты, Форум)
   - Menu button toggles category sidebar on mobile
+- **Contacts Page**: Dedicated page with company information
+  - Legal entity: ООО "Алёхин Групп"
+  - ИНН: 2311378261
+  - ОГРН: 1252300021335
+  - Phones: +7 (918) 001-00-07, +7 (964) 918-82-08
+  - Email: pmtindustry@yandex.ru
+  - Working hours and WhatsApp integration
+  - Route: /contacts
+- **ROI Calculator**: Investment return calculator for machinery purchases
+  - Input parameters: machine cost, product price, monthly production, outsourcing costs, operating expenses
+  - Output metrics: payback period (months), monthly revenue, monthly profit, first-year profit, ROI percentage
+  - Real-time calculation updates
+  - WhatsApp consultation integration
+  - Route: /roi-calculator
 - **WhatsApp Integration**: 
   - All service contact buttons link to WhatsApp: https://wa.me/79180010007
   - Pre-filled message: "Здравствуйте! Нам требуются ваши услуги! Мы пришли из приложения STQ"
