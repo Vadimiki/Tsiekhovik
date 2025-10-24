@@ -45,7 +45,6 @@ export function CategorySidebar({
               if (e.currentTarget === e.target || e.currentTarget.contains(e.target as Node)) {
                 setTimeout(() => {
                   onCategorySelect(category.id);
-                  onClose();
                 }, 50);
               }
             }}
@@ -65,7 +64,6 @@ export function CategorySidebar({
         className={`w-full text-left py-3 px-4 mb-1 rounded-md steel-button-3d ${isSelected ? 'steel-selected' : ''}`}
         onClick={() => {
           onCategorySelect(category.id);
-          onClose();
         }}
         data-testid={`button-category-${category.slug}`}
       >
@@ -112,7 +110,6 @@ export function CategorySidebar({
               className={`w-full text-left py-3 px-4 mb-2 rounded-md steel-button-3d ${selectedCategoryId === null ? 'steel-selected' : ''}`}
               onClick={() => {
                 onCategorySelect(null);
-                onClose();
               }}
               data-testid="button-category-all"
             >
