@@ -48,10 +48,12 @@ app.use((req, res, next) => {
 
 (async () => {
   // Auto-seed admin user (always) and categories (production only)
+  const isProduction = process.env.REPLIT_DEPLOYMENT === "1" || app.get("env") === "production";
+  
   try {
     await ensureAdminUser();
     
-    if (app.get("env") === "production") {
+    if (isProduction) {
       await ensureCategoriesExist();
     }
   } catch (error) {

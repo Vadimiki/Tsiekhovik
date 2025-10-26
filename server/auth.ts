@@ -20,6 +20,9 @@ export async function verifyPassword(
 }
 
 export function setupAuth(app: Express) {
+  // Detect if running in Replit production deployment
+  const isProduction = process.env.REPLIT_DEPLOYMENT === "1" || process.env.NODE_ENV === "production";
+  
   // Session configuration
   app.use(
     session({
@@ -31,7 +34,7 @@ export function setupAuth(app: Express) {
         path: "/",
         maxAge: 1000 * 60 * 60 * 24 * 7, // 1 week
         httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
+        secure: isProduction, // true in production (HTTPS)
         sameSite: "lax",
       },
     })
