@@ -47,14 +47,15 @@ app.use((req, res, next) => {
 });
 
 (async () => {
-  // Auto-seed admin user and categories in production
-  if (app.get("env") === "production") {
-    try {
-      await ensureAdminUser();
+  // Auto-seed admin user (always) and categories (production only)
+  try {
+    await ensureAdminUser();
+    
+    if (app.get("env") === "production") {
       await ensureCategoriesExist();
-    } catch (error) {
-      console.error("Failed to seed production data:", error);
     }
+  } catch (error) {
+    console.error("Failed to seed data:", error);
   }
   
   const server = await registerRoutes(app);
