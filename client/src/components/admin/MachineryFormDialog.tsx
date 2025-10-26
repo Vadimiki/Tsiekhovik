@@ -21,7 +21,9 @@ import {
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
+  SelectLabel,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
@@ -44,6 +46,11 @@ const formSchema = insertMachinerySchema.extend({
   specifications: z.string().min(1, "Укажите характеристики"),
   rating: z.coerce.number().min(1).max(5),
   price: z.coerce.number().optional(),
+  videoUrl: z.string().optional().refine(
+    (val) => !val || val === '' || z.string().url().safeParse(val).success,
+    { message: "Введите корректный URL или оставьте поле пустым" }
+  ),
+  images: z.array(z.string()).optional(),
 });
 
 export function MachineryFormDialog({
@@ -58,6 +65,12 @@ export function MachineryFormDialog({
   const { data: categories = [] } = useQuery<Category[]>({
     queryKey: ["/api/categories"],
   });
+
+  // Group categories hierarchically
+  const rootCategories = categories.filter(c => !c.parentId);
+  const getCategoryChildren = (parentId: string) => {
+    return categories.filter(c => c.parentId === parentId);
+  };
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -107,8 +120,30 @@ export function MachineryFormDialog({
 
   const saveMutation = useMutation({
     mutationFn: async (data: z.infer<typeof formSchema>) => {
-      const filteredImages = imageUrls.filter(url => url.trim() !== "");
-      const submitData = { ...data, images: filteredImages };
+      // Filter out empty image URLs and validate remaining ones
+      const filteredImages = imageUrls
+        .map(url => url.trim())
+        .filter(url => url !== "");
+      
+      // Validate that all filtered images are valid URLs
+      const invalidUrls = filteredImages.filter(url => {
+        try {
+          new URL(url);
+          return false;
+        } catch {
+          return true;
+        }
+      });
+
+      if (invalidUrls.length > 0) {
+        throw new Error(`Некорректные URL изображений: ${invalidUrls.join(', ')}`);
+      }
+
+      const submitData = { 
+        ...data, 
+        images: filteredImages,
+        videoUrl: data.videoUrl?.trim() || "",
+      };
       
       if (isEditing) {
         return apiRequest("PUT", `/api/machinery/${machinery.id}`, submitData);
@@ -124,10 +159,12 @@ export function MachineryFormDialog({
       });
       onOpenChange(false);
     },
-    onError: () => {
+    onError: (error: any) => {
+      console.error("Ошибка сохранения станка:", error);
+      const errorMessage = error.message || "Не удалось сохранить станок";
       toast({
         title: "Ошибка",
-        description: "Не удалось сохранить станок",
+        description: errorMessage,
         variant: "destructive",
       });
     },
@@ -188,17 +225,58 @@ export function MachineryFormDialog({
                   <Select onValueChange={field.onChange} value={field.value}>
                     <FormControl>
                       <SelectTrigger data-testid="select-category">
-                        <SelectValue />
+                        <SelectValue placeholder="Выберите категорию..." />
                       </SelectTrigger>
                     </FormControl>
-                    <SelectContent>
-                      {categories.map((category) => (
-                        <SelectItem key={category.id} value={category.id}>
-                          {category.name}
-                        </SelectItem>
-                      ))}
+                    <SelectContent className="max-h-[400px]">
+                      {rootCategories.map((rootCat) => {
+                        const level1Children = getCategoryChildren(rootCat.id);
+                        return (
+                          <SelectGroup key={rootCat.id}>
+                            <SelectLabel className="text-primary font-bold">
+                              {rootCat.name}
+                            </SelectLabel>
+                            {level1Children.map((level1Cat) => {
+                              const level2Children = getCategoryChildren(level1Cat.id);
+                              if (level2Children.length > 0) {
+                                // Has subcategories - show as group
+                                return (
+                                  <SelectGroup key={level1Cat.id}>
+                                    <SelectLabel className="pl-4 text-sm font-semibold">
+                                      {level1Cat.name}
+                                    </SelectLabel>
+                                    {level2Children.map((level2Cat) => (
+                                      <SelectItem 
+                                        key={level2Cat.id} 
+                                        value={level2Cat.id}
+                                        className="pl-8"
+                                      >
+                                        {level2Cat.name}
+                                      </SelectItem>
+                                    ))}
+                                  </SelectGroup>
+                                );
+                              } else {
+                                // No subcategories - show directly
+                                return (
+                                  <SelectItem 
+                                    key={level1Cat.id} 
+                                    value={level1Cat.id}
+                                    className="pl-4"
+                                  >
+                                    {level1Cat.name}
+                                  </SelectItem>
+                                );
+                              }
+                            })}
+                          </SelectGroup>
+                        );
+                      })}
                     </SelectContent>
                   </Select>
+                  <FormDescription>
+                    Выберите сначала основную категорию, затем подкатегорию
+                  </FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
