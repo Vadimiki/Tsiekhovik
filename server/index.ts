@@ -20,6 +20,14 @@ app.use((req, res, next) => {
   const path = req.path;
   let capturedJsonResponse: Record<string, any> | undefined = undefined;
 
+  // Log session/cookie info for debugging
+  if (path.startsWith("/api/auth") || path.startsWith("/api/admin") || path.startsWith("/api/machinery")) {
+    console.log(`[REQ] ${req.method} ${path}`);
+    console.log(`[REQ] Cookies:`, req.headers.cookie ? 'present' : 'none');
+    console.log(`[REQ] Session ID:`, (req.session as any)?.id || 'none');
+    console.log(`[REQ] Authenticated:`, (req as any).isAuthenticated?.() || false);
+  }
+
   const originalResJson = res.json;
   res.json = function (bodyJson, ...args) {
     capturedJsonResponse = bodyJson;

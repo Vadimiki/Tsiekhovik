@@ -21,15 +21,19 @@ export async function verifyPassword(
 
 export function setupAuth(app: Express) {
   // Session configuration
+  console.log(`[SESSION] Configuring session with NODE_ENV=${process.env.NODE_ENV}, secure=${process.env.NODE_ENV === "production"}`);
   app.use(
     session({
+      name: "cehovik.sid",
       secret: process.env.SESSION_SECRET || "cehovik-machinery-secret-key-change-in-production",
       resave: false,
       saveUninitialized: false,
       cookie: {
+        path: "/",
         maxAge: 1000 * 60 * 60 * 24 * 7, // 1 week
         httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
+        secure: false,
+        sameSite: "lax",
       },
     })
   );

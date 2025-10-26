@@ -37,38 +37,44 @@ async function getOpenAI() {
   return openai;
 }
 
-// Setup multer for file uploads
+// Setup multer for file uploads - will be initialized in registerRoutes
 const uploadsDir = path.join(process.cwd(), "uploads");
-if (!existsSync(uploadsDir)) {
-  await mkdir(uploadsDir, { recursive: true });
+let upload: ReturnType<typeof multer>;
+
+async function initializeUpload() {
+  if (!existsSync(uploadsDir)) {
+    await mkdir(uploadsDir, { recursive: true });
+  }
+  return multer({
+    storage: multer.diskStorage({
+      destination: uploadsDir,
+      filename: (req, file, cb) => {
+        const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
+        cb(null, file.fieldname + "-" + uniqueSuffix + path.extname(file.originalname));
+      },
+    }),
+    limits: {
+      fileSize: 10 * 1024 * 1024, // 10MB limit
+    },
+    fileFilter: (req, file, cb) => {
+      // Allow common document and image formats based on extension
+      // MIME types can vary, so we primarily check extensions
+      const allowedExtensions = /\.(pdf|doc|docx|jpg|jpeg|png|gif)$/i;
+      const extname = allowedExtensions.test(file.originalname);
+      
+      if (extname) {
+        cb(null, true);
+      } else {
+        cb(new Error("Only PDF, DOC, DOCX, and image files are allowed"));
+      }
+    },
+  });
 }
 
-const upload = multer({
-  storage: multer.diskStorage({
-    destination: uploadsDir,
-    filename: (req, file, cb) => {
-      const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
-      cb(null, file.fieldname + "-" + uniqueSuffix + path.extname(file.originalname));
-    },
-  }),
-  limits: {
-    fileSize: 10 * 1024 * 1024, // 10MB limit
-  },
-  fileFilter: (req, file, cb) => {
-    // Allow common document and image formats based on extension
-    // MIME types can vary, so we primarily check extensions
-    const allowedExtensions = /\.(pdf|doc|docx|jpg|jpeg|png|gif)$/i;
-    const extname = allowedExtensions.test(file.originalname);
-    
-    if (extname) {
-      cb(null, true);
-    } else {
-      cb(new Error("Only PDF, DOC, DOCX, and image files are allowed"));
-    }
-  },
-});
-
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Initialize upload middleware
+  upload = await initializeUpload();
+
   // Authentication routes
   app.post("/api/auth/register", async (req, res) => {
     try {
@@ -124,10 +130,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!user) {
         return res.status(401).json({ error: info?.message || "Неверные учетные данные" });
       }
+      console.log(`[LOGIN] Attempting login for user: ${user.username}`);
       req.login(user, (err) => {
         if (err) {
+          console.log(`[LOGIN] Login failed for ${user.username}:`, err);
           return next(err);
         }
+        console.log(`[LOGIN] Login successful for ${user.username}, session ID: ${(req.session as any).id}`);
+        console.log(`[LOGIN] req.isAuthenticated(): ${req.isAuthenticated()}`);
+        
+        // Log response headers to debug cookie setting
+        res.on('finish', () => {
+          console.log(`[LOGIN] Set-Cookie header sent:`, res.getHeader('Set-Cookie') || 'NONE');
+        });
+        
         res.json({
           id: user.id,
           username: user.username,
@@ -473,15 +489,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/forum/topics", isAuthenticated, async (req, res) => {
     try {
+      const user = req.user as any;
       // Check if user is blocked
-      if (req.user?.blocked) {
+      if (user?.blocked) {
         return res.status(403).json({ error: "Ваш аккаунт заблокирован" });
       }
 
       const validated = insertForumTopicSchema.parse(req.body);
       const topic = await storage.createForumTopic({
         ...validated,
-        authorId: req.user!.id,
+        authorId: user.id,
       });
       res.status(201).json(topic);
     } catch (error) {
@@ -503,8 +520,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/forum/topics/:topicId/posts", isAuthenticated, async (req, res) => {
     try {
+      const user = req.user as any;
       // Check if user is blocked
-      if (req.user?.blocked) {
+      if (user?.blocked) {
         return res.status(403).json({ error: "Ваш аккаунт заблокирован" });
       }
 
@@ -512,7 +530,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const post = await storage.createForumPost({
         ...validated,
         topicId: req.params.topicId,
-        authorId: req.user!.id,
+        authorId: user.id,
       });
       res.status(201).json(post);
     } catch (error) {
