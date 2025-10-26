@@ -7,6 +7,10 @@ import { ensureAdminUser } from "./seed-admin";
 import path from "path";
 
 const app = express();
+
+// Trust proxy - required for Replit production (HTTPS)
+app.set('trust proxy', 1);
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 

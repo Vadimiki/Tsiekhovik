@@ -125,15 +125,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/auth/login", (req, res, next) => {
     passport.authenticate("local", (err: any, user: any, info: any) => {
       if (err) {
+        console.error("[LOGIN] Authentication error:", err);
         return next(err);
       }
       if (!user) {
+        console.log("[LOGIN] Failed login attempt:", info?.message);
         return res.status(401).json({ error: info?.message || "Неверные учетные данные" });
       }
       req.login(user, (err) => {
         if (err) {
+          console.error("[LOGIN] Session creation error:", err);
           return next(err);
         }
+        console.log(`[LOGIN] ✅ User logged in: ${user.username} (${user.role}), session ID: ${req.sessionID}`);
         res.json({
           id: user.id,
           username: user.username,

@@ -96,13 +96,21 @@ export function isAuthenticated(req: any, res: any, next: any) {
 // Middleware to check if user has specific role
 export function hasRole(...roles: string[]) {
   return (req: any, res: any, next: any) => {
+    // Debug logging for production
+    const isProduction = process.env.REPLIT_DEPLOYMENT === "1";
+    if (isProduction) {
+      console.log(`[AUTH] ${req.method} ${req.path} - isAuthenticated: ${req.isAuthenticated()}, user: ${req.user ? (req.user as User).username : 'none'}`);
+    }
+    
     if (!req.isAuthenticated()) {
+      console.log(`[AUTH] Unauthorized access attempt to ${req.path}`);
       return res.status(401).json({ error: "Необходима авторизация" });
     }
 
     const user = req.user as User;
     
     if (!roles.includes(user.role)) {
+      console.log(`[AUTH] Insufficient permissions for ${user.username} (${user.role}) - required: ${roles.join(', ')}`);
       return res.status(403).json({ error: "Недостаточно прав доступа" });
     }
 
