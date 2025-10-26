@@ -91,14 +91,19 @@ export function isAuthenticated(req: any, res: any, next: any) {
 export function hasRole(...roles: string[]) {
   return (req: any, res: any, next: any) => {
     if (!req.isAuthenticated()) {
+      console.log("hasRole: User not authenticated");
       return res.status(401).json({ error: "Необходима авторизация" });
     }
 
     const user = req.user as User;
+    console.log(`hasRole check: User ${user.username} has role '${user.role}', required roles: [${roles.join(', ')}]`);
+    
     if (!roles.includes(user.role)) {
+      console.log(`hasRole: Access denied for user ${user.username} with role '${user.role}'`);
       return res.status(403).json({ error: "Недостаточно прав доступа" });
     }
 
+    console.log(`hasRole: Access granted for user ${user.username}`);
     next();
   };
 }
