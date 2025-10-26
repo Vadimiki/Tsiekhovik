@@ -10,7 +10,7 @@ import { hashPassword } from './auth';
 export async function ensureAdminUser() {
   try {
     const adminEmail = process.env.ADMIN_EMAIL || 'pmtindustry@yandex.ru';
-    const adminPassword = process.env.ADMIN_PASSWORD || '123456';
+    const adminPassword = process.env.ADMIN_PASSWORD || 'Asd123polo';
     
     console.log(`🔐 Checking admin user: ${adminEmail}`);
     
