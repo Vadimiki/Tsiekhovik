@@ -243,8 +243,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const validated = insertMachinerySchema.parse(req.body);
       const machinery = await storage.createMachinery(validated);
       res.status(201).json(machinery);
-    } catch (error) {
-      res.status(400).json({ error: "Invalid machinery data" });
+    } catch (error: any) {
+      console.error("Create machinery error:", error);
+      if (error.errors) {
+        // Zod validation error
+        const details = error.errors.map((e: any) => `${e.path.join('.')}: ${e.message}`).join('; ');
+        return res.status(400).json({ error: `Ошибка валидации: ${details}` });
+      }
+      res.status(400).json({ error: error.message || "Invalid machinery data" });
     }
   });
 
@@ -256,8 +262,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ error: "Machinery not found" });
       }
       res.json(machinery);
-    } catch (error) {
-      res.status(400).json({ error: "Invalid machinery data" });
+    } catch (error: any) {
+      console.error("Update machinery error:", error);
+      if (error.errors) {
+        // Zod validation error
+        const details = error.errors.map((e: any) => `${e.path.join('.')}: ${e.message}`).join('; ');
+        return res.status(400).json({ error: `Ошибка валидации: ${details}` });
+      }
+      res.status(400).json({ error: error.message || "Invalid machinery data" });
     }
   });
 
