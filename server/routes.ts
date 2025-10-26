@@ -130,20 +130,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!user) {
         return res.status(401).json({ error: info?.message || "Неверные учетные данные" });
       }
-      console.log(`[LOGIN] Attempting login for user: ${user.username}`);
       req.login(user, (err) => {
         if (err) {
-          console.log(`[LOGIN] Login failed for ${user.username}:`, err);
           return next(err);
         }
-        console.log(`[LOGIN] Login successful for ${user.username}, session ID: ${(req.session as any).id}`);
-        console.log(`[LOGIN] req.isAuthenticated(): ${req.isAuthenticated()}`);
-        
-        // Log response headers to debug cookie setting
-        res.on('finish', () => {
-          console.log(`[LOGIN] Set-Cookie header sent:`, res.getHeader('Set-Cookie') || 'NONE');
-        });
-        
         res.json({
           id: user.id,
           username: user.username,
