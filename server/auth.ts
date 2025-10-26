@@ -44,31 +44,23 @@ export function setupAuth(app: Express) {
   passport.use(
     new LocalStrategy(async (username, password, done) => {
       try {
-        console.log(`[AUTH] Login attempt for username: ${username}`);
         const user = await storage.getUserByUsername(username);
         if (!user) {
-          console.log(`[AUTH] User not found: ${username}`);
           return done(null, false, { message: "Неверное имя пользователя или пароль" });
         }
 
-        console.log(`[AUTH] User found: ${user.username}, checking password...`);
         const isValid = await verifyPassword(password, user.password);
-        console.log(`[AUTH] Password valid: ${isValid}`);
         if (!isValid) {
-          console.log(`[AUTH] Invalid password for user: ${username}`);
           return done(null, false, { message: "Неверное имя пользователя или пароль" });
         }
 
         // Check if user is blocked
         if (user.blocked) {
-          console.log(`[AUTH] User blocked: ${username}`);
           return done(null, false, { message: "Пользователь заблокирован" });
         }
 
-        console.log(`[AUTH] Login successful for user: ${username}`);
         return done(null, user);
       } catch (error) {
-        console.log(`[AUTH] Login error:`, error);
         return done(error);
       }
     })
@@ -102,19 +94,15 @@ export function isAuthenticated(req: any, res: any, next: any) {
 export function hasRole(...roles: string[]) {
   return (req: any, res: any, next: any) => {
     if (!req.isAuthenticated()) {
-      console.log("hasRole: User not authenticated");
       return res.status(401).json({ error: "Необходима авторизация" });
     }
 
     const user = req.user as User;
-    console.log(`hasRole check: User ${user.username} has role '${user.role}', required roles: [${roles.join(', ')}]`);
     
     if (!roles.includes(user.role)) {
-      console.log(`hasRole: Access denied for user ${user.username} with role '${user.role}'`);
       return res.status(403).json({ error: "Недостаточно прав доступа" });
     }
 
-    console.log(`hasRole: Access granted for user ${user.username}`);
     next();
   };
 }

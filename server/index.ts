@@ -3,6 +3,7 @@ import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 import { setupAuth } from "./auth";
 import { ensureCategoriesExist } from "./seed-categories";
+import { ensureAdminUser } from "./seed-admin";
 import path from "path";
 
 const app = express();
@@ -46,12 +47,13 @@ app.use((req, res, next) => {
 });
 
 (async () => {
-  // Auto-seed categories in production if they don't exist
+  // Auto-seed admin user and categories in production
   if (app.get("env") === "production") {
     try {
+      await ensureAdminUser();
       await ensureCategoriesExist();
     } catch (error) {
-      console.error("Failed to seed categories:", error);
+      console.error("Failed to seed production data:", error);
     }
   }
   
