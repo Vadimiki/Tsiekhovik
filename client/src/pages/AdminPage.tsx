@@ -49,29 +49,34 @@ export function AdminPage() {
     checkAuth();
   }, []);
 
-  const { data: machinery = [] } = useQuery<Machinery[]>({
+  const { data: machinery = [], refetch: refetchMachinery } = useQuery<Machinery[]>({
     queryKey: ["/api/machinery"],
     enabled: isAuthenticated,
+    retry: false,
   });
 
-  const { data: news = [] } = useQuery<News[]>({
+  const { data: news = [], refetch: refetchNews } = useQuery<News[]>({
     queryKey: ["/api/news"],
     enabled: isAuthenticated,
+    retry: false,
   });
 
-  const { data: users = [] } = useQuery<User[]>({
+  const { data: users = [], refetch: refetchUsers } = useQuery<User[]>({
     queryKey: ["/api/admin/users"],
     enabled: isAuthenticated,
+    retry: false,
   });
 
-  const { data: forumTopics = [] } = useQuery<ForumTopic[]>({
+  const { data: forumTopics = [], refetch: refetchForumTopics } = useQuery<ForumTopic[]>({
     queryKey: ["/api/forum/topics"],
     enabled: isAuthenticated,
+    retry: false,
   });
 
-  const { data: reviews = [] } = useQuery<Review[]>({
+  const { data: reviews = [], refetch: refetchReviews } = useQuery<Review[]>({
     queryKey: ["/api/admin/reviews"],
     enabled: isAuthenticated,
+    retry: false,
   });
 
   const deleteMachineryMutation = useMutation({
@@ -179,9 +184,16 @@ export function AdminPage() {
     setEditingNews(null);
   };
 
-  const handleLoginSuccess = () => {
+  const handleLoginSuccess = async () => {
     setIsAuthenticated(true);
     setIsCheckingAuth(false);
+    // Wait a bit for session to be established, then refetch all data
+    await new Promise(resolve => setTimeout(resolve, 100));
+    refetchMachinery();
+    refetchNews();
+    refetchUsers();
+    refetchForumTopics();
+    refetchReviews();
   };
 
   const handleLogout = async () => {
