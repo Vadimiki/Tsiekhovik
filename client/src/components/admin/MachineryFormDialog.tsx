@@ -51,6 +51,7 @@ const formSchema = insertMachinerySchema.extend({
     { message: "Введите корректный URL или оставьте поле пустым" }
   ),
   images: z.array(z.string()).optional(),
+  categoryId: z.string().min(1, "Выберите категорию"),
 });
 
 export function MachineryFormDialog({
@@ -77,6 +78,7 @@ export function MachineryFormDialog({
     defaultValues: {
       name: "",
       category: "",
+      categoryId: "",
       description: "",
       specifications: "",
       rating: 3,
@@ -94,6 +96,7 @@ export function MachineryFormDialog({
       form.reset({
         name: machinery.name,
         category: machinery.category,
+        categoryId: machinery.categoryId || "",
         description: machinery.description,
         specifications: machinery.specifications,
         rating: machinery.rating,
@@ -107,6 +110,7 @@ export function MachineryFormDialog({
       form.reset({
         name: "",
         category: "",
+        categoryId: "",
         description: "",
         specifications: "",
         rating: 3,
@@ -139,8 +143,14 @@ export function MachineryFormDialog({
         throw new Error(`Некорректные URL изображений: ${invalidUrls.join(', ')}`);
       }
 
+      // Get category name for backward compatibility
+      const selectedCategory = categories.find(c => c.id === data.categoryId);
+      const categoryName = selectedCategory?.name || data.category || "";
+
       const submitData = { 
         ...data, 
+        category: categoryName, // Legacy field
+        categoryId: data.categoryId, // New field for hierarchical filtering
         images: filteredImages,
         videoUrl: data.videoUrl?.trim() || "",
       };
@@ -218,7 +228,7 @@ export function MachineryFormDialog({
 
             <FormField
               control={form.control}
-              name="category"
+              name="categoryId"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Категория *</FormLabel>

@@ -4,6 +4,7 @@ import { setupVite, serveStatic, log } from "./vite";
 import { setupAuth } from "./auth";
 import { ensureCategoriesExist } from "./seed-categories";
 import { ensureAdminUser } from "./seed-admin";
+import { migrateCategoryIds } from "./migrate-category-ids";
 import path from "path";
 
 const app = express();
@@ -60,6 +61,9 @@ app.use((req, res, next) => {
     if (isProduction) {
       await ensureCategoriesExist();
     }
+    
+    // Migrate existing machinery to use categoryId (both dev and production)
+    await migrateCategoryIds();
   } catch (error) {
     console.error("Failed to seed data:", error);
   }
