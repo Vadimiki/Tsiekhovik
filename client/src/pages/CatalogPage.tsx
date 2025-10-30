@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { type Machinery, type Category } from "@shared/schema";
 import { MachineryCard } from "@/components/MachineryCard";
@@ -25,6 +25,12 @@ export function CatalogPage({ selectedCategoryId }: CatalogPageProps) {
   const [selectedForComparison, setSelectedForComparison] = useState<string[]>([]);
   const [comparisonMode, setComparisonMode] = useState(false);
   const [filters, setFilters] = useState<MachineryFilterState>(initialFilters);
+
+  // Reset filters when category changes
+  useEffect(() => {
+    setFilters(initialFilters);
+    setSearchQuery("");
+  }, [selectedCategoryId]);
 
   const { data: machinery = [], isLoading } = useQuery<Machinery[]>({
     queryKey: ["/api/machinery"],
