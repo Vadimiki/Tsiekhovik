@@ -71,8 +71,56 @@ export function CatalogPage({ selectedCategoryId }: CatalogPageProps) {
       item.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
       item.specifications.toLowerCase().includes(searchQuery.toLowerCase());
     
-    // Machine type filter
-    const matchesMachineType = !filters.machineType || item.machineType === filters.machineType;
+    // Machine type filter with fuzzy matching
+    // Check: exact match on machineType OR category name contains the filter value
+    const matchesMachineType = !filters.machineType || (() => {
+      // Exact match on machineType field
+      if (item.machineType === filters.machineType) {
+        return true;
+      }
+      
+      // Fuzzy match: check if category name contains the filter value
+      if (item.categoryId) {
+        const itemCategory = allCategories.find(cat => cat.id === item.categoryId);
+        if (itemCategory) {
+          const categoryNameLower = itemCategory.name.toLowerCase();
+          const filterValueLower = filters.machineType.toLowerCase();
+          
+          // Partial match: category contains the filter value (direct match)
+          if (categoryNameLower.includes(filterValueLower)) {
+            return true;
+          }
+          
+          // Normalized fuzzy match: handle Russian adjective endings (ый/ой/ая/ые/ие)
+          const normalizeForMatching = (str: string) => {
+            // Normalize: replace all hyphen variants with ASCII hyphen
+            const normalized = str
+              .replace(/[\u2010\u2011\u2012\u2013\u2014\u2015\uFE58\uFE63\uFF0D-]/g, '-') // Replace all dash variants with ASCII hyphen
+              .replace(/\s+(станки?|станок|центры?|центр|машины?|машина|оборудование)\b/gi, '') // Remove common words
+              .replace(/\s+и\s+/gi, ' ') // Remove "и"
+              .trim();
+            
+            // Guard: only remove endings if string is long enough (> 4 chars)
+            // This prevents empty/short strings from matching everything
+            if (normalized.length > 4) {
+              return normalized.slice(0, -2); // Remove last 2 chars (endings: ый/ой/ая/ые/ие)
+            }
+            
+            return normalized;
+          };
+          
+          const normalizedCategory = normalizeForMatching(categoryNameLower);
+          const normalizedFilter = normalizeForMatching(filterValueLower);
+          
+          // Check if normalized category contains normalized filter
+          if (normalizedCategory.includes(normalizedFilter)) {
+            return true;
+          }
+        }
+      }
+      
+      return false;
+    })();
     
     // Material filter
     const matchesMaterial = !filters.material || item.material === filters.material;
