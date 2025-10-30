@@ -69,7 +69,11 @@ The platform employs a brutalist minimalist design with a dark color scheme (bla
     - Power specifications
     - Dimensions
   - **Keyword Search**: Full-text search across name, description, and specifications
-  - Filter component located in MachineryFilters.tsx with reset functionality
+  - **"Найти" Button**: Filters are staged locally and only apply when "Найти" button is clicked
+    - UX improvement: prevents jarring updates while user adjusts multiple filters
+    - "Сбросить" button clears both staged and applied filters
+    - Filter component located in MachineryFilters.tsx
+  - **Price Filtering Logic**: Machinery without price data excluded when price filters are active
 - **Smart Comparison**: 
   - Highlights best (green) and worst (red) rated machines when 2+ are selected
   - **Fixed**: Comparison mode now shows all available machinery (not just selected), allowing users to scroll and select multiple items without UI blocking
@@ -80,11 +84,13 @@ The platform employs a brutalist minimalist design with a dark color scheme (bla
 - **Admin Panel**: Provides full CRUD operations for machinery and news, user authentication with bcrypt and session management, and role-based access control.
   - **Category Migration Tool**: Admin-only button to migrate machinery categoryId fields
     - Fixes legacy data where categoryId is NULL or empty string
-    - Matches category names (case-insensitive, fuzzy matching)
+    - **Explicit Category Mapping**: LEGACY_CATEGORY_MAPPING with 40+ mappings for common legacy category names
+    - Two-step matching process: explicit mapping first → fuzzy matching fallback
+    - Examples: "форматно-раскроечные станки" → "cst-format", "кромкооблицовочный" → "cst-kromka"
     - Endpoint: POST /api/admin/migrate-categories (admin role required)
     - Automatic migration runs on server startup
     - Manual trigger available in admin UI: "Мигрировать категории" button on Станки tab
-    - Logs show: total machinery, items needing migration, update count
+    - Enhanced logging: 🔗 Explicit mapping, 🔍 Fuzzy match, ⚠ No match warnings
     - Critical for production deployment after adding hierarchical categories
 - **AI Consultant**: An AI-powered chatbot assists users in selecting equipment. Features include:
   - Aggressive sales-oriented personality matching custom GPT behavior
