@@ -59,8 +59,8 @@ export function CatalogPage({ selectedCategoryId }: CatalogPageProps) {
     const minPrice = filters.minPrice ? parseFloat(filters.minPrice) : null;
     const maxPrice = filters.maxPrice ? parseFloat(filters.maxPrice) : null;
     const matchesPrice =
-      (!minPrice || !item.price || item.price >= minPrice) &&
-      (!maxPrice || !item.price || item.price <= maxPrice);
+      (!minPrice || (item.price !== null && item.price !== undefined && item.price >= minPrice)) &&
+      (!maxPrice || (item.price !== null && item.price !== undefined && item.price <= maxPrice));
     
     return matchesCategory && matchesSearch && matchesMachineType && matchesMaterial && matchesPurpose && matchesPrice;
   });

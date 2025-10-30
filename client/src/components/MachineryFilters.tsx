@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -9,7 +10,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
-import { X } from "lucide-react";
+import { X, Search } from "lucide-react";
 import { machineTypes, materials, purposes } from "@shared/schema";
 
 export interface MachineryFilterState {
@@ -27,18 +28,40 @@ interface MachineryFiltersProps {
 }
 
 export function MachineryFilters({ filters, onFilterChange, onReset }: MachineryFiltersProps) {
+  const [stagedFilters, setStagedFilters] = useState<MachineryFilterState>(filters);
+
+  useEffect(() => {
+    setStagedFilters(filters);
+  }, [filters]);
+
   const hasActiveFilters =
-    filters.machineType ||
-    filters.material ||
-    filters.purpose ||
-    filters.minPrice ||
-    filters.maxPrice;
+    stagedFilters.machineType ||
+    stagedFilters.material ||
+    stagedFilters.purpose ||
+    stagedFilters.minPrice ||
+    stagedFilters.maxPrice;
 
   const handleChange = (key: keyof MachineryFilterState, value: string) => {
-    onFilterChange({
-      ...filters,
+    setStagedFilters({
+      ...stagedFilters,
       [key]: value,
     });
+  };
+
+  const handleApplyFilters = () => {
+    onFilterChange(stagedFilters);
+  };
+
+  const handleReset = () => {
+    const emptyFilters: MachineryFilterState = {
+      machineType: "",
+      material: "",
+      purpose: "",
+      minPrice: "",
+      maxPrice: "",
+    };
+    setStagedFilters(emptyFilters);
+    onReset();
   };
 
   return (
@@ -51,7 +74,7 @@ export function MachineryFilters({ filters, onFilterChange, onReset }: Machinery
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={onReset}
+                onClick={handleReset}
                 data-testid="button-reset-filters"
               >
                 <X className="h-4 w-4 mr-1" />
@@ -65,7 +88,7 @@ export function MachineryFilters({ filters, onFilterChange, onReset }: Machinery
             <div className="space-y-2">
               <Label htmlFor="machine-type">Тип станка</Label>
               <Select
-                value={filters.machineType}
+                value={stagedFilters.machineType}
                 onValueChange={(value) =>
                   handleChange("machineType", value === "all" ? "" : value)
                 }
@@ -88,7 +111,7 @@ export function MachineryFilters({ filters, onFilterChange, onReset }: Machinery
             <div className="space-y-2">
               <Label htmlFor="material">Материал обработки</Label>
               <Select
-                value={filters.material}
+                value={stagedFilters.material}
                 onValueChange={(value) =>
                   handleChange("material", value === "all" ? "" : value)
                 }
@@ -111,7 +134,7 @@ export function MachineryFilters({ filters, onFilterChange, onReset }: Machinery
             <div className="space-y-2">
               <Label htmlFor="purpose">Назначение</Label>
               <Select
-                value={filters.purpose}
+                value={stagedFilters.purpose}
                 onValueChange={(value) =>
                   handleChange("purpose", value === "all" ? "" : value)
                 }
@@ -137,7 +160,7 @@ export function MachineryFilters({ filters, onFilterChange, onReset }: Machinery
                 id="min-price"
                 type="number"
                 placeholder="0"
-                value={filters.minPrice}
+                value={stagedFilters.minPrice}
                 onChange={(e) => handleChange("minPrice", e.target.value)}
                 data-testid="input-min-price"
               />
@@ -149,11 +172,23 @@ export function MachineryFilters({ filters, onFilterChange, onReset }: Machinery
                 id="max-price"
                 type="number"
                 placeholder="∞"
-                value={filters.maxPrice}
+                value={stagedFilters.maxPrice}
                 onChange={(e) => handleChange("maxPrice", e.target.value)}
                 data-testid="input-max-price"
               />
             </div>
+          </div>
+
+          {/* Apply Filters Button */}
+          <div className="flex justify-end pt-4">
+            <Button
+              onClick={handleApplyFilters}
+              data-testid="button-apply-filters"
+              className="min-w-[120px]"
+            >
+              <Search className="h-4 w-4 mr-2" />
+              Найти
+            </Button>
           </div>
         </div>
       </CardContent>
