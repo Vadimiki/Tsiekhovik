@@ -2,6 +2,8 @@ import passport from "passport";
 import { Strategy as LocalStrategy } from "passport-local";
 import type { Express } from "express";
 import session from "express-session";
+import connectPgSimple from "connect-pg-simple";
+import { pool } from "./db";
 import { storage } from "./storage";
 import type { User } from "@shared/schema";
 import bcrypt from "bcryptjs";
@@ -23,6 +25,16 @@ export function setupAuth(app: Express) {
   // Detect if running in Replit production deployment
   const isProduction = process.env.REPLIT_DEPLOYMENT === "1" || process.env.NODE_ENV === "production";
   
+  // Setup PostgreSQL session store for production
+  const PgSession = connectPgSimple(session);
+  const sessionStore = isProduction 
+    ? new PgSession({
+        pool,
+        tableName: "session",
+        createTableIfMissing: true,
+      })
+    : undefined; // Use default MemoryStore in development
+  
   // Session configuration
   app.use(
     session({
@@ -30,6 +42,7 @@ export function setupAuth(app: Express) {
       secret: process.env.SESSION_SECRET || "cehovik-machinery-secret-key-change-in-production",
       resave: false,
       saveUninitialized: false,
+      store: sessionStore,
       cookie: {
         path: "/",
         maxAge: 1000 * 60 * 60 * 24 * 7, // 1 week
