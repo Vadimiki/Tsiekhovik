@@ -30,14 +30,33 @@ export function CatalogPage({ selectedCategoryId }: CatalogPageProps) {
     queryKey: ["/api/machinery"],
   });
 
+  const { data: allCategories = [] } = useQuery<Category[]>({
+    queryKey: ["/api/categories"],
+  });
+
   const { data: category } = useQuery<Category>({
     queryKey: ["/api/categories", selectedCategoryId],
     enabled: !!selectedCategoryId,
   });
 
+  // Helper function to get all child category IDs
+  const getChildCategoryIds = (parentId: string): string[] => {
+    const children = allCategories.filter(cat => cat.parentId === parentId);
+    const childIds = children.map(cat => cat.id);
+    // Recursively get grandchildren
+    const grandchildIds = children.flatMap(child => getChildCategoryIds(child.id));
+    return [...childIds, ...grandchildIds];
+  };
+
+  // Pre-compute allowed category IDs once per render (performance optimization)
+  const allowedCategoryIds = selectedCategoryId 
+    ? [selectedCategoryId, ...getChildCategoryIds(selectedCategoryId)]
+    : [];
+
   const filteredMachinery = machinery.filter((item) => {
-    // Category filter
-    const matchesCategory = !selectedCategoryId || item.categoryId === selectedCategoryId;
+    // Category filter - include subcategories
+    const matchesCategory = !selectedCategoryId || 
+      (item.categoryId ? allowedCategoryIds.includes(item.categoryId) : false);
     
     // Search filter
     const matchesSearch =
