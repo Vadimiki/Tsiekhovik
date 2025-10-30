@@ -250,8 +250,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/machinery", hasRole("admin", "editor"), async (req, res) => {
     try {
+      console.log("[CREATE MACHINERY] Request body:", JSON.stringify(req.body, null, 2));
       const validated = insertMachinerySchema.parse(req.body);
+      console.log("[CREATE MACHINERY] Validated data:", JSON.stringify(validated, null, 2));
       const machinery = await storage.createMachinery(validated);
+      console.log("[CREATE MACHINERY] Created machinery:", JSON.stringify(machinery, null, 2));
       res.status(201).json(machinery);
     } catch (error: any) {
       console.error("Create machinery error:", error);

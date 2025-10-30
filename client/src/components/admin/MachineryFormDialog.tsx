@@ -155,6 +155,10 @@ export function MachineryFormDialog({
         videoUrl: data.videoUrl?.trim() || "",
       };
       
+      console.log("[FORM] Submitting machinery data:", submitData);
+      console.log("[FORM] Selected categoryId:", data.categoryId);
+      console.log("[FORM] Selected category name:", categoryName);
+      
       if (isEditing) {
         return apiRequest("PUT", `/api/machinery/${machinery.id}`, submitData);
       } else {

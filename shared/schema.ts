@@ -142,6 +142,7 @@ export const insertMachinerySchema = createInsertSchema(machinery).omit({
   id: true,
   createdAt: true,
 }).extend({
+  categoryId: z.string().min(1, "Категория обязательна"), // Make categoryId required
   images: z.array(z.string().url()).max(10).default([]),
   videoUrl: z.string().url().optional().or(z.literal('')),
   machineType: z.string().optional(),
