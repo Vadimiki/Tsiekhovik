@@ -181,7 +181,7 @@ export function MachineryDetailPage({ onChatOpen }: MachineryDetailPageProps) {
                     <img
                       src={mediaItems[0].src}
                       alt={machinery.name}
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-contain"
                       data-testid="img-machinery-detail"
                     />
                   ) : (
@@ -198,7 +198,7 @@ export function MachineryDetailPage({ onChatOpen }: MachineryDetailPageProps) {
                             <img
                               src={item.src}
                               alt={`${machinery.name} - изображение ${item.index + 1}`}
-                              className="w-full h-full object-cover"
+                              className="w-full h-full object-contain"
                               data-testid={`img-machinery-${item.index}`}
                             />
                           ) : (

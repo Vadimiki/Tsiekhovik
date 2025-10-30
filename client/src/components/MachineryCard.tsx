@@ -86,7 +86,7 @@ export function MachineryCard({
             <img
               src={machinery.images[0]}
               alt={machinery.name}
-              className="w-full h-full object-cover"
+              className="w-full h-full object-contain"
               data-testid={`img-machinery-${machinery.id}`}
             />
           </div>
