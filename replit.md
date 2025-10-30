@@ -23,7 +23,7 @@ The platform uses a brutalist minimalist design with a dark color scheme (black,
 - **Frontend**: React 18, TypeScript, Wouter for routing, TanStack Query for state management, Shadcn UI with Tailwind CSS, React Hook Form with Zod for validation.
 - **Backend**: Express.js.
 - **Database**: PostgreSQL (Neon) with Drizzle ORM.
-- **Authentication**: Passport.js for session-based authentication with bcrypt for password hashing and role-based access control.
+- **Authentication**: Passport.js for session-based authentication with bcrypt for password hashing and role-based access control. Session store uses connect-pg-simple (PostgreSQL) in production for Autoscale compatibility; MemoryStore in development.
 - **File Uploads**: Multer.
 - **AI Integration**: OpenAI via Replit AI Integrations.
 
