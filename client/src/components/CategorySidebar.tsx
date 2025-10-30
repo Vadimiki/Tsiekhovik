@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { X, ChevronRight } from "lucide-react";
+import { useLocation } from "wouter";
 
 interface CategorySidebarProps {
   selectedCategoryId: string | null;
@@ -18,6 +19,7 @@ export function CategorySidebar({
   isOpen,
   onClose,
 }: CategorySidebarProps) {
+  const [, setLocation] = useLocation();
   const { data: allCategories = [], isLoading } = useQuery<Category[]>({
     queryKey: ['/api/categories'],
   });
@@ -27,6 +29,11 @@ export function CategorySidebar({
   
   const getChildren = (parentId: string) => {
     return allCategories.filter((cat) => cat.parentId === parentId);
+  };
+
+  const handleCategorySelect = (categoryId: string | null) => {
+    setLocation("/");
+    onCategorySelect(categoryId);
   };
 
   const renderCategory = (category: Category, level: number = 0) => {
@@ -44,7 +51,7 @@ export function CategorySidebar({
               // Allow accordion to expand, but also select category
               if (e.currentTarget === e.target || e.currentTarget.contains(e.target as Node)) {
                 setTimeout(() => {
-                  onCategorySelect(category.id);
+                  handleCategorySelect(category.id);
                 }, 50);
               }
             }}
@@ -63,7 +70,7 @@ export function CategorySidebar({
         key={category.id}
         className={`w-full text-left py-3 px-4 mb-1 rounded-md steel-button-3d ${isSelected ? 'steel-selected' : ''}`}
         onClick={() => {
-          onCategorySelect(category.id);
+          handleCategorySelect(category.id);
         }}
         data-testid={`button-category-${category.slug}`}
       >
@@ -110,7 +117,7 @@ export function CategorySidebar({
             <button
               className={`w-full text-left py-3 px-4 mb-2 rounded-md steel-button-3d ${selectedCategoryId === null ? 'steel-selected' : ''}`}
               onClick={() => {
-                onCategorySelect(null);
+                handleCategorySelect(null);
               }}
               data-testid="button-category-all"
             >
