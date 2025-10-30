@@ -17,6 +17,8 @@ I prefer the AI to maintain a professional and helpful tone.
 ### UI/UX Decisions
 The platform uses a brutalist minimalist design with a dark color scheme (black, grey, green accent #35a776) and Segoe UI / Roboto typography. It emphasizes responsive layouts and consistent design elements. Key visual enhancements include a gear-icon logo, green pulsing animations for CTAs, and industrial 3D steel-designed category buttons with metallic gradients, crack textures, and interactive states.
 
+**Image Display**: All machinery images use `object-contain` CSS property to display full photos without cropping. This ensures industrial equipment is fully visible in both catalog cards and detail pages, with `bg-muted` background filling empty space.
+
 ### Technical Implementations
 - **Frontend**: React 18, TypeScript, Wouter for routing, TanStack Query for state management, Shadcn UI with Tailwind CSS, React Hook Form with Zod for validation.
 - **Backend**: Express.js.
