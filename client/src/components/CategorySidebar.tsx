@@ -34,6 +34,7 @@ export function CategorySidebar({
   const handleCategorySelect = (categoryId: string | null) => {
     setLocation("/");
     onCategorySelect(categoryId);
+    onClose(); // Auto-close mobile sidebar after selection
   };
 
   const renderCategory = (category: Category, level: number = 0) => {
