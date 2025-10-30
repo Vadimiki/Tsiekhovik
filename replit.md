@@ -63,6 +63,10 @@ The platform employs a brutalist minimalist design with a dark color scheme (bla
     - Example: Selecting "ЦСТ" shows machinery from cst-format, cst-kromka, etc.
     - Implementation uses recursive `getChildCategoryIds()` function in CatalogPage.tsx
     - Performance optimized: category IDs pre-computed once per render
+  - **Auto-Reset Navigation**: Filters and search automatically reset when category changes
+    - Prevents machinery from "disappearing" due to residual filters
+    - Logo click navigates to "/" and resets category selection to show all machinery
+    - Implementation: useEffect hooks in App.tsx and CatalogPage.tsx
   - Machinery filtering by categoryId (foreign key to categories table)
 - **Catalog**: Displays machinery with detailed specifications, galleries (up to 10 images), videos, prices, and descriptions.
   - **Advanced Filtering**: Multi-criteria filtering system with:
