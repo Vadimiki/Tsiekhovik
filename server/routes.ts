@@ -221,8 +221,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/machinery", async (req, res) => {
     try {
       const machinery = await storage.getAllMachinery();
+      console.log(`[GET MACHINERY] Total items: ${machinery.length}`);
+      if (machinery.length > 0) {
+        const withCategoryId = machinery.filter(item => item.categoryId).length;
+        const withoutCategoryId = machinery.filter(item => !item.categoryId).length;
+        console.log(`[GET MACHINERY] With categoryId: ${withCategoryId}, Without: ${withoutCategoryId}`);
+        console.log(`[GET MACHINERY] Sample:`, machinery.slice(0, 2).map(item => ({
+          name: item.name,
+          categoryId: item.categoryId
+        })));
+      }
       res.json(machinery);
     } catch (error) {
+      console.error("[GET MACHINERY] Error:", error);
       res.status(500).json({ error: "Failed to fetch machinery" });
     }
   });
