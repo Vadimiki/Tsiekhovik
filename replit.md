@@ -78,6 +78,14 @@ The platform employs a brutalist minimalist design with a dark color scheme (bla
   - Invoice request modal includes taxpayer identification field (ИНН) with 10-12 digit validation
   - All inquiry data submitted through WhatsApp to +7 918 001-00-07 for immediate processing
 - **Admin Panel**: Provides full CRUD operations for machinery and news, user authentication with bcrypt and session management, and role-based access control.
+  - **Category Migration Tool**: Admin-only button to migrate machinery categoryId fields
+    - Fixes legacy data where categoryId is NULL or empty string
+    - Matches category names (case-insensitive, fuzzy matching)
+    - Endpoint: POST /api/admin/migrate-categories (admin role required)
+    - Automatic migration runs on server startup
+    - Manual trigger available in admin UI: "Мигрировать категории" button on Станки tab
+    - Logs show: total machinery, items needing migration, update count
+    - Critical for production deployment after adding hierarchical categories
 - **AI Consultant**: An AI-powered chatbot assists users in selecting equipment. Features include:
   - Aggressive sales-oriented personality matching custom GPT behavior
   - Full conversation history support for contextual responses

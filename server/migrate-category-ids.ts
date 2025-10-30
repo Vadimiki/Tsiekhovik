@@ -14,11 +14,15 @@ export async function migrateCategoryIds() {
     const categories = await db.select().from(categoriesTable);
     console.log(`📋 Found ${categories.length} categories`);
     
-    // Get all machinery without categoryId
+    // Get all machinery without categoryId (NULL or empty string)
     const machineryWithoutCategoryId = await db
       .select()
       .from(machineryTable)
-      .where(isNull(machineryTable.categoryId));
+      .where(
+        sql`${machineryTable.categoryId} IS NULL OR ${machineryTable.categoryId} = ''`
+      );
+    
+    console.log(`📊 Total machinery in database: ${(await db.select().from(machineryTable)).length}`);
     
     if (machineryWithoutCategoryId.length === 0) {
       console.log("✅ All machinery records already have categoryId");

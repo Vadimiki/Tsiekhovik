@@ -156,6 +156,24 @@ export function AdminPage() {
     },
   });
 
+  const migrateCategoriesMutation = useMutation({
+    mutationFn: () => apiRequest("POST", "/api/admin/migrate-categories", undefined),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/machinery"] });
+      toast({
+        title: "Миграция завершена",
+        description: "Категории успешно обновлены для всех станков",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Ошибка миграции",
+        description: error.message || "Не удалось выполнить миграцию",
+        variant: "destructive",
+      });
+    },
+  });
+
   const deletePostMutation = useMutation({
     mutationFn: (id: string) => apiRequest("DELETE", `/api/forum/posts/${id}`, undefined),
     onSuccess: () => {
@@ -283,10 +301,20 @@ export function AdminPage() {
                   Всего станков: {machinery.length}
                 </p>
               </div>
-              <Button onClick={() => setMachineryDialogOpen(true)} data-testid="button-add-machinery">
-                <Plus className="h-4 w-4 mr-2" />
-                Добавить станок
-              </Button>
+              <div className="flex gap-2">
+                <Button 
+                  variant="outline" 
+                  onClick={() => migrateCategoriesMutation.mutate()}
+                  disabled={migrateCategoriesMutation.isPending}
+                  data-testid="button-migrate-categories"
+                >
+                  {migrateCategoriesMutation.isPending ? "Миграция..." : "Мигрировать категории"}
+                </Button>
+                <Button onClick={() => setMachineryDialogOpen(true)} data-testid="button-add-machinery">
+                  <Plus className="h-4 w-4 mr-2" />
+                  Добавить станок
+                </Button>
+              </div>
             </div>
 
             <Card>

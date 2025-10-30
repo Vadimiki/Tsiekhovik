@@ -278,6 +278,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Admin endpoint: Force migration of categoryIds
+  app.post("/api/admin/migrate-categories", hasRole("admin"), async (_req, res) => {
+    try {
+      console.log("🔧 Manual category migration triggered by admin");
+      const { migrateCategoryIds } = await import("./migrate-category-ids");
+      await migrateCategoryIds();
+      res.json({ success: true, message: "Migration completed successfully" });
+    } catch (error: any) {
+      console.error("Manual migration error:", error);
+      res.status(500).json({ error: error.message || "Migration failed" });
+    }
+  });
+
   app.put("/api/machinery/:id", hasRole("admin", "editor"), async (req, res) => {
     try {
       const validated = insertMachinerySchema.partial().parse(req.body);
