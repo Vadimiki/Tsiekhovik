@@ -36,7 +36,7 @@ The platform uses a brutalist minimalist design with a dark color scheme (black,
 - **AI Consultant**: An AI-powered chatbot with an aggressive sales-oriented personality, conversation history, and context-aware product recommendations. Available as a floating widget on desktop and a full-screen overlay on mobile. Integrated on machinery detail pages.
 - **Forum System**: Discussion platform for registered users with topic creation, posts, soft-delete moderation, and admin moderation capabilities. Uses separate authentication.
 - **Machinery Detail Page**: Features a unified media carousel for images and videos, and a WhatsApp button for leasing inquiries.
-- **Navigation**: Mobile-friendly bottom navigation bar and a desktop-specific category sidebar with a top navigation bar.
+- **Navigation**: Mobile-friendly bottom navigation bar and a desktop-specific category sidebar with a top navigation bar. Clicking any category from the sidebar automatically navigates to the catalog page (/) with the selected category filter applied, regardless of the current page. Mobile sidebar auto-closes after category selection for improved UX.
 - **Contact and Services Pages**: Dedicated pages for company information and industrial services (ROI calculator, leasing, installation, training, technical support), all with WhatsApp integration.
 - **ROI Calculator**: An investment return calculator for machinery purchases with real-time updates and WhatsApp consultation.
 - **WhatsApp Integration**: Standardized messages for general inquiries (+7 918 001-00-07) and leasing (+7 977 804-04-33).
