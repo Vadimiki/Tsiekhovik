@@ -59,6 +59,10 @@ The platform employs a brutalist minimalist design with a dark color scheme (bla
   - Manual close options: X button in sidebar header or click on overlay background
   - Z-index layering: Overlay (z-40), Sidebar (z-60), ensuring proper interaction
   - API endpoints: GET /api/categories, GET /api/categories/:id, GET /api/categories/parent/:parentId
+  - **Hierarchical Filtering**: When parent category selected, displays machinery from all subcategories
+    - Example: Selecting "ЦСТ" shows machinery from cst-format, cst-kromka, etc.
+    - Implementation uses recursive `getChildCategoryIds()` function in CatalogPage.tsx
+    - Performance optimized: category IDs pre-computed once per render
   - Machinery filtering by categoryId (foreign key to categories table)
 - **Catalog**: Displays machinery with detailed specifications, galleries (up to 10 images), videos, prices, and descriptions.
   - **Advanced Filtering**: Multi-criteria filtering system with:
