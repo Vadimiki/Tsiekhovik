@@ -1,11 +1,116 @@
+const CACHE_NAME = 'cehovik-v1';
+const STATIC_CACHE = 'cehovik-static-v1';
+const DYNAMIC_CACHE = 'cehovik-dynamic-v1';
+
+const STATIC_ASSETS = [
+  '/',
+  '/logo.png',
+  '/icon-192x192.png',
+  '/icon-512x512.png',
+  '/manifest.json'
+];
+
 self.addEventListener('install', (event) => {
-  console.log('[Service Worker] Installed');
+  console.log('[Service Worker] Installing...');
+  event.waitUntil(
+    caches.open(STATIC_CACHE)
+      .then(cache => {
+        console.log('[Service Worker] Caching static assets');
+        return Promise.all(
+          STATIC_ASSETS.map(url => 
+            fetch(url, { cache: 'reload' })
+              .then(response => {
+                if (response.ok) {
+                  return cache.put(url, response);
+                }
+                console.warn('[Service Worker] Failed to cache:', url, response.status);
+              })
+              .catch(err => {
+                console.warn('[Service Worker] Failed to fetch:', url, err.message);
+              })
+          )
+        );
+      })
+      .catch(err => {
+        console.error('[Service Worker] Failed to open cache:', err);
+      })
+  );
   self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
-  console.log('[Service Worker] Activated');
+  console.log('[Service Worker] Activating...');
+  event.waitUntil(
+    caches.keys().then(cacheNames => {
+      return Promise.all(
+        cacheNames
+          .filter(name => name !== STATIC_CACHE && name !== DYNAMIC_CACHE)
+          .map(name => {
+            console.log('[Service Worker] Deleting old cache:', name);
+            return caches.delete(name);
+          })
+      );
+    })
+  );
   event.waitUntil(clients.claim());
+});
+
+self.addEventListener('fetch', (event) => {
+  const { request } = event;
+  const url = new URL(request.url);
+
+  if (request.method !== 'GET') {
+    return;
+  }
+
+  if (url.origin !== location.origin) {
+    return;
+  }
+
+  if (url.pathname.startsWith('/api/')) {
+    event.respondWith(
+      fetch(request)
+        .then(response => {
+          const clonedResponse = response.clone();
+          caches.open(DYNAMIC_CACHE).then(cache => {
+            cache.put(request, clonedResponse);
+          });
+          return response;
+        })
+        .catch(() => {
+          return caches.match(request);
+        })
+    );
+    return;
+  }
+
+  event.respondWith(
+    caches.match(request)
+      .then(cachedResponse => {
+        if (cachedResponse) {
+          return cachedResponse;
+        }
+
+        return fetch(request)
+          .then(response => {
+            if (!response || response.status !== 200 || response.type !== 'basic') {
+              return response;
+            }
+
+            const responseToCache = response.clone();
+            caches.open(DYNAMIC_CACHE).then(cache => {
+              cache.put(request, responseToCache);
+            });
+
+            return response;
+          });
+      })
+      .catch(() => {
+        if (request.destination === 'document') {
+          return caches.match('/');
+        }
+      })
+  );
 });
 
 self.addEventListener('push', (event) => {
@@ -17,25 +122,26 @@ self.addEventListener('push', (event) => {
   } catch (e) {
     console.error('[Service Worker] Failed to parse push data:', e);
     data = {
-      title: 'Новость',
+      title: 'ЦЕХОВИК',
       body: event.data ? event.data.text() : 'У вас новое уведомление'
     };
   }
   
   const options = {
     body: data.body,
-    icon: data.icon || '/icon-192.png',
-    badge: data.badge || '/badge-72.png',
+    icon: data.icon || '/icon-192x192.png',
+    badge: data.badge || '/logo.png',
     data: {
       url: data.url || '/'
     },
-    tag: 'notification-' + Date.now(),
+    tag: 'cehovik-notification-' + Date.now(),
     requireInteraction: false,
-    vibrate: [200, 100, 200]
+    vibrate: [200, 100, 200],
+    actions: data.actions || []
   };
 
   event.waitUntil(
-    self.registration.showNotification(data.title, options)
+    self.registration.showNotification(data.title || 'ЦЕХОВИК', options)
   );
 });
 
@@ -43,7 +149,7 @@ self.addEventListener('notificationclick', (event) => {
   console.log('[Service Worker] Notification clicked');
   event.notification.close();
   
-  const urlToOpen = event.notification.data.url;
+  const urlToOpen = event.notification.data?.url || '/';
   
   event.waitUntil(
     clients.matchAll({ type: 'window', includeUncontrolled: true })
@@ -59,3 +165,14 @@ self.addEventListener('notificationclick', (event) => {
       })
   );
 });
+
+self.addEventListener('sync', (event) => {
+  console.log('[Service Worker] Background sync:', event.tag);
+  if (event.tag === 'sync-data') {
+    event.waitUntil(syncData());
+  }
+});
+
+async function syncData() {
+  console.log('[Service Worker] Syncing data...');
+}
