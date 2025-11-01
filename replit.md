@@ -41,6 +41,7 @@ The platform uses a brutalist minimalist design with a dark color scheme (black,
 - **ROI Calculator**: An investment return calculator for machinery purchases with real-time updates and WhatsApp consultation.
 - **WhatsApp Integration**: Standardized messages for general inquiries (+7 918 001-00-07) and leasing (+7 977 804-04-33).
 - **Review System**: User reviews and ratings for machinery, subject to admin moderation.
+- **PWA (Progressive Web App)**: Full mobile app capabilities with manifest.json, Service Worker for offline support, push notifications, 8 optimized app icons (72x72 to 512x512), iOS/Android meta tags, and app shortcuts. Installable on Android, iOS, and Desktop. See `PWA_DEPLOYMENT.md` for publishing guide.
 
 ### System Design Choices
 The project is structured into `client`, `server`, and `shared` directories, promoting separation of concerns. The `shared` directory centralizes data models and types using Drizzle ORM.
