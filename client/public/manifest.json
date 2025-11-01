@@ -1,4 +1,5 @@
 {
+  "id": "/cehovik-machinery-app",
   "name": "ЦЕХОВИК - Промышленное оборудование",
   "short_name": "ЦЕХОВИК",
   "description": "Продажа промышленных станков, оборудования для деревообработки, металлообработки, лазерной резки и другого производственного оборудования",
@@ -64,14 +65,14 @@
   "screenshots": [
     {
       "src": "/screenshot-mobile.png",
-      "sizes": "390x844",
-      "type": "image/png",
+      "sizes": "932x1600",
+      "type": "image/jpeg",
       "form_factor": "narrow",
       "label": "Каталог промышленного оборудования"
     },
     {
       "src": "/screenshot-desktop.png",
-      "sizes": "1920x1080",
+      "sizes": "2826x1400",
       "type": "image/png",
       "form_factor": "wide",
       "label": "Главная страница ЦЕХОВИК"
