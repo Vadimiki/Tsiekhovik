@@ -1,6 +1,6 @@
-const CACHE_NAME = 'cehovik-v1';
-const STATIC_CACHE = 'cehovik-static-v1';
-const DYNAMIC_CACHE = 'cehovik-dynamic-v1';
+const CACHE_NAME = 'cehovik-v2-2024-11-02';
+const STATIC_CACHE = 'cehovik-static-v2-2024-11-02';
+const DYNAMIC_CACHE = 'cehovik-dynamic-v2-2024-11-02';
 
 const STATIC_ASSETS = [
   '/',
@@ -85,30 +85,29 @@ self.addEventListener('fetch', (event) => {
   }
 
   event.respondWith(
-    caches.match(request)
-      .then(cachedResponse => {
-        if (cachedResponse) {
-          return cachedResponse;
+    fetch(request)
+      .then(response => {
+        if (!response || response.status !== 200 || response.type !== 'basic') {
+          return response;
         }
 
-        return fetch(request)
-          .then(response => {
-            if (!response || response.status !== 200 || response.type !== 'basic') {
-              return response;
-            }
+        const responseToCache = response.clone();
+        caches.open(DYNAMIC_CACHE).then(cache => {
+          cache.put(request, responseToCache);
+        });
 
-            const responseToCache = response.clone();
-            caches.open(DYNAMIC_CACHE).then(cache => {
-              cache.put(request, responseToCache);
-            });
-
-            return response;
-          });
+        return response;
       })
       .catch(() => {
-        if (request.destination === 'document') {
-          return caches.match('/');
-        }
+        return caches.match(request)
+          .then(cachedResponse => {
+            if (cachedResponse) {
+              return cachedResponse;
+            }
+            if (request.destination === 'document') {
+              return caches.match('/');
+            }
+          });
       })
   );
 });
