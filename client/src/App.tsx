@@ -20,7 +20,7 @@ import ForumTopicPage from "@/pages/ForumTopicPage";
 import ForumLoginPage from "@/pages/ForumLoginPage";
 import NotFound from "@/pages/not-found";
 
-function Router({ selectedCategoryId, onChatOpen }: { selectedCategoryId: string | null; onChatOpen: () => void }) {
+function Router({ selectedCategoryId, onChatOpen }: { selectedCategoryId: string | null; onChatOpen: (machineryContext?: any) => void }) {
   return (
     <Switch>
       <Route path="/">
@@ -56,6 +56,7 @@ function App() {
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
+  const [machineryContext, setMachineryContext] = useState<any>(null);
   const [location] = useLocation();
 
   // Reset category selection when navigating to homepage
@@ -70,7 +71,10 @@ function App() {
       <TooltipProvider>
         <div className="flex flex-col h-screen bg-background text-foreground">
           <Header
-            onChatOpen={() => setChatOpen(true)}
+            onChatOpen={() => {
+              setMachineryContext(null); // Clear context for general chat
+              setChatOpen(true);
+            }}
             onMenuToggle={() => setSidebarOpen(!sidebarOpen)}
           />
 
@@ -83,12 +87,25 @@ function App() {
             />
 
             <main className="flex-1 overflow-y-auto pb-16 md:pb-0">
-              <Router selectedCategoryId={selectedCategoryId} onChatOpen={() => setChatOpen(true)} />
+              <Router 
+                selectedCategoryId={selectedCategoryId} 
+                onChatOpen={(context) => {
+                  setMachineryContext(context || null);
+                  setChatOpen(true);
+                }} 
+              />
             </main>
           </div>
 
           <BottomNavigation />
-          <ChatWidget isOpen={chatOpen} onClose={() => setChatOpen(false)} />
+          <ChatWidget 
+            isOpen={chatOpen} 
+            onClose={() => {
+              setChatOpen(false);
+              setMachineryContext(null); // Clear context when closing chat
+            }} 
+            machineryContext={machineryContext}
+          />
         </div>
         <Toaster />
       </TooltipProvider>

@@ -11,14 +11,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { X, Search } from "lucide-react";
-import { machineTypes, materials, purposes } from "@shared/schema";
+import { machineTypes, materials } from "@shared/schema";
 
 export interface MachineryFilterState {
   machineType: string;
   material: string;
-  purpose: string;
-  minPrice: string;
-  maxPrice: string;
 }
 
 interface MachineryFiltersProps {
@@ -36,10 +33,7 @@ export function MachineryFilters({ filters, onFilterChange, onReset }: Machinery
 
   const hasActiveFilters =
     stagedFilters.machineType ||
-    stagedFilters.material ||
-    stagedFilters.purpose ||
-    stagedFilters.minPrice ||
-    stagedFilters.maxPrice;
+    stagedFilters.material;
 
   const handleChange = (key: keyof MachineryFilterState, value: string) => {
     setStagedFilters({
@@ -56,9 +50,6 @@ export function MachineryFilters({ filters, onFilterChange, onReset }: Machinery
     const emptyFilters: MachineryFilterState = {
       machineType: "",
       material: "",
-      purpose: "",
-      minPrice: "",
-      maxPrice: "",
     };
     setStagedFilters(emptyFilters);
     onReset();
@@ -83,7 +74,7 @@ export function MachineryFilters({ filters, onFilterChange, onReset }: Machinery
             )}
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 gap-4">
             {/* Machine Type Filter */}
             <div className="space-y-2">
               <Label htmlFor="machine-type">Тип станка</Label>
@@ -128,54 +119,6 @@ export function MachineryFilters({ filters, onFilterChange, onReset }: Machinery
                   ))}
                 </SelectContent>
               </Select>
-            </div>
-
-            {/* Purpose Filter */}
-            <div className="space-y-2">
-              <Label htmlFor="purpose">Назначение</Label>
-              <Select
-                value={stagedFilters.purpose}
-                onValueChange={(value) =>
-                  handleChange("purpose", value === "all" ? "" : value)
-                }
-              >
-                <SelectTrigger id="purpose" data-testid="select-purpose">
-                  <SelectValue placeholder="Любое" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">Любое</SelectItem>
-                  {purposes.map((purpose) => (
-                    <SelectItem key={purpose} value={purpose}>
-                      {purpose}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            {/* Price Range Filters */}
-            <div className="space-y-2">
-              <Label htmlFor="min-price">Цена от (₽)</Label>
-              <Input
-                id="min-price"
-                type="number"
-                placeholder="0"
-                value={stagedFilters.minPrice}
-                onChange={(e) => handleChange("minPrice", e.target.value)}
-                data-testid="input-min-price"
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="max-price">Цена до (₽)</Label>
-              <Input
-                id="max-price"
-                type="number"
-                placeholder="∞"
-                value={stagedFilters.maxPrice}
-                onChange={(e) => handleChange("maxPrice", e.target.value)}
-                data-testid="input-max-price"
-              />
             </div>
           </div>
 

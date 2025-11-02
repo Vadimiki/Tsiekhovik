@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/carousel";
 import { RequestInvoiceModal } from "@/components/RequestInvoiceModal";
 import { RequestProposalModal } from "@/components/RequestProposalModal";
+import { MachineryProactiveChat } from "@/components/MachineryProactiveChat";
 import { ArrowLeft, Download, FileText, Star, Play, MessageCircle, CreditCard } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -63,7 +64,7 @@ function VideoPlayer({ videoUrl }: { videoUrl: string }) {
 }
 
 interface MachineryDetailPageProps {
-  onChatOpen?: () => void;
+  onChatOpen?: (machineryContext?: any) => void;
 }
 
 export function MachineryDetailPage({ onChatOpen }: MachineryDetailPageProps) {
@@ -403,6 +404,14 @@ export function MachineryDetailPage({ onChatOpen }: MachineryDetailPageProps) {
         onOpenChange={setProposalOpen}
         machineryName={machinery.name}
       />
+
+      {/* Proactive AI Chat Assistant */}
+      {onChatOpen && (
+        <MachineryProactiveChat
+          machinery={machinery}
+          onOpenChat={(context) => onChatOpen(context)}
+        />
+      )}
     </div>
   );
 }

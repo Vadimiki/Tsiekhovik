@@ -15,17 +15,37 @@ interface Message {
 interface ChatWidgetProps {
   isOpen: boolean;
   onClose: () => void;
+  machineryContext?: any;
 }
 
-export function ChatWidget({ isOpen, onClose }: ChatWidgetProps) {
+export function ChatWidget({ isOpen, onClose, machineryContext }: ChatWidgetProps) {
+  const getInitialMessage = () => {
+    if (machineryContext) {
+      return `Здравствуйте! Вижу, вы смотрите "${machineryContext.name}". Отличный выбор! Готов рассказать о преимуществах этого станка и помочь с покупкой. Какие вопросы у вас возникли?`;
+    }
+    return "Здравствуйте! Я AI-консультант ЦЕХОВИК. Помогу вам выбрать идеальное оборудование для вашего бизнеса. Расскажите, какие задачи вы планируете решать?";
+  };
+
   const [messages, setMessages] = useState<Message[]>([
     {
       role: "assistant",
-      content: "Здравствуйте! Я AI-консультант ЦЕХОВИК. Помогу вам выбрать идеальное оборудование для вашего бизнеса. Расскажите, какие задачи вы планируете решать?",
+      content: getInitialMessage(),
     },
   ]);
   const [input, setInput] = useState("");
   const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  // Reset messages when chat opens or context changes
+  useEffect(() => {
+    if (isOpen) {
+      setMessages([
+        {
+          role: "assistant",
+          content: getInitialMessage(),
+        },
+      ]);
+    }
+  }, [isOpen, machineryContext]);
 
   const sendMutation = useMutation({
     mutationFn: async (userMessages: Message[]) => {
@@ -33,6 +53,7 @@ export function ChatWidget({ isOpen, onClose }: ChatWidgetProps) {
       const validMessages = userMessages.filter(m => m.content && m.content.trim());
       const response = await apiRequest("POST", "/api/chat", {
         messages: validMessages,
+        machineryContext: machineryContext || null,
       });
       return await response.json();
     },

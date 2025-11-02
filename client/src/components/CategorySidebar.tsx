@@ -31,10 +31,13 @@ export function CategorySidebar({
     return allCategories.filter((cat) => cat.parentId === parentId);
   };
 
-  const handleCategorySelect = (categoryId: string | null) => {
+  const handleCategorySelect = (categoryId: string | null, hasChildren: boolean = false) => {
     setLocation("/");
     onCategorySelect(categoryId);
-    onClose(); // Auto-close mobile sidebar after selection
+    // Only auto-close mobile sidebar if category has no children (leaf category)
+    if (!hasChildren) {
+      onClose();
+    }
   };
 
   const renderCategory = (category: Category, level: number = 0) => {
@@ -52,7 +55,7 @@ export function CategorySidebar({
               // Allow accordion to expand, but also select category
               if (e.currentTarget === e.target || e.currentTarget.contains(e.target as Node)) {
                 setTimeout(() => {
-                  handleCategorySelect(category.id);
+                  handleCategorySelect(category.id, true); // true indicates this category has children
                 }, 50);
               }
             }}
@@ -71,7 +74,7 @@ export function CategorySidebar({
         key={category.id}
         className={`w-full text-left py-3 px-4 mb-1 rounded-md steel-button-3d ${isSelected ? 'steel-selected' : ''}`}
         onClick={() => {
-          handleCategorySelect(category.id);
+          handleCategorySelect(category.id, false); // false indicates this is a leaf category (no children)
         }}
         data-testid={`button-category-${category.slug}`}
       >
@@ -118,7 +121,7 @@ export function CategorySidebar({
             <button
               className={`w-full text-left py-3 px-4 mb-2 rounded-md steel-button-3d ${selectedCategoryId === null ? 'steel-selected' : ''}`}
               onClick={() => {
-                handleCategorySelect(null);
+                handleCategorySelect(null, false); // "All categories" should always close the sidebar
               }}
               data-testid="button-category-all"
             >

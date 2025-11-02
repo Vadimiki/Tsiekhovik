@@ -15,9 +15,6 @@ interface CatalogPageProps {
 const initialFilters: MachineryFilterState = {
   machineType: "",
   material: "",
-  purpose: "",
-  minPrice: "",
-  maxPrice: "",
 };
 
 export function CatalogPage({ selectedCategoryId }: CatalogPageProps) {
@@ -125,17 +122,7 @@ export function CatalogPage({ selectedCategoryId }: CatalogPageProps) {
     // Material filter
     const matchesMaterial = !filters.material || item.material === filters.material;
     
-    // Purpose filter
-    const matchesPurpose = !filters.purpose || item.purpose === filters.purpose;
-    
-    // Price range filter
-    const minPrice = filters.minPrice ? parseFloat(filters.minPrice) : null;
-    const maxPrice = filters.maxPrice ? parseFloat(filters.maxPrice) : null;
-    const matchesPrice =
-      (!minPrice || (item.price !== null && item.price !== undefined && item.price >= minPrice)) &&
-      (!maxPrice || (item.price !== null && item.price !== undefined && item.price <= maxPrice));
-    
-    return matchesCategory && matchesSearch && matchesMachineType && matchesMaterial && matchesPurpose && matchesPrice;
+    return matchesCategory && matchesSearch && matchesMachineType && matchesMaterial;
   });
 
   const handleToggleSelect = (id: string) => {

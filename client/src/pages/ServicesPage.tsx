@@ -1,9 +1,14 @@
+import { useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Calculator, CreditCard, Wrench, GraduationCap, Headphones, Mail } from "lucide-react";
 import { Link } from "wouter";
 
 export function ServicesPage() {
+  // Scroll to top on page load (especially important for mobile)
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, []);
   const services = [
     {
       icon: Calculator,
