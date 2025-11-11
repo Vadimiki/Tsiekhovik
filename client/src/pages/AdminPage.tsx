@@ -28,9 +28,10 @@ export function AdminPage() {
   const [editingMachinery, setEditingMachinery] = useState<Machinery | null>(null);
   const [editingNews, setEditingNews] = useState<News | null>(null);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
 
-  // Check authentication status
+  // Check authentication status and admin role
   useEffect(() => {
     const checkAuth = async () => {
       try {
@@ -38,10 +39,13 @@ export function AdminPage() {
           credentials: "include",
         });
         if (response.ok) {
+          const user = await response.json();
           setIsAuthenticated(true);
+          setIsAdmin(user.role === "admin");
         }
       } catch (error) {
         setIsAuthenticated(false);
+        setIsAdmin(false);
       } finally {
         setIsCheckingAuth(false);
       }
@@ -49,33 +53,33 @@ export function AdminPage() {
     checkAuth();
   }, []);
 
-  const { data: machinery = [], refetch: refetchMachinery } = useQuery<Machinery[]>({
+  const { data: machinery = [], refetch: refetchMachinery} = useQuery<Machinery[]>({
     queryKey: ["/api/machinery"],
-    enabled: isAuthenticated,
+    enabled: isAuthenticated && isAdmin,
     retry: false,
   });
 
   const { data: news = [], refetch: refetchNews } = useQuery<News[]>({
     queryKey: ["/api/news"],
-    enabled: isAuthenticated,
+    enabled: isAuthenticated && isAdmin,
     retry: false,
   });
 
   const { data: users = [], refetch: refetchUsers } = useQuery<User[]>({
     queryKey: ["/api/admin/users"],
-    enabled: isAuthenticated,
+    enabled: isAuthenticated && isAdmin,
     retry: false,
   });
 
   const { data: forumTopics = [], refetch: refetchForumTopics } = useQuery<ForumTopic[]>({
     queryKey: ["/api/forum/topics"],
-    enabled: isAuthenticated,
+    enabled: isAuthenticated && isAdmin,
     retry: false,
   });
 
   const { data: reviews = [], refetch: refetchReviews } = useQuery<Review[]>({
     queryKey: ["/api/admin/reviews"],
-    enabled: isAuthenticated,
+    enabled: isAuthenticated && isAdmin,
     retry: false,
   });
 
@@ -203,15 +207,34 @@ export function AdminPage() {
   };
 
   const handleLoginSuccess = async () => {
-    setIsAuthenticated(true);
-    setIsCheckingAuth(false);
-    // Wait a bit for session to be established, then refetch all data
-    await new Promise(resolve => setTimeout(resolve, 100));
-    refetchMachinery();
-    refetchNews();
-    refetchUsers();
-    refetchForumTopics();
-    refetchReviews();
+    try {
+      // Fetch user data to check role
+      const response = await fetch("/api/auth/me", {
+        credentials: "include",
+      });
+      if (response.ok) {
+        const user = await response.json();
+        setIsAuthenticated(true);
+        setIsAdmin(user.role === "admin");
+        setIsCheckingAuth(false);
+        
+        // Only refetch data if user is admin
+        if (user.role === "admin") {
+          // Wait a bit for session to be established, then refetch all data
+          await new Promise(resolve => setTimeout(resolve, 100));
+          refetchMachinery();
+          refetchNews();
+          refetchUsers();
+          refetchForumTopics();
+          refetchReviews();
+        }
+      }
+    } catch (error) {
+      console.error("Failed to fetch user data after login:", error);
+      setIsAuthenticated(false);
+      setIsAdmin(false);
+      setIsCheckingAuth(false);
+    }
   };
 
   const handleLogout = async () => {
@@ -246,6 +269,31 @@ export function AdminPage() {
   // Show login form if not authenticated
   if (!isAuthenticated) {
     return <LoginForm onSuccess={handleLoginSuccess} />;
+  }
+
+  // Show access denied if not admin
+  if (!isAdmin) {
+    return (
+      <div className="flex-1 flex items-center justify-center p-6">
+        <Card className="max-w-md">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-destructive">
+              <Shield className="h-5 w-5" />
+              Доступ запрещен
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-muted-foreground">
+              У вас нет прав доступа к админ панели. Только администраторы могут просматривать эту страницу.
+            </p>
+            <p className="text-sm text-muted-foreground mt-4">
+              Если вы зарегистрировались для доступа к форуму, перейдите на страницу{" "}
+              <a href="/forum" className="text-primary underline">Форум</a>.
+            </p>
+          </CardContent>
+        </Card>
+      </div>
+    );
   }
 
   return (
