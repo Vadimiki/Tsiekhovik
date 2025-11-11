@@ -19,18 +19,33 @@ import passport from "passport";
 import { hashPassword, isAuthenticated, hasRole } from "./auth";
 import { getPublicVapidKey, sendPushToAllSubscribers } from "./push-notifications";
 
-// Lazy load OpenAI to avoid startup errors if package is missing
+// Initialize OpenAI client with fallback configuration
 let openai: any = null;
 async function getOpenAI() {
   if (!openai) {
     try {
       const OpenAI = (await import("openai")).default;
-      openai = new OpenAI({
-        apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY,
-        baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
-      });
+      
+      // Try multiple API key sources in order of preference
+      const apiKey = process.env.AI_INTEGRATIONS_OPENAI_API_KEY 
+        || process.env.OPENAI_API_KEY;
+      
+      if (!apiKey) {
+        console.error("❌ No OpenAI API key found. Checked: AI_INTEGRATIONS_OPENAI_API_KEY, OPENAI_API_KEY");
+        return null;
+      }
+      
+      const config: any = { apiKey };
+      
+      // Only set baseURL if it's explicitly provided (for Replit AI Integrations)
+      if (process.env.AI_INTEGRATIONS_OPENAI_BASE_URL) {
+        config.baseURL = process.env.AI_INTEGRATIONS_OPENAI_BASE_URL;
+      }
+      
+      openai = new OpenAI(config);
+      console.log("✅ OpenAI client initialized successfully");
     } catch (error) {
-      console.error("OpenAI package not installed:", error);
+      console.error("❌ Failed to initialize OpenAI:", error);
       return null;
     }
   }
@@ -412,20 +427,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // AI Chat endpoint
   app.post("/api/chat", async (req, res) => {
     try {
+      console.log("🤖 [CHAT] Received chat request");
       const { messages, machineryContext } = req.body;
 
       if (!messages || !Array.isArray(messages) || messages.length === 0) {
+        console.log("❌ [CHAT] Invalid messages array");
         return res.status(400).json({ error: "Messages array is required" });
       }
 
+      console.log(`📨 [CHAT] Messages count: ${messages.length}`);
+      console.log("🔧 [CHAT] Initializing OpenAI client...");
+      
       const client = await getOpenAI();
       
       if (!client) {
+        console.log("❌ [CHAT] OpenAI client not available - returning fallback");
         // Fallback response when OpenAI is not available
         return res.json({
           response: "Здравствуйте! Я AI-консультант ЦЕХОВИК. К сожалению, сервис временно недоступен. Пожалуйста, свяжитесь с нами напрямую для консультации по выбору оборудования. Мы специализируемся на промышленных станках для деревообработки, металлообработки, лазерной резки и многом другом.",
         });
       }
+      
+      console.log("✅ [CHAT] OpenAI client ready, fetching machinery...");
 
       // Fetch all machinery from database for AI context
       const allMachinery = await storage.getAllMachinery();
@@ -519,6 +542,8 @@ ${contextInfo}
 
 Помните: ваша задача - ПРОДАТЬ СТАНКИ ИЗ НАШЕГО КАТАЛОГА, а не просто консультировать!`;
 
+      console.log("🚀 [CHAT] Calling OpenAI API...");
+      
       const completion = await client.chat.completions.create({
         model: "gpt-4o-mini",
         messages: [
@@ -529,11 +554,13 @@ ${contextInfo}
         max_tokens: 800,
       });
 
+      console.log("✅ [CHAT] OpenAI response received successfully");
       const response = completion.choices[0]?.message?.content || "Извините, произошла ошибка. Попробуйте еще раз.";
 
       res.json({ response });
-    } catch (error) {
-      console.error("AI Chat error:", error);
+    } catch (error: any) {
+      console.error("❌ [CHAT] Error in chat endpoint:", error.message);
+      console.error("❌ [CHAT] Full error:", error);
       res.status(500).json({
         error: "Failed to process chat message",
         response: "Извините, сервис временно недоступен. Пожалуйста, попробуйте позже.",

@@ -25,7 +25,7 @@ The platform uses a brutalist minimalist design with a dark color scheme (black,
 - **Database**: PostgreSQL (Neon) with Drizzle ORM.
 - **Authentication**: Passport.js for session-based authentication with bcrypt for password hashing and role-based access control. Session store uses connect-pg-simple (PostgreSQL) in production for Autoscale compatibility; MemoryStore in development.
 - **File Uploads**: Multer.
-- **AI Integration**: OpenAI via Replit AI Integrations.
+- **AI Integration**: OpenAI via Replit AI Integrations. **Production deployment**: Ensure secrets `AI_INTEGRATIONS_OPENAI_API_KEY` and `AI_INTEGRATIONS_OPENAI_BASE_URL` are configured for production environment. Alternatively, can use standard `OPENAI_API_KEY` secret (fallback supported).
 
 ### Feature Specifications
 - **Hierarchical Category System**: 3-level hierarchy (total 69 categories) in `categoriesTable`. Categories displayed in a responsive sidebar/drawer. Supports hierarchical filtering and auto-resets filters on category changes.
