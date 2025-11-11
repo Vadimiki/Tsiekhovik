@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, integer, timestamp, boolean, json, index, primaryKey } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, integer, timestamp, boolean } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -290,18 +290,6 @@ export const insertPushSubscriptionSchema = createInsertSchema(pushSubscriptions
 
 export type InsertPushSubscription = z.infer<typeof insertPushSubscriptionSchema>;
 export type PushSubscription = typeof pushSubscriptions.$inferSelect;
-
-// Session table - Managed by connect-pg-simple (express-session)
-// Must be in schema to prevent Drizzle from trying to delete it
-export const sessionTable = pgTable("session", {
-  sid: varchar("sid").notNull(),
-  sess: json("sess").notNull(),
-  expire: timestamp("expire", { precision: 6 }).notNull(),
-}, (table) => ({
-  // Use explicit constraint name to match connect-pg-simple
-  pk: primaryKey({ columns: [table.sid], name: "session_pkey" }),
-  expireIdx: index("IDX_session_expire").on(table.expire),
-}));
 
 // Cart items - User shopping cart
 export const cartItems = pgTable("cart_items", {
