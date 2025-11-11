@@ -17,6 +17,8 @@ import {
   type InsertPushSubscription,
   type Category,
   type InsertCategory,
+  type CartItem,
+  type InsertCartItem,
   machinery as machineryTable,
   news as newsTable,
   users as usersTable,
@@ -26,6 +28,7 @@ import {
   reviews as reviewsTable,
   pushSubscriptions as pushSubscriptionsTable,
   categoriesTable,
+  cartItems as cartItemsTable,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, sql, asc } from "drizzle-orm";
@@ -90,6 +93,12 @@ export interface IStorage {
   createPushSubscription(subscription: InsertPushSubscription & { userId?: string }): Promise<PushSubscription>;
   getAllPushSubscriptions(): Promise<PushSubscription[]>;
   deletePushSubscription(endpoint: string): Promise<boolean>;
+
+  // Cart
+  getCartItemsByUserId(userId: string): Promise<(CartItem & { machinery: Machinery })[]>;
+  upsertCartItem(userId: string, machineryId: string, quantity: number): Promise<CartItem>;
+  updateCartItemQuantity(id: string, userId: string, quantity: number): Promise<CartItem | undefined>;
+  deleteCartItem(id: string, userId: string): Promise<boolean>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -374,6 +383,77 @@ export class DatabaseStorage implements IStorage {
     const result = await db
       .delete(pushSubscriptionsTable)
       .where(eq(pushSubscriptionsTable.endpoint, endpoint));
+    return result.rowCount !== null && result.rowCount > 0;
+  }
+
+  // Cart
+  async getCartItemsByUserId(userId: string): Promise<(CartItem & { machinery: Machinery })[]> {
+    const result = await db
+      .select({
+        id: cartItemsTable.id,
+        userId: cartItemsTable.userId,
+        machineryId: cartItemsTable.machineryId,
+        quantity: cartItemsTable.quantity,
+        createdAt: cartItemsTable.createdAt,
+        machinery: machineryTable,
+      })
+      .from(cartItemsTable)
+      .innerJoin(machineryTable, eq(cartItemsTable.machineryId, machineryTable.id))
+      .where(eq(cartItemsTable.userId, userId))
+      .orderBy(desc(cartItemsTable.createdAt));
+
+    return result;
+  }
+
+  async upsertCartItem(userId: string, machineryId: string, quantity: number): Promise<CartItem> {
+    return await db.transaction(async (tx) => {
+      // Check if item already exists in cart
+      const [existing] = await tx
+        .select()
+        .from(cartItemsTable)
+        .where(and(
+          eq(cartItemsTable.userId, userId),
+          eq(cartItemsTable.machineryId, machineryId)
+        ));
+
+      if (existing) {
+        // Update existing item - increment quantity
+        const [updated] = await tx
+          .update(cartItemsTable)
+          .set({ quantity: existing.quantity + quantity })
+          .where(eq(cartItemsTable.id, existing.id))
+          .returning();
+        return updated;
+      } else {
+        // Create new item
+        const [created] = await tx
+          .insert(cartItemsTable)
+          .values({ userId, machineryId, quantity })
+          .returning();
+        return created;
+      }
+    });
+  }
+
+  async updateCartItemQuantity(id: string, userId: string, quantity: number): Promise<CartItem | undefined> {
+    const [updated] = await db
+      .update(cartItemsTable)
+      .set({ quantity })
+      .where(and(
+        eq(cartItemsTable.id, id),
+        eq(cartItemsTable.userId, userId)
+      ))
+      .returning();
+    return updated || undefined;
+  }
+
+  async deleteCartItem(id: string, userId: string): Promise<boolean> {
+    const result = await db
+      .delete(cartItemsTable)
+      .where(and(
+        eq(cartItemsTable.id, id),
+        eq(cartItemsTable.userId, userId)
+      ));
     return result.rowCount !== null && result.rowCount > 0;
   }
 }

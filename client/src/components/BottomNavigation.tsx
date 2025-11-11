@@ -1,14 +1,26 @@
 import { Link, useLocation } from "wouter";
-import { Home, Newspaper, Phone, MessageSquare, Wrench } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { Home, Newspaper, Phone, MessageSquare, Wrench, User } from "lucide-react";
+import { getQueryFn } from "@/lib/queryClient";
 
 export function BottomNavigation() {
   const [location] = useLocation();
+
+  // Check authentication for profile link
+  const { data: user } = useQuery({
+    queryKey: ["/api/auth/me"],
+    queryFn: getQueryFn({ on401: "returnNull" }),
+    retry: false,
+  });
 
   const navItems = [
     { href: "/", icon: Home, label: "Каталог", testId: "bottom-nav-catalog" },
     { href: "/news", icon: Newspaper, label: "Новости", testId: "bottom-nav-news" },
     { href: "/services", icon: Wrench, label: "Услуги", testId: "bottom-nav-services" },
-    { href: "/contacts", icon: Phone, label: "Контакты", testId: "bottom-nav-contacts" },
+    // Show Profile for authenticated users, Contacts for guests
+    user 
+      ? { href: "/profile", icon: User, label: "Профиль", testId: "bottom-nav-profile" }
+      : { href: "/contacts", icon: Phone, label: "Контакты", testId: "bottom-nav-contacts" },
     { href: "/forum", icon: MessageSquare, label: "Форум", testId: "bottom-nav-forum" },
   ];
 

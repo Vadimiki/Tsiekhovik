@@ -17,8 +17,8 @@ import {
 import { RequestInvoiceModal } from "@/components/RequestInvoiceModal";
 import { RequestProposalModal } from "@/components/RequestProposalModal";
 import { MachineryProactiveChat } from "@/components/MachineryProactiveChat";
-import { ArrowLeft, Download, FileText, Star, Play, MessageCircle, CreditCard } from "lucide-react";
-import { apiRequest, queryClient } from "@/lib/queryClient";
+import { ArrowLeft, Download, FileText, Star, Play, MessageCircle, CreditCard, ShoppingCart } from "lucide-react";
+import { apiRequest, queryClient, getQueryFn } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
 
@@ -84,6 +84,13 @@ export function MachineryDetailPage({ onChatOpen }: MachineryDetailPageProps) {
     enabled: !!id,
   });
 
+  // Check authentication for cart functionality
+  const { data: user } = useQuery({
+    queryKey: ["/api/auth/me"],
+    queryFn: getQueryFn({ on401: "returnNull" }),
+    retry: false,
+  });
+
   const createReviewMutation = useMutation({
     mutationFn: (data: { rating: number; comment: string }) =>
       apiRequest("POST", `/api/machinery/${id}/reviews`, data),
@@ -100,6 +107,25 @@ export function MachineryDetailPage({ onChatOpen }: MachineryDetailPageProps) {
       toast({
         title: "Ошибка",
         description: "Не удалось отправить отзыв. Войдите в систему",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const addToCartMutation = useMutation({
+    mutationFn: () =>
+      apiRequest("POST", "/api/cart", { machineryId: id, quantity: 1 }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/cart"] });
+      toast({
+        title: "Добавлено в корзину",
+        description: "Товар успешно добавлен в корзину",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Ошибка",
+        description: "Не удалось добавить в корзину. Войдите в систему",
         variant: "destructive",
       });
     },
@@ -257,22 +283,36 @@ export function MachineryDetailPage({ onChatOpen }: MachineryDetailPageProps) {
               </p>
             </div>
 
-            <div className="flex flex-col sm:flex-row gap-3">
-              <Button
-                className="flex-1"
-                onClick={() => setInvoiceOpen(true)}
-                data-testid="button-request-invoice"
-              >
-                Запросить счет
-              </Button>
-              <Button
-                variant="outline"
-                className="flex-1"
-                onClick={() => setProposalOpen(true)}
-                data-testid="button-request-proposal"
-              >
-                Запросить коммерческое предложение
-              </Button>
+            <div className="flex flex-col gap-3">
+              {user && (
+                <Button
+                  className="w-full"
+                  variant="default"
+                  onClick={() => addToCartMutation.mutate()}
+                  disabled={addToCartMutation.isPending}
+                  data-testid="button-add-to-cart"
+                >
+                  <ShoppingCart className="h-4 w-4 mr-2" />
+                  {addToCartMutation.isPending ? "Добавление..." : "Добавить в корзину"}
+                </Button>
+              )}
+              <div className="flex flex-col sm:flex-row gap-3">
+                <Button
+                  className="flex-1"
+                  onClick={() => setInvoiceOpen(true)}
+                  data-testid="button-request-invoice"
+                >
+                  Запросить счет
+                </Button>
+                <Button
+                  variant="outline"
+                  className="flex-1"
+                  onClick={() => setProposalOpen(true)}
+                  data-testid="button-request-proposal"
+                >
+                  Запросить коммерческое предложение
+                </Button>
+              </div>
             </div>
 
             {onChatOpen && (
