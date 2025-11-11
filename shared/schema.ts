@@ -291,15 +291,8 @@ export const insertPushSubscriptionSchema = createInsertSchema(pushSubscriptions
 export type InsertPushSubscription = z.infer<typeof insertPushSubscriptionSchema>;
 export type PushSubscription = typeof pushSubscriptions.$inferSelect;
 
-// Session table - Used by express-session (connect-pg-simple)
-// This table is managed by the session store, not by the application
-export const session = pgTable("session", {
-  sid: varchar("sid").primaryKey(),
-  sess: json("sess").notNull(),
-  expire: timestamp("expire").notNull(),
-}, (table) => ({
-  expireIdx: index("IDX_session_expire").on(table.expire),
-}));
+// NOTE: Session table is managed by connect-pg-simple (express-session)
+// and should NOT be included in Drizzle schema to avoid migration conflicts
 
 // Cart items - User shopping cart
 export const cartItems = pgTable("cart_items", {
