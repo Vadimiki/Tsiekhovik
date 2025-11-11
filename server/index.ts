@@ -5,6 +5,7 @@ import { setupAuth } from "./auth";
 import { ensureCategoriesExist } from "./seed-categories";
 import { ensureAdminUser } from "./seed-admin";
 import { migrateCategoryIds } from "./migrate-category-ids";
+import { ensureCartItemsTable } from "./ensure-cart-table";
 import path from "path";
 
 const app = express();
@@ -64,6 +65,9 @@ app.use((req, res, next) => {
     
     // Migrate existing machinery to use categoryId (both dev and production)
     await migrateCategoryIds();
+    
+    // Ensure cart_items table exists (both dev and production)
+    await ensureCartItemsTable();
   } catch (error) {
     console.error("Failed to seed data:", error);
   }
