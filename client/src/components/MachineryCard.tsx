@@ -3,7 +3,7 @@ import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card"
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Download, FileText, Star, ShoppingCart } from "lucide-react";
+import { Download, FileText, Star } from "lucide-react";
 import { Link } from "wouter";
 
 interface MachineryCardProps {
@@ -12,9 +12,6 @@ interface MachineryCardProps {
   onToggleSelect?: (id: string) => void;
   comparisonMode?: boolean;
   comparisonHighlight?: "best" | "worst" | null;
-  user?: any;
-  onAddToCart?: (machineryId: string) => void;
-  isAddingToCart?: boolean;
 }
 
 export function MachineryCard({
@@ -23,9 +20,6 @@ export function MachineryCard({
   onToggleSelect,
   comparisonMode,
   comparisonHighlight,
-  user,
-  onAddToCart,
-  isAddingToCart,
 }: MachineryCardProps) {
   const getRatingColor = (rating: number) => {
     if (rating >= 4) return "text-primary";
@@ -112,39 +106,25 @@ export function MachineryCard({
         )}
       </CardContent>
 
-      <CardFooter className="flex flex-col gap-2 pt-0">
-        {user && onAddToCart && (
+      <CardFooter className="flex gap-2 pt-0">
+        <Link href={`/machinery/${machinery.id}`} className="flex-1">
+          <Button variant="outline" className="w-full" data-testid={`button-details-${machinery.id}`}>
+            <FileText className="h-4 w-4 mr-2" />
+            Подробнее
+          </Button>
+        </Link>
+        {machinery.proposalUrl && (
           <Button
-            className="w-full"
             variant="default"
-            onClick={() => onAddToCart(machinery.id)}
-            disabled={isAddingToCart}
-            data-testid={`button-add-to-cart-${machinery.id}`}
+            size="icon"
+            asChild
+            data-testid={`button-download-${machinery.id}`}
           >
-            <ShoppingCart className="h-4 w-4 mr-2" />
-            {isAddingToCart ? "Добавление..." : "Добавить в корзину"}
+            <a href={machinery.proposalUrl} download>
+              <Download className="h-4 w-4" />
+            </a>
           </Button>
         )}
-        <div className="flex gap-2 w-full">
-          <Link href={`/machinery/${machinery.id}`} className="flex-1">
-            <Button variant="outline" className="w-full" data-testid={`button-details-${machinery.id}`}>
-              <FileText className="h-4 w-4 mr-2" />
-              Подробнее
-            </Button>
-          </Link>
-          {machinery.proposalUrl && (
-            <Button
-              variant="default"
-              size="icon"
-              asChild
-              data-testid={`button-download-${machinery.id}`}
-            >
-              <a href={machinery.proposalUrl} download>
-                <Download className="h-4 w-4" />
-              </a>
-            </Button>
-          )}
-        </div>
       </CardFooter>
     </Card>
   );

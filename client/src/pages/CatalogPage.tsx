@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useQuery, useMutation } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { type Machinery, type Category } from "@shared/schema";
 import { MachineryCard } from "@/components/MachineryCard";
 import { MachineryFilters, type MachineryFilterState } from "@/components/MachineryFilters";
@@ -7,8 +7,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Search, GitCompare, X } from "lucide-react";
-import { apiRequest, queryClient, getQueryFn } from "@/lib/queryClient";
-import { useToast } from "@/hooks/use-toast";
 
 interface CatalogPageProps {
   selectedCategoryId: string | null;
@@ -20,7 +18,6 @@ const initialFilters: MachineryFilterState = {
 };
 
 export function CatalogPage({ selectedCategoryId }: CatalogPageProps) {
-  const { toast } = useToast();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedForComparison, setSelectedForComparison] = useState<string[]>([]);
   const [comparisonMode, setComparisonMode] = useState(false);
@@ -43,32 +40,6 @@ export function CatalogPage({ selectedCategoryId }: CatalogPageProps) {
   const { data: category } = useQuery<Category>({
     queryKey: ["/api/categories", selectedCategoryId],
     enabled: !!selectedCategoryId,
-  });
-
-  // Check authentication for cart functionality
-  const { data: user } = useQuery({
-    queryKey: ["/api/auth/me"],
-    queryFn: getQueryFn({ on401: "returnNull" }),
-    retry: false,
-  });
-
-  const addToCartMutation = useMutation({
-    mutationFn: (machineryId: string) =>
-      apiRequest("POST", "/api/cart", { machineryId, quantity: 1 }),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/cart"] });
-      toast({
-        title: "Добавлено в корзину",
-        description: "Товар успешно добавлен в корзину",
-      });
-    },
-    onError: () => {
-      toast({
-        title: "Ошибка",
-        description: "Не удалось добавить в корзину",
-        variant: "destructive",
-      });
-    },
   });
 
   // Helper function to get all child category IDs
@@ -285,9 +256,6 @@ export function CatalogPage({ selectedCategoryId }: CatalogPageProps) {
                     ? getComparisonHighlight(item)
                     : null
                 }
-                user={user}
-                onAddToCart={(machineryId) => addToCartMutation.mutate(machineryId)}
-                isAddingToCart={addToCartMutation.isPending}
               />
             ))}
           </div>

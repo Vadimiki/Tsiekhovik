@@ -9,8 +9,7 @@ import {
   insertForumTopicSchema,
   insertForumPostSchema,
   insertReviewSchema,
-  insertPushSubscriptionSchema,
-  insertCartItemSchema
+  insertPushSubscriptionSchema
 } from "@shared/schema";
 import multer from "multer";
 import path from "path";
@@ -407,80 +406,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(inquiries);
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch inquiries" });
-    }
-  });
-
-  // Cart endpoints - Requires authentication
-  app.get("/api/cart", isAuthenticated, async (req, res) => {
-    try {
-      const userId = (req.user as any).id;
-      const cartItems = await storage.getCartItemsByUserId(userId);
-      res.json(cartItems);
-    } catch (error) {
-      console.error("Failed to fetch cart:", error);
-      res.status(500).json({ error: "Failed to fetch cart" });
-    }
-  });
-
-  app.post("/api/cart", isAuthenticated, async (req, res) => {
-    try {
-      const userId = (req.user as any).id;
-      const data = insertCartItemSchema.parse(req.body);
-
-      // Validate that machinery exists
-      const machinery = await storage.getMachineryById(data.machineryId);
-      if (!machinery) {
-        return res.status(404).json({ error: "Machinery not found" });
-      }
-
-      // Upsert cart item (will increment quantity if already exists)
-      const cartItem = await storage.upsertCartItem(userId, data.machineryId, data.quantity || 1);
-      res.status(201).json(cartItem);
-    } catch (error: any) {
-      console.error("Failed to add to cart:", error);
-      if (error.name === "ZodError") {
-        return res.status(400).json({ error: "Invalid cart item data", details: error.errors });
-      }
-      res.status(500).json({ error: "Failed to add to cart" });
-    }
-  });
-
-  app.put("/api/cart/:id", isAuthenticated, async (req, res) => {
-    try {
-      const userId = (req.user as any).id;
-      const { id } = req.params;
-      const { quantity } = req.body;
-
-      if (!quantity || quantity < 1) {
-        return res.status(400).json({ error: "Quantity must be at least 1" });
-      }
-
-      const updated = await storage.updateCartItemQuantity(id, userId, quantity);
-      if (!updated) {
-        return res.status(404).json({ error: "Cart item not found" });
-      }
-
-      res.json(updated);
-    } catch (error) {
-      console.error("Failed to update cart item:", error);
-      res.status(500).json({ error: "Failed to update cart item" });
-    }
-  });
-
-  app.delete("/api/cart/:id", isAuthenticated, async (req, res) => {
-    try {
-      const userId = (req.user as any).id;
-      const { id } = req.params;
-
-      const deleted = await storage.deleteCartItem(id, userId);
-      if (!deleted) {
-        return res.status(404).json({ error: "Cart item not found" });
-      }
-
-      res.status(204).send();
-    } catch (error) {
-      console.error("Failed to delete cart item:", error);
-      res.status(500).json({ error: "Failed to delete cart item" });
     }
   });
 

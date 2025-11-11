@@ -1,9 +1,7 @@
 import { Link, useLocation } from "wouter";
-import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
-import { Menu, Settings, MessageCircle, User } from "lucide-react";
+import { Menu, Settings, MessageCircle } from "lucide-react";
 import { PushNotificationManager } from "@/components/PushNotificationManager";
-import { getQueryFn } from "@/lib/queryClient";
 
 interface HeaderProps {
   onChatOpen: () => void;
@@ -12,13 +10,6 @@ interface HeaderProps {
 
 export function Header({ onChatOpen, onMenuToggle }: HeaderProps) {
   const [location] = useLocation();
-  
-  // Check authentication for profile link
-  const { data: user } = useQuery({
-    queryKey: ["/api/auth/me"],
-    queryFn: getQueryFn({ on401: "returnNull" }),
-    retry: false,
-  });
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
@@ -88,18 +79,6 @@ export function Header({ onChatOpen, onMenuToggle }: HeaderProps) {
               Форум
             </Button>
           </Link>
-          {user && (
-            <Link href="/profile">
-              <Button
-                variant={location === "/profile" ? "secondary" : "ghost"}
-                size="sm"
-                data-testid="link-profile"
-              >
-                <User className="h-4 w-4 mr-2" />
-                Профиль
-              </Button>
-            </Link>
-          )}
         </nav>
 
         <div className="flex items-center gap-2">

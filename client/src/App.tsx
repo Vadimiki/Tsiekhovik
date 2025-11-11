@@ -18,7 +18,6 @@ import { AdminPage } from "@/pages/AdminPage";
 import ForumPage from "@/pages/ForumPage";
 import ForumTopicPage from "@/pages/ForumTopicPage";
 import ForumLoginPage from "@/pages/ForumLoginPage";
-import ProfilePage from "@/pages/ProfilePage";
 import NotFound from "@/pages/not-found";
 
 function Router({ selectedCategoryId, onChatOpen }: { selectedCategoryId: string | null; onChatOpen: (machineryContext?: any) => void }) {
@@ -45,7 +44,6 @@ function Router({ selectedCategoryId, onChatOpen }: { selectedCategoryId: string
       <Route path="/forum/login" component={ForumLoginPage} />
       <Route path="/forum" component={ForumPage} />
       <Route path="/forum/:id" component={ForumTopicPage} />
-      <Route path="/profile" component={ProfilePage} />
       <Route path="/admin">
         <AdminPage />
       </Route>
