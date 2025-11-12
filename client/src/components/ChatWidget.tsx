@@ -6,6 +6,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { X, Send, Bot, User, MessageCircle } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
+import { type MachineryChatContext } from "@/components/MachineryProactiveChat";
 
 interface Message {
   role: "user" | "assistant";
@@ -53,7 +54,7 @@ function MessageContent({ content }: { content: string }) {
 interface ChatWidgetProps {
   isOpen: boolean;
   onClose: () => void;
-  machineryContext?: any;
+  machineryContext?: MachineryChatContext | null;
 }
 
 export function ChatWidget({ isOpen, onClose, machineryContext }: ChatWidgetProps) {
