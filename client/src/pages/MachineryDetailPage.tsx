@@ -16,7 +16,7 @@ import {
 } from "@/components/ui/carousel";
 import { RequestInvoiceModal } from "@/components/RequestInvoiceModal";
 import { RequestProposalModal } from "@/components/RequestProposalModal";
-import { MachineryProactiveChat } from "@/components/MachineryProactiveChat";
+import { MachineryProactiveChat, type MachineryChatContext } from "@/components/MachineryProactiveChat";
 import { ArrowLeft, Download, FileText, Star, Play, MessageCircle, CreditCard } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -64,7 +64,7 @@ function VideoPlayer({ videoUrl }: { videoUrl: string }) {
 }
 
 interface MachineryDetailPageProps {
-  onChatOpen?: (machineryContext?: any) => void;
+  onChatOpen?: (machineryContext?: MachineryChatContext) => void;
 }
 
 export function MachineryDetailPage({ onChatOpen }: MachineryDetailPageProps) {
@@ -278,7 +278,13 @@ export function MachineryDetailPage({ onChatOpen }: MachineryDetailPageProps) {
             {onChatOpen && (
               <Button
                 variant="outline"
-                onClick={onChatOpen}
+                onClick={() => onChatOpen({
+                  name: machinery.name,
+                  price: machinery.price,
+                  description: machinery.description,
+                  specifications: machinery.specifications,
+                  categoryId: machinery.categoryId
+                })}
                 className="w-full animate-pulse-green gap-2"
                 data-testid="button-chat-assistant"
               >

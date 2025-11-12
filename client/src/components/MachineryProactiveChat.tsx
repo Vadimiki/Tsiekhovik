@@ -4,9 +4,17 @@ import { Button } from "@/components/ui/button";
 import { Bot, X, MessageCircle } from "lucide-react";
 import { type Machinery } from "@shared/schema";
 
+export interface MachineryChatContext {
+  name: string;
+  price: number | null;
+  description: string;
+  specifications: string;
+  categoryId: string | null;
+}
+
 interface MachineryProactiveChatProps {
   machinery: Machinery;
-  onOpenChat: (machineryContext: any) => void;
+  onOpenChat: (machineryContext: MachineryChatContext) => void;
 }
 
 export function MachineryProactiveChat({ machinery, onOpenChat }: MachineryProactiveChatProps) {
@@ -25,11 +33,12 @@ export function MachineryProactiveChat({ machinery, onOpenChat }: MachineryProac
   }, [isDismissed]);
 
   const handleOpenChat = () => {
-    const context = {
+    const context: MachineryChatContext = {
       name: machinery.name,
       price: machinery.price,
       description: machinery.description,
       specifications: machinery.specifications,
+      categoryId: machinery.categoryId,
     };
     onOpenChat(context);
     setIsVisible(false);

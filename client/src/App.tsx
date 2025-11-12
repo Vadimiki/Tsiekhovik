@@ -8,6 +8,7 @@ import { Header } from "@/components/Header";
 import { CategorySidebar } from "@/components/CategorySidebar";
 import { BottomNavigation } from "@/components/BottomNavigation";
 import { ChatWidget } from "@/components/ChatWidget";
+import { type MachineryChatContext } from "@/components/MachineryProactiveChat";
 import { CatalogPage } from "@/pages/CatalogPage";
 import { MachineryDetailPage } from "@/pages/MachineryDetailPage";
 import { NewsPage } from "@/pages/NewsPage";
@@ -20,7 +21,7 @@ import ForumTopicPage from "@/pages/ForumTopicPage";
 import ForumLoginPage from "@/pages/ForumLoginPage";
 import NotFound from "@/pages/not-found";
 
-function Router({ selectedCategoryId, onChatOpen }: { selectedCategoryId: string | null; onChatOpen: (machineryContext?: any) => void }) {
+function Router({ selectedCategoryId, onChatOpen }: { selectedCategoryId: string | null; onChatOpen: (machineryContext?: MachineryChatContext) => void }) {
   return (
     <Switch>
       <Route path="/">
@@ -56,7 +57,7 @@ function App() {
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
-  const [machineryContext, setMachineryContext] = useState<any>(null);
+  const [machineryContext, setMachineryContext] = useState<MachineryChatContext | null>(null);
   const [location] = useLocation();
 
   // Reset category selection when navigating to homepage
