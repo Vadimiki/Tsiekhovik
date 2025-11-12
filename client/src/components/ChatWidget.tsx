@@ -3,13 +3,51 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/componen
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { X, Send, Bot, User } from "lucide-react";
+import { X, Send, Bot, User, MessageCircle } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 
 interface Message {
   role: "user" | "assistant";
   content: string;
+}
+
+// WhatsApp contact configuration
+const WHATSAPP_PATTERN = /WhatsApp:\s*\+7\s*918\s*001[-\s]*00[-\s]*07/gi;
+const WHATSAPP_LINK = "https://wa.me/79180010007";
+
+function MessageContent({ content }: { content: string }) {
+  const match = content.match(WHATSAPP_PATTERN);
+
+  if (!match) {
+    return <p className="text-sm whitespace-pre-wrap break-words">{content}</p>;
+  }
+
+  const parts = content.split(WHATSAPP_PATTERN);
+
+  return (
+    <div className="text-sm space-y-2">
+      {parts.map((part, index) => (
+        <div key={index}>
+          {part && <p className="whitespace-pre-wrap break-words">{part}</p>}
+          {index < parts.length - 1 && (
+            <Button
+              variant="default"
+              size="sm"
+              className="w-full mt-2 bg-[#25D366] hover:bg-[#128C7E] text-white gap-2"
+              asChild
+              data-testid="button-whatsapp-chat"
+            >
+              <a href={WHATSAPP_LINK} target="_blank" rel="noopener noreferrer">
+                <MessageCircle className="h-4 w-4" />
+                Написать в WhatsApp
+              </a>
+            </Button>
+          )}
+        </div>
+      ))}
+    </div>
+  );
 }
 
 interface ChatWidgetProps {
@@ -147,7 +185,7 @@ export function ChatWidget({ isOpen, onClose, machineryContext }: ChatWidgetProp
                           : "bg-muted text-foreground"
                       }`}
                     >
-                      <p className="text-sm whitespace-pre-wrap break-words">{message.content}</p>
+                      <MessageContent content={message.content} />
                     </div>
                     {message.role === "user" && (
                       <div className="h-8 w-8 rounded-full bg-secondary flex items-center justify-center flex-shrink-0">
