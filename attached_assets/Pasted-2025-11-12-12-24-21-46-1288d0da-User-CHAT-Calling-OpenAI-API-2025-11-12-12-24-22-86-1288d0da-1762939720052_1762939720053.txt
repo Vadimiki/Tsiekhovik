@@ -1,0 +1,118 @@
+2025-11-12 12:24:21.46
+1288d0da
+User
+🚀 [CHAT] Calling OpenAI API...
+2025-11-12 12:24:22.86
+1288d0da
+User
+❌ [CHAT] Error in chat endpoint: 400 This model's maximum context length is 128000 tokens. However, your messages resulted in 273292 tokens. Please reduce the length of the messages.
+2025-11-12 12:24:22.87
+1288d0da
+User
+❌ [CHAT] Full error: BadRequestError: 400 This model's maximum context length is 128000 tokens. However, your messages resulted in 273292 tokens. Please reduce the length of the messages.
+2025-11-12 12:24:22.87
+1288d0da
+User
+at APIError.generate (file:///home/runner/workspace/node_modules/openai/core/error.mjs:41:20)
+2025-11-12 12:24:22.87
+1288d0da
+User
+at OpenAI.makeStatusError (file:///home/runner/workspace/node_modules/openai/client.mjs:162:32)
+2025-11-12 12:24:22.87
+1288d0da
+User
+at OpenAI.makeRequest (file:///home/runner/workspace/node_modules/openai/client.mjs:330:30)
+2025-11-12 12:24:22.87
+1288d0da
+User
+at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+2025-11-12 12:24:22.87
+1288d0da
+User
+at async file:///home/runner/workspace/dist/index.js:1412:26 {
+2025-11-12 12:24:22.87
+1288d0da
+User
+status: 400,
+2025-11-12 12:24:22.87
+1288d0da
+User
+headers: Headers {
+2025-11-12 12:24:22.87
+1288d0da
+User
+'content-length': '284',
+2025-11-12 12:24:22.87
+1288d0da
+User
+'content-type': 'application/json',
+2025-11-12 12:24:22.87
+1288d0da
+User
+date: 'Wed, 12 Nov 2025 09:24:22 GMT',
+2025-11-12 12:24:22.87
+1288d0da
+User
+via: '1.1 google',
+2025-11-12 12:24:22.87
+1288d0da
+User
+'x-request-id': '673b46ae-636e-4c6f-ba71-139f09d47edd'
+2025-11-12 12:24:22.87
+1288d0da
+User
+},
+2025-11-12 12:24:22.87
+1288d0da
+User
+requestID: '673b46ae-636e-4c6f-ba71-139f09d47edd',
+2025-11-12 12:24:22.87
+1288d0da
+User
+error: {
+2025-11-12 12:24:22.87
+1288d0da
+User
+message: "This model's maximum context length is 128000 tokens. However, your messages resulted in 273292 tokens. Please reduce the length of the messages.",
+2025-11-12 12:24:22.87
+1288d0da
+User
+type: 'invalid_request_error',
+2025-11-12 12:24:22.87
+1288d0da
+User
+param: 'messages',
+2025-11-12 12:24:22.87
+1288d0da
+User
+code: 'context_length_exceeded'
+2025-11-12 12:24:22.87
+1288d0da
+User
+},
+2025-11-12 12:24:22.87
+1288d0da
+User
+code: 'context_length_exceeded',
+2025-11-12 12:24:22.87
+1288d0da
+User
+param: 'messages',
+2025-11-12 12:24:22.87
+1288d0da
+User
+type: 'invalid_request_error'
+2025-11-12 12:24:22.87
+1288d0da
+User
+}
+2025-11-12 12:24:22.87
+1288d0da
+User
+9:24:22 AM [express] POST /api/chat 500 in 1808ms :: {"error":"Failed to process chat message","resp…
+
+Collapse
+
+Wrap
+
+Colors
