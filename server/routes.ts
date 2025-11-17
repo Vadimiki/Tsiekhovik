@@ -812,6 +812,62 @@ WhatsApp: +7 918 001-00-07
     }
   });
 
+  // Cart endpoints
+  app.get("/api/cart", isAuthenticated, async (req, res) => {
+    try {
+      const user = req.user as any;
+      const cartItems = await storage.getCartItemsByUserId(user.id);
+      res.json(cartItems);
+    } catch (error) {
+      console.error("Get cart error:", error);
+      res.status(500).json({ error: "Failed to get cart items" });
+    }
+  });
+
+  app.post("/api/cart", isAuthenticated, async (req, res) => {
+    try {
+      const user = req.user as any;
+      const { machineryId } = req.body;
+      
+      if (!machineryId) {
+        return res.status(400).json({ error: "machineryId is required" });
+      }
+      
+      const cartItem = await storage.addCartItem(machineryId, user.id);
+      res.status(201).json(cartItem);
+    } catch (error) {
+      console.error("Add to cart error:", error);
+      res.status(500).json({ error: "Failed to add item to cart" });
+    }
+  });
+
+  app.delete("/api/cart/:id", isAuthenticated, async (req, res) => {
+    try {
+      const user = req.user as any;
+      const success = await storage.removeCartItem(req.params.id, user.id);
+      
+      if (!success) {
+        return res.status(404).json({ error: "Cart item not found" });
+      }
+      
+      res.json({ message: "Item removed from cart" });
+    } catch (error) {
+      console.error("Remove from cart error:", error);
+      res.status(500).json({ error: "Failed to remove item from cart" });
+    }
+  });
+
+  app.delete("/api/cart", isAuthenticated, async (req, res) => {
+    try {
+      const user = req.user as any;
+      const success = await storage.clearCart(user.id);
+      res.json({ message: "Cart cleared", success });
+    } catch (error) {
+      console.error("Clear cart error:", error);
+      res.status(500).json({ error: "Failed to clear cart" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

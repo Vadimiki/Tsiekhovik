@@ -17,6 +17,8 @@ import {
   type InsertPushSubscription,
   type Category,
   type InsertCategory,
+  type CartItem,
+  type InsertCartItem,
   machinery as machineryTable,
   news as newsTable,
   users as usersTable,
@@ -26,6 +28,7 @@ import {
   reviews as reviewsTable,
   pushSubscriptions as pushSubscriptionsTable,
   categoriesTable,
+  cartItems as cartItemsTable,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, sql, asc } from "drizzle-orm";
@@ -90,6 +93,12 @@ export interface IStorage {
   createPushSubscription(subscription: InsertPushSubscription & { userId?: string }): Promise<PushSubscription>;
   getAllPushSubscriptions(): Promise<PushSubscription[]>;
   deletePushSubscription(endpoint: string): Promise<boolean>;
+
+  // Cart
+  getCartItemsByUserId(userId: string): Promise<(CartItem & { machinery: Machinery })[]>;
+  addCartItem(machineryId: string, userId: string): Promise<CartItem>;
+  removeCartItem(id: string, userId: string): Promise<boolean>;
+  clearCart(userId: string): Promise<boolean>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -374,6 +383,47 @@ export class DatabaseStorage implements IStorage {
     const result = await db
       .delete(pushSubscriptionsTable)
       .where(eq(pushSubscriptionsTable.endpoint, endpoint));
+    return result.rowCount !== null && result.rowCount > 0;
+  }
+
+  // Cart
+  async getCartItemsByUserId(userId: string): Promise<(CartItem & { machinery: Machinery })[]> {
+    const result = await db
+      .select({
+        id: cartItemsTable.id,
+        userId: cartItemsTable.userId,
+        machineryId: cartItemsTable.machineryId,
+        createdAt: cartItemsTable.createdAt,
+        machinery: machineryTable,
+      })
+      .from(cartItemsTable)
+      .innerJoin(machineryTable, eq(cartItemsTable.machineryId, machineryTable.id))
+      .where(eq(cartItemsTable.userId, userId))
+      .orderBy(desc(cartItemsTable.createdAt));
+    
+    return result as (CartItem & { machinery: Machinery })[];
+  }
+
+  async addCartItem(machineryId: string, userId: string): Promise<CartItem> {
+    const [cartItem] = await db
+      .insert(cartItemsTable)
+      .values({ machineryId, userId })
+      .onConflictDoNothing()
+      .returning();
+    return cartItem;
+  }
+
+  async removeCartItem(id: string, userId: string): Promise<boolean> {
+    const result = await db
+      .delete(cartItemsTable)
+      .where(and(eq(cartItemsTable.id, id), eq(cartItemsTable.userId, userId)));
+    return result.rowCount !== null && result.rowCount > 0;
+  }
+
+  async clearCart(userId: string): Promise<boolean> {
+    const result = await db
+      .delete(cartItemsTable)
+      .where(eq(cartItemsTable.userId, userId));
     return result.rowCount !== null && result.rowCount > 0;
   }
 }
