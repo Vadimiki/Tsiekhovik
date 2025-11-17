@@ -30,6 +30,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -532,7 +533,7 @@ export function MachineryFormDialog({
         </DialogHeader>
         <div className="space-y-4">
           <div>
-            <FormLabel>Название категории *</FormLabel>
+            <Label>Название категории *</Label>
             <Input
               value={newCategoryName}
               onChange={(e) => setNewCategoryName(e.target.value)}
@@ -541,7 +542,7 @@ export function MachineryFormDialog({
             />
           </div>
           <div>
-            <FormLabel>Родительская категория</FormLabel>
+            <Label>Родительская категория</Label>
             <Select
               value={newCategoryParentId}
               onValueChange={setNewCategoryParentId}
