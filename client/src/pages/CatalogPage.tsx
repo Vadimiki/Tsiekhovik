@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { type Machinery, type Category } from "@shared/schema";
 import { MachineryCard } from "@/components/MachineryCard";
@@ -55,6 +55,29 @@ export function CatalogPage({ selectedCategoryId }: CatalogPageProps) {
   const allowedCategoryIds = selectedCategoryId 
     ? [selectedCategoryId, ...getChildCategoryIds(selectedCategoryId)]
     : [];
+
+  // Performance optimization: Memoize category lookup map
+  const categoryMap = useMemo(
+    () => new Map(allCategories.map(cat => [cat.id, cat])),
+    [allCategories]
+  );
+  
+  // Helper function to get root category for a given category (memoized)
+  const getRootCategory = useCallback((categoryId: string | null): Category | null => {
+    if (!categoryId) return null;
+    
+    let current = categoryMap.get(categoryId);
+    if (!current) return null;
+    
+    // Traverse up the hierarchy to find the root
+    while (current.parentId) {
+      const parent = categoryMap.get(current.parentId);
+      if (!parent) break;
+      current = parent;
+    }
+    
+    return current;
+  }, [categoryMap]);
 
   const filteredMachinery = machinery.filter((item) => {
     // Category filter - include subcategories
@@ -125,6 +148,26 @@ export function CatalogPage({ selectedCategoryId }: CatalogPageProps) {
     return matchesCategory && matchesSearch && matchesMachineType && matchesMaterial;
   });
 
+  // Sort machinery when "All categories" is selected
+  // Groups by root category and sorts by root category's sort_order
+  const sortedMachinery = !selectedCategoryId 
+    ? [...filteredMachinery].sort((a, b) => {
+        const rootA = getRootCategory(a.categoryId);
+        const rootB = getRootCategory(b.categoryId);
+        
+        // If both have root categories, sort by sort_order
+        if (rootA && rootB) {
+          return rootA.sortOrder - rootB.sortOrder;
+        }
+        
+        // Items without category go to the end
+        if (!rootA && rootB) return 1;
+        if (rootA && !rootB) return -1;
+        
+        return 0;
+      })
+    : filteredMachinery;
+
   const handleToggleSelect = (id: string) => {
     setSelectedForComparison((prev) =>
       prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]
@@ -171,7 +214,7 @@ export function CatalogPage({ selectedCategoryId }: CatalogPageProps) {
               {category?.name || "Все станки"}
             </h1>
             <p className="text-muted-foreground mt-2">
-              Найдено станков: {filteredMachinery.length}
+              Найдено станков: {sortedMachinery.length}
             </p>
           </div>
 
@@ -233,7 +276,7 @@ export function CatalogPage({ selectedCategoryId }: CatalogPageProps) {
         />
 
         {/* Machinery grid */}
-        {filteredMachinery.length === 0 ? (
+        {sortedMachinery.length === 0 ? (
           <div className="text-center py-12">
             <p className="text-muted-foreground text-lg">
               Станки не найдены. Попробуйте изменить фильтры поиска.
@@ -244,7 +287,7 @@ export function CatalogPage({ selectedCategoryId }: CatalogPageProps) {
             className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
             data-testid="grid-machinery"
           >
-            {filteredMachinery.map((item) => (
+            {sortedMachinery.map((item) => (
               <MachineryCard
                 key={item.id}
                 machinery={item}
