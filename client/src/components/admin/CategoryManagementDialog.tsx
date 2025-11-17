@@ -49,7 +49,7 @@ export function CategoryManagementDialog({
   const [selectedCategory, setSelectedCategory] = useState<Category | null>(null);
   const [formData, setFormData] = useState<CategoryFormData>({
     name: "",
-    parentId: "",
+    parentId: "ROOT",
   });
 
   const { data: categories = [] } = useQuery<Category[]>({
@@ -153,12 +153,12 @@ export function CategoryManagementDialog({
   const resetForm = () => {
     setFormMode(null);
     setSelectedCategory(null);
-    setFormData({ name: "", parentId: "" });
+    setFormData({ name: "", parentId: "ROOT" });
   };
 
   const handleCreate = (parentId?: string) => {
     setFormMode("create");
-    setFormData({ name: "", parentId: parentId || "" });
+    setFormData({ name: "", parentId: parentId || "ROOT" });
   };
 
   const handleEdit = (category: Category) => {
@@ -166,7 +166,7 @@ export function CategoryManagementDialog({
     setSelectedCategory(category);
     setFormData({
       name: category.name,
-      parentId: category.parentId || "",
+      parentId: category.parentId || "ROOT",
     });
   };
 
@@ -180,17 +180,19 @@ export function CategoryManagementDialog({
       return;
     }
 
+    const parentIdValue = formData.parentId === "ROOT" ? null : formData.parentId;
+
     if (formMode === "create") {
       createMutation.mutate({
         name: formData.name.trim(),
-        parentId: formData.parentId || null,
+        parentId: parentIdValue,
       });
     } else if (formMode === "edit" && selectedCategory) {
       updateMutation.mutate({
         id: selectedCategory.id,
         data: {
           name: formData.name.trim(),
-          parentId: formData.parentId || null,
+          parentId: parentIdValue,
         },
       });
     }
@@ -370,7 +372,7 @@ export function CategoryManagementDialog({
                       <SelectValue placeholder="Корневая категория" />
                     </SelectTrigger>
                     <SelectContent className="max-h-[300px]">
-                      <SelectItem value="">Корневая категория</SelectItem>
+                      <SelectItem value="ROOT">Корневая категория</SelectItem>
                       {(() => {
                         const available = getAvailableParentCategories();
                         const availableIds = new Set(available.map((c) => c.id));
