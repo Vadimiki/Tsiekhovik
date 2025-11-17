@@ -10,6 +10,7 @@ export const categoriesTable = pgTable("categories", {
   slug: text("slug").notNull().unique(),
   parentId: varchar("parent_id"), // null for root categories
   sortOrder: integer("sort_order").notNull().default(0), // For custom ordering
+  isHidden: boolean("is_hidden").notNull().default(false), // Admin can hide categories from public view
   createdAt: timestamp("created_at").defaultNow(),
 });
 

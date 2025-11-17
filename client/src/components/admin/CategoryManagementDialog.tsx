@@ -27,7 +27,7 @@ import {
 } from "@/components/ui/select";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Edit, Trash2, FolderPlus } from "lucide-react";
+import { Plus, Edit, Trash2, FolderPlus, EyeOff, Eye } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
 interface CategoryManagementDialogProps {
@@ -150,6 +150,33 @@ export function CategoryManagementDialog({
     },
   });
 
+  const toggleVisibilityMutation = useMutation({
+    mutationFn: async (id: string) => {
+      const response = await apiRequest("PATCH", `/api/categories/${id}/toggle-visibility`);
+      return await response.json();
+    },
+    onSuccess: (data: Category) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/categories"] });
+      toast({
+        title: data.isHidden ? "Категория скрыта" : "Категория показана",
+        description: data.isHidden 
+          ? "Категория скрыта от обычных пользователей" 
+          : "Категория снова видна всем пользователям",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Ошибка",
+        description: "Не удалось изменить видимость категории",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleToggleVisibility = (category: Category) => {
+    toggleVisibilityMutation.mutate(category.id);
+  };
+
   const resetForm = () => {
     setFormMode(null);
     setSelectedCategory(null);
@@ -220,12 +247,29 @@ export function CategoryManagementDialog({
           style={{ marginLeft: `${indent}px` }}
         >
           <div className="flex items-center gap-2">
-            <span className="text-sm">{category.name}</span>
+            {category.isHidden && <EyeOff className="h-4 w-4 text-muted-foreground" />}
+            <span className={`text-sm ${category.isHidden ? 'text-muted-foreground' : ''}`}>
+              {category.name}
+            </span>
             <Badge variant="secondary" className="text-xs">
               Уровень {level + 1}
             </Badge>
+            {category.isHidden && (
+              <Badge variant="outline" className="text-xs">
+                Скрыта
+              </Badge>
+            )}
           </div>
           <div className="flex gap-1">
+            <Button
+              size="icon"
+              variant="ghost"
+              onClick={() => handleToggleVisibility(category)}
+              data-testid={`button-toggle-visibility-${category.id}`}
+              title={category.isHidden ? "Показать категорию" : "Скрыть категорию"}
+            >
+              {category.isHidden ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
+            </Button>
             <Button
               size="icon"
               variant="ghost"
@@ -260,16 +304,33 @@ export function CategoryManagementDialog({
         <div className="flex items-center" style={{ marginLeft: `${indent}px` }}>
           <AccordionTrigger className="flex-1 py-2">
             <div className="flex items-center gap-2">
-              <span className="text-sm font-medium">{category.name}</span>
+              {category.isHidden && <EyeOff className="h-4 w-4 text-muted-foreground" />}
+              <span className={`text-sm font-medium ${category.isHidden ? 'text-muted-foreground' : ''}`}>
+                {category.name}
+              </span>
               <Badge variant="secondary" className="text-xs">
                 Уровень {level + 1}
               </Badge>
               <Badge variant="outline" className="text-xs">
                 {children.length} подкатегорий
               </Badge>
+              {category.isHidden && (
+                <Badge variant="outline" className="text-xs">
+                  Скрыта
+                </Badge>
+              )}
             </div>
           </AccordionTrigger>
           <div className="flex gap-1 pr-2">
+            <Button
+              size="icon"
+              variant="ghost"
+              onClick={() => handleToggleVisibility(category)}
+              data-testid={`button-toggle-visibility-${category.id}`}
+              title={category.isHidden ? "Показать категорию" : "Скрыть категорию"}
+            >
+              {category.isHidden ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
+            </Button>
             <Button
               size="icon"
               variant="ghost"

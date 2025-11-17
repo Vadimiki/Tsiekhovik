@@ -302,6 +302,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.patch("/api/categories/:id/toggle-visibility", hasRole("admin", "editor"), async (req, res) => {
+    try {
+      const category = await storage.toggleCategoryVisibility(req.params.id);
+      if (!category) {
+        return res.status(404).json({ message: "Category not found" });
+      }
+      res.json(category);
+    } catch (error: any) {
+      console.error("Toggle category visibility error:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   // Machinery endpoints
   app.get("/api/machinery", async (req, res) => {
     try {

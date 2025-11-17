@@ -24,11 +24,14 @@ export function CategorySidebar({
     queryKey: ['/api/categories'],
   });
 
+  // Filter out hidden categories for public view
+  const visibleCategories = allCategories.filter((cat) => !cat.isHidden);
+
   // Build hierarchical structure
-  const rootCategories = allCategories.filter((cat) => !cat.parentId);
+  const rootCategories = visibleCategories.filter((cat) => !cat.parentId);
   
   const getChildren = (parentId: string) => {
-    return allCategories.filter((cat) => cat.parentId === parentId);
+    return visibleCategories.filter((cat) => cat.parentId === parentId);
   };
 
   const handleCategorySelect = (categoryId: string | null, hasChildren: boolean = false) => {

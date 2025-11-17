@@ -47,6 +47,7 @@ export interface IStorage {
   createCategory(category: InsertCategory): Promise<Category>;
   updateCategory(id: string, category: Partial<InsertCategory>): Promise<Category | undefined>;
   deleteCategory(id: string): Promise<boolean>;
+  toggleCategoryVisibility(id: string): Promise<Category | undefined>;
   getMachineryCountByCategory(categoryId: string): Promise<number>;
   getCategoryChildrenCount(categoryId: string): Promise<number>;
   isDescendantOf(categoryId: string, potentialAncestorId: string): Promise<boolean>;
@@ -189,6 +190,21 @@ export class DatabaseStorage implements IStorage {
   async deleteCategory(id: string): Promise<boolean> {
     const result = await db.delete(categoriesTable).where(eq(categoriesTable.id, id));
     return result.rowCount !== null && result.rowCount > 0;
+  }
+
+  async toggleCategoryVisibility(id: string): Promise<Category | undefined> {
+    const category = await this.getCategoryById(id);
+    if (!category) {
+      return undefined;
+    }
+    
+    const [updatedCategory] = await db
+      .update(categoriesTable)
+      .set({ isHidden: !category.isHidden })
+      .where(eq(categoriesTable.id, id))
+      .returning();
+    
+    return updatedCategory || undefined;
   }
 
   async getMachineryCountByCategory(categoryId: string): Promise<number> {
