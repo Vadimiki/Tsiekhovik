@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useParams, Link } from "wouter";
+import { useParams, Link, useLocation } from "wouter";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { type Machinery, type Review, insertReviewSchema } from "@shared/schema";
 import { Button } from "@/components/ui/button";
@@ -17,7 +17,7 @@ import {
 import { RequestInvoiceModal } from "@/components/RequestInvoiceModal";
 import { RequestProposalModal } from "@/components/RequestProposalModal";
 import { MachineryProactiveChat, type MachineryChatContext } from "@/components/MachineryProactiveChat";
-import { ArrowLeft, Download, FileText, Star, Play, MessageCircle, CreditCard } from "lucide-react";
+import { ArrowLeft, Download, FileText, Star, Play, MessageCircle, CreditCard, ShoppingCart, Check } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
@@ -70,6 +70,7 @@ interface MachineryDetailPageProps {
 export function MachineryDetailPage({ onChatOpen }: MachineryDetailPageProps) {
   const { id } = useParams();
   const { toast } = useToast();
+  const [, setLocation] = useLocation();
   const [invoiceOpen, setInvoiceOpen] = useState(false);
   const [proposalOpen, setProposalOpen] = useState(false);
   const [rating, setRating] = useState(5);
@@ -83,6 +84,49 @@ export function MachineryDetailPage({ onChatOpen }: MachineryDetailPageProps) {
     queryKey: ["/api/machinery", id, "reviews"],
     enabled: !!id,
   });
+
+  const { data: user } = useQuery<any>({
+    queryKey: ["/api/auth/me"],
+  });
+
+  const { data: cartItems = [] } = useQuery<any[]>({
+    queryKey: ["/api/cart"],
+    enabled: !!user,
+  });
+
+  const isInCart = cartItems.some((item: any) => item.machineryId === id);
+
+  const addToCartMutation = useMutation({
+    mutationFn: async () => {
+      await apiRequest("POST", "/api/cart", { machineryId: id });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/cart"] });
+      toast({
+        title: "Добавлено в корзину",
+        description: `${machinery?.name} добавлен в корзину`,
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Ошибка",
+        description: "Не удалось добавить товар в корзину",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleAddToCart = () => {
+    if (!user) {
+      toast({
+        title: "Требуется авторизация",
+        description: "Войдите в систему для добавления товаров в корзину",
+      });
+      setLocation("/forum/login");
+      return;
+    }
+    addToCartMutation.mutate();
+  };
 
   const createReviewMutation = useMutation({
     mutationFn: (data: { rating: number; comment: string }) =>
@@ -259,6 +303,26 @@ export function MachineryDetailPage({ onChatOpen }: MachineryDetailPageProps) {
 
             <div className="flex flex-col sm:flex-row gap-3">
               <Button
+                variant={isInCart ? "secondary" : "default"}
+                className="flex-1 gap-2"
+                onClick={handleAddToCart}
+                disabled={isInCart || addToCartMutation.isPending}
+                data-testid="button-add-to-cart"
+              >
+                {isInCart ? (
+                  <>
+                    <Check className="h-5 w-5" />
+                    <span>В корзине</span>
+                  </>
+                ) : (
+                  <>
+                    <ShoppingCart className="h-5 w-5" />
+                    <span>В корзину</span>
+                  </>
+                )}
+              </Button>
+              <Button
+                variant="outline"
                 className="flex-1"
                 onClick={() => setInvoiceOpen(true)}
                 data-testid="button-request-invoice"
@@ -271,7 +335,7 @@ export function MachineryDetailPage({ onChatOpen }: MachineryDetailPageProps) {
                 onClick={() => setProposalOpen(true)}
                 data-testid="button-request-proposal"
               >
-                Запросить коммерческое предложение
+                Запросить КП
               </Button>
             </div>
 

@@ -3,8 +3,11 @@ import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card"
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Download, FileText, Star } from "lucide-react";
-import { Link } from "wouter";
+import { Download, FileText, Star, ShoppingCart, Check } from "lucide-react";
+import { Link, useLocation } from "wouter";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 
 interface MachineryCardProps {
   machinery: Machinery;
@@ -21,6 +24,52 @@ export function MachineryCard({
   comparisonMode,
   comparisonHighlight,
 }: MachineryCardProps) {
+  const { toast } = useToast();
+  const [, setLocation] = useLocation();
+
+  const { data: user } = useQuery<any>({
+    queryKey: ["/api/auth/me"],
+  });
+
+  const { data: cartItems = [] } = useQuery<any[]>({
+    queryKey: ["/api/cart"],
+    enabled: !!user,
+  });
+
+  const isInCart = cartItems.some((item: any) => item.machineryId === machinery.id);
+
+  const addToCartMutation = useMutation({
+    mutationFn: async () => {
+      await apiRequest("POST", "/api/cart", { machineryId: machinery.id });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/cart"] });
+      toast({
+        title: "Добавлено в корзину",
+        description: `${machinery.name} добавлен в корзину`,
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Ошибка",
+        description: "Не удалось добавить товар в корзину",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleAddToCart = () => {
+    if (!user) {
+      toast({
+        title: "Требуется авторизация",
+        description: "Войдите в систему для добавления товаров в корзину",
+      });
+      setLocation("/forum/login");
+      return;
+    }
+    addToCartMutation.mutate();
+  };
+
   const getRatingColor = (rating: number) => {
     if (rating >= 4) return "text-primary";
     if (rating <= 2) return "text-destructive";
@@ -113,9 +162,18 @@ export function MachineryCard({
             Подробнее
           </Button>
         </Link>
+        <Button
+          variant={isInCart ? "secondary" : "default"}
+          size="icon"
+          onClick={handleAddToCart}
+          disabled={isInCart || addToCartMutation.isPending}
+          data-testid={`button-add-cart-${machinery.id}`}
+        >
+          {isInCart ? <Check className="h-4 w-4" /> : <ShoppingCart className="h-4 w-4" />}
+        </Button>
         {machinery.proposalUrl && (
           <Button
-            variant="default"
+            variant="outline"
             size="icon"
             asChild
             data-testid={`button-download-${machinery.id}`}
