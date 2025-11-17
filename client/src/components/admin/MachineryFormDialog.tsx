@@ -251,6 +251,7 @@ export function MachineryFormDialog({
   };
 
   return (
+    <>
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto" data-testid="dialog-machinery-form">
         <DialogHeader>
@@ -521,80 +522,81 @@ export function MachineryFormDialog({
           </form>
         </Form>
       </DialogContent>
-
-      {/* Category Creation Dialog */}
-      <Dialog open={categoryDialogOpen} onOpenChange={setCategoryDialogOpen}>
-        <DialogContent data-testid="dialog-create-category">
-          <DialogHeader>
-            <DialogTitle>Создать новую категорию</DialogTitle>
-          </DialogHeader>
-          <div className="space-y-4">
-            <div>
-              <FormLabel>Название категории *</FormLabel>
-              <Input
-                value={newCategoryName}
-                onChange={(e) => setNewCategoryName(e.target.value)}
-                placeholder="Например: Токарные станки"
-                data-testid="input-category-name"
-              />
-            </div>
-            <div>
-              <FormLabel>Родительская категория</FormLabel>
-              <Select
-                value={newCategoryParentId}
-                onValueChange={setNewCategoryParentId}
-              >
-                <SelectTrigger data-testid="select-parent-category">
-                  <SelectValue placeholder="Не выбрано (корневая категория)" />
-                </SelectTrigger>
-                <SelectContent className="max-h-[300px]">
-                  <SelectItem value="">Не выбрано (корневая категория)</SelectItem>
-                  {rootCategories.map((rootCat) => {
-                    const level1Children = getCategoryChildren(rootCat.id);
-                    return (
-                      <SelectGroup key={rootCat.id}>
-                        <SelectLabel className="text-primary font-bold">
-                          {rootCat.name}
-                        </SelectLabel>
-                        <SelectItem value={rootCat.id} className="pl-4">
-                          {rootCat.name}
-                        </SelectItem>
-                        {level1Children.map((level1Cat) => (
-                          <SelectItem key={level1Cat.id} value={level1Cat.id} className="pl-8">
-                            {level1Cat.name}
-                          </SelectItem>
-                        ))}
-                      </SelectGroup>
-                    );
-                  })}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="flex justify-end gap-2 pt-4">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => {
-                  setCategoryDialogOpen(false);
-                  setNewCategoryName("");
-                  setNewCategoryParentId("");
-                }}
-                data-testid="button-cancel-category"
-              >
-                Отмена
-              </Button>
-              <Button
-                type="button"
-                onClick={handleCreateCategory}
-                disabled={createCategoryMutation.isPending}
-                data-testid="button-save-category"
-              >
-                {createCategoryMutation.isPending ? "Создание..." : "Создать"}
-              </Button>
-            </div>
-          </div>
-        </DialogContent>
-      </Dialog>
     </Dialog>
+
+    {/* Category Creation Dialog - Separate from main dialog */}
+    <Dialog open={categoryDialogOpen} onOpenChange={setCategoryDialogOpen}>
+      <DialogContent data-testid="dialog-create-category">
+        <DialogHeader>
+          <DialogTitle>Создать новую категорию</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-4">
+          <div>
+            <FormLabel>Название категории *</FormLabel>
+            <Input
+              value={newCategoryName}
+              onChange={(e) => setNewCategoryName(e.target.value)}
+              placeholder="Например: Токарные станки"
+              data-testid="input-category-name"
+            />
+          </div>
+          <div>
+            <FormLabel>Родительская категория</FormLabel>
+            <Select
+              value={newCategoryParentId}
+              onValueChange={setNewCategoryParentId}
+            >
+              <SelectTrigger data-testid="select-parent-category">
+                <SelectValue placeholder="Не выбрано (корневая категория)" />
+              </SelectTrigger>
+              <SelectContent className="max-h-[300px]">
+                <SelectItem value="">Не выбрано (корневая категория)</SelectItem>
+                {rootCategories.map((rootCat) => {
+                  const level1Children = getCategoryChildren(rootCat.id);
+                  return (
+                    <SelectGroup key={rootCat.id}>
+                      <SelectLabel className="text-primary font-bold">
+                        {rootCat.name}
+                      </SelectLabel>
+                      <SelectItem value={rootCat.id} className="pl-4">
+                        {rootCat.name}
+                      </SelectItem>
+                      {level1Children.map((level1Cat) => (
+                        <SelectItem key={level1Cat.id} value={level1Cat.id} className="pl-8">
+                          {level1Cat.name}
+                        </SelectItem>
+                      ))}
+                    </SelectGroup>
+                  );
+                })}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="flex justify-end gap-2 pt-4">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                setCategoryDialogOpen(false);
+                setNewCategoryName("");
+                setNewCategoryParentId("");
+              }}
+              data-testid="button-cancel-category"
+            >
+              Отмена
+            </Button>
+            <Button
+              type="button"
+              onClick={handleCreateCategory}
+              disabled={createCategoryMutation.isPending}
+              data-testid="button-save-category"
+            >
+              {createCategoryMutation.isPending ? "Создание..." : "Создать"}
+            </Button>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  </>
   );
 }
