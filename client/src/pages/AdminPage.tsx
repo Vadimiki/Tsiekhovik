@@ -16,7 +16,7 @@ import {
 } from "@/components/ui/table";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Edit, Trash2, Package, Newspaper, Users, Shield, Star } from "lucide-react";
+import { Plus, Edit, Trash2, Package, Newspaper, Users, Shield, Star, LogOut } from "lucide-react";
 import { MachineryFormDialog } from "@/components/admin/MachineryFormDialog";
 import { NewsFormDialog } from "@/components/admin/NewsFormDialog";
 import { format } from "date-fns";
@@ -313,6 +313,7 @@ export function AdminPage() {
             onClick={handleLogout}
             data-testid="button-logout"
           >
+            <LogOut className="h-4 w-4 mr-2" />
             Выход
           </Button>
         </div>
