@@ -16,6 +16,7 @@ import { ServicesPage } from "@/pages/ServicesPage";
 import ContactsPage from "@/pages/ContactsPage";
 import ROICalculatorPage from "@/pages/ROICalculatorPage";
 import { AdminPage } from "@/pages/AdminPage";
+import { ProfilePage } from "@/pages/ProfilePage";
 import ForumPage from "@/pages/ForumPage";
 import ForumTopicPage from "@/pages/ForumTopicPage";
 import ForumLoginPage from "@/pages/ForumLoginPage";
@@ -29,6 +30,9 @@ function Router({ selectedCategoryId, onChatOpen }: { selectedCategoryId: string
       </Route>
       <Route path="/machinery/:id">
         <MachineryDetailPage onChatOpen={onChatOpen} />
+      </Route>
+      <Route path="/profile">
+        <ProfilePage />
       </Route>
       <Route path="/news">
         <NewsPage />
