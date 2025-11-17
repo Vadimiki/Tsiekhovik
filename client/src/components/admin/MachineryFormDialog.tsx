@@ -62,6 +62,9 @@ export function MachineryFormDialog({
   const { toast } = useToast();
   const isEditing = !!machinery;
   const [imageUrls, setImageUrls] = useState<string[]>([""]);
+  const [categoryDialogOpen, setCategoryDialogOpen] = useState(false);
+  const [newCategoryName, setNewCategoryName] = useState("");
+  const [newCategoryParentId, setNewCategoryParentId] = useState<string>("");
 
   const { data: categories = [] } = useQuery<Category[]>({
     queryKey: ["/api/categories"],
@@ -121,6 +124,48 @@ export function MachineryFormDialog({
       });
     }
   }, [machinery, form]);
+
+  const createCategoryMutation = useMutation<Category, Error, { name: string; parentId: string | null }>({
+    mutationFn: async (data: { name: string; parentId: string | null }) => {
+      const response = await apiRequest("POST", "/api/categories", data);
+      const newCategory = await response.json();
+      return newCategory as Category;
+    },
+    onSuccess: (newCategory) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/categories"] });
+      toast({
+        title: "Категория создана",
+        description: `Категория "${newCategory.name}" успешно создана`,
+      });
+      // Automatically select the new category
+      form.setValue("categoryId", newCategory.id);
+      setCategoryDialogOpen(false);
+      setNewCategoryName("");
+      setNewCategoryParentId("");
+    },
+    onError: () => {
+      toast({
+        title: "Ошибка",
+        description: "Не удалось создать категорию",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleCreateCategory = () => {
+    if (!newCategoryName.trim()) {
+      toast({
+        title: "Ошибка",
+        description: "Введите название категории",
+        variant: "destructive",
+      });
+      return;
+    }
+    createCategoryMutation.mutate({
+      name: newCategoryName.trim(),
+      parentId: newCategoryParentId || null,
+    });
+  };
 
   const saveMutation = useMutation({
     mutationFn: async (data: z.infer<typeof formSchema>) => {
@@ -235,7 +280,19 @@ export function MachineryFormDialog({
               name="categoryId"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Категория *</FormLabel>
+                  <div className="flex items-center justify-between">
+                    <FormLabel>Категория *</FormLabel>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setCategoryDialogOpen(true)}
+                      data-testid="button-create-category"
+                    >
+                      <Plus className="h-4 w-4 mr-2" />
+                      Создать категорию
+                    </Button>
+                  </div>
                   <Select onValueChange={field.onChange} value={field.value}>
                     <FormControl>
                       <SelectTrigger data-testid="select-category">
@@ -464,6 +521,80 @@ export function MachineryFormDialog({
           </form>
         </Form>
       </DialogContent>
+
+      {/* Category Creation Dialog */}
+      <Dialog open={categoryDialogOpen} onOpenChange={setCategoryDialogOpen}>
+        <DialogContent data-testid="dialog-create-category">
+          <DialogHeader>
+            <DialogTitle>Создать новую категорию</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <FormLabel>Название категории *</FormLabel>
+              <Input
+                value={newCategoryName}
+                onChange={(e) => setNewCategoryName(e.target.value)}
+                placeholder="Например: Токарные станки"
+                data-testid="input-category-name"
+              />
+            </div>
+            <div>
+              <FormLabel>Родительская категория</FormLabel>
+              <Select
+                value={newCategoryParentId}
+                onValueChange={setNewCategoryParentId}
+              >
+                <SelectTrigger data-testid="select-parent-category">
+                  <SelectValue placeholder="Не выбрано (корневая категория)" />
+                </SelectTrigger>
+                <SelectContent className="max-h-[300px]">
+                  <SelectItem value="">Не выбрано (корневая категория)</SelectItem>
+                  {rootCategories.map((rootCat) => {
+                    const level1Children = getCategoryChildren(rootCat.id);
+                    return (
+                      <SelectGroup key={rootCat.id}>
+                        <SelectLabel className="text-primary font-bold">
+                          {rootCat.name}
+                        </SelectLabel>
+                        <SelectItem value={rootCat.id} className="pl-4">
+                          {rootCat.name}
+                        </SelectItem>
+                        {level1Children.map((level1Cat) => (
+                          <SelectItem key={level1Cat.id} value={level1Cat.id} className="pl-8">
+                            {level1Cat.name}
+                          </SelectItem>
+                        ))}
+                      </SelectGroup>
+                    );
+                  })}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="flex justify-end gap-2 pt-4">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  setCategoryDialogOpen(false);
+                  setNewCategoryName("");
+                  setNewCategoryParentId("");
+                }}
+                data-testid="button-cancel-category"
+              >
+                Отмена
+              </Button>
+              <Button
+                type="button"
+                onClick={handleCreateCategory}
+                disabled={createCategoryMutation.isPending}
+                data-testid="button-save-category"
+              >
+                {createCategoryMutation.isPending ? "Создание..." : "Создать"}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </Dialog>
   );
 }
