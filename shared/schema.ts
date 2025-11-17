@@ -13,10 +13,15 @@ export const categoriesTable = pgTable("categories", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
-export const insertCategorySchema = createInsertSchema(categoriesTable).omit({
-  id: true,
-  createdAt: true,
-});
+export const insertCategorySchema = createInsertSchema(categoriesTable)
+  .omit({
+    id: true,
+    createdAt: true,
+  })
+  .extend({
+    slug: z.string().optional(), // Auto-generated from name if not provided
+    sortOrder: z.number().optional(), // Defaults to 0 if not provided
+  });
 
 export type InsertCategory = z.infer<typeof insertCategorySchema>;
 export type Category = typeof categoriesTable.$inferSelect;
