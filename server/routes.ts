@@ -9,7 +9,8 @@ import {
   insertForumTopicSchema,
   insertForumPostSchema,
   insertReviewSchema,
-  insertPushSubscriptionSchema
+  insertPushSubscriptionSchema,
+  insertCategorySchema
 } from "@shared/schema";
 import multer from "multer";
 import path from "path";
@@ -228,6 +229,75 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const categories = await storage.getCategoriesByParentId(parentId);
       res.json(categories);
     } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/categories", hasRole("admin", "editor"), async (req, res) => {
+    try {
+      const validated = insertCategorySchema.parse(req.body);
+      const category = await storage.createCategory(validated);
+      res.status(201).json(category);
+    } catch (error: any) {
+      console.error("Create category error:", error);
+      if (error.errors) {
+        return res.status(400).json({ error: error.errors });
+      }
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.put("/api/categories/:id", hasRole("admin", "editor"), async (req, res) => {
+    try {
+      const validated = insertCategorySchema.partial().parse(req.body);
+      
+      // Check for circular dependency if parentId is being updated
+      if (validated.parentId !== undefined && validated.parentId !== null) {
+        const isDescendant = await storage.isDescendantOf(validated.parentId, req.params.id);
+        if (isDescendant) {
+          return res.status(400).json({ 
+            message: "Невозможно установить родительскую категорию: это создаст циклическую зависимость. Выбранная категория является потомком текущей категории." 
+          });
+        }
+      }
+      
+      const category = await storage.updateCategory(req.params.id, validated);
+      if (!category) {
+        return res.status(404).json({ message: "Category not found" });
+      }
+      res.json(category);
+    } catch (error: any) {
+      console.error("Update category error:", error);
+      if (error.errors) {
+        return res.status(400).json({ error: error.errors });
+      }
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.delete("/api/categories/:id", hasRole("admin", "editor"), async (req, res) => {
+    try {
+      const machineryCount = await storage.getMachineryCountByCategory(req.params.id);
+      if (machineryCount > 0) {
+        return res.status(400).json({ 
+          message: `Невозможно удалить категорию. К ней привязано станков: ${machineryCount}. Сначала переместите или удалите станки.` 
+        });
+      }
+      
+      const childrenCount = await storage.getCategoryChildrenCount(req.params.id);
+      if (childrenCount > 0) {
+        return res.status(400).json({ 
+          message: `Невозможно удалить категорию. У неё есть подкатегории: ${childrenCount}. Сначала удалите или переместите подкатегории.` 
+        });
+      }
+      
+      const success = await storage.deleteCategory(req.params.id);
+      if (!success) {
+        return res.status(404).json({ message: "Category not found" });
+      }
+      res.status(204).send();
+    } catch (error: any) {
+      console.error("Delete category error:", error);
       res.status(500).json({ message: error.message });
     }
   });

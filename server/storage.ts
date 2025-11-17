@@ -45,6 +45,11 @@ export interface IStorage {
   getCategoryById(id: string): Promise<Category | undefined>;
   getCategoriesByParentId(parentId: string | null): Promise<Category[]>;
   createCategory(category: InsertCategory): Promise<Category>;
+  updateCategory(id: string, category: Partial<InsertCategory>): Promise<Category | undefined>;
+  deleteCategory(id: string): Promise<boolean>;
+  getMachineryCountByCategory(categoryId: string): Promise<number>;
+  getCategoryChildrenCount(categoryId: string): Promise<number>;
+  isDescendantOf(categoryId: string, potentialAncestorId: string): Promise<boolean>;
 
   // Machinery
   getAllMachinery(): Promise<Machinery[]>;
@@ -146,6 +151,49 @@ export class DatabaseStorage implements IStorage {
   async createCategory(insertCategory: InsertCategory): Promise<Category> {
     const [category] = await db.insert(categoriesTable).values(insertCategory).returning();
     return category;
+  }
+
+  async updateCategory(id: string, updates: Partial<InsertCategory>): Promise<Category | undefined> {
+    const [category] = await db
+      .update(categoriesTable)
+      .set(updates)
+      .where(eq(categoriesTable.id, id))
+      .returning();
+    return category || undefined;
+  }
+
+  async deleteCategory(id: string): Promise<boolean> {
+    const result = await db.delete(categoriesTable).where(eq(categoriesTable.id, id));
+    return result.rowCount !== null && result.rowCount > 0;
+  }
+
+  async getMachineryCountByCategory(categoryId: string): Promise<number> {
+    const result = await db
+      .select({ count: sql<number>`count(*)` })
+      .from(machineryTable)
+      .where(eq(machineryTable.categoryId, categoryId));
+    return Number(result[0]?.count || 0);
+  }
+
+  async getCategoryChildrenCount(categoryId: string): Promise<number> {
+    const result = await db
+      .select({ count: sql<number>`count(*)` })
+      .from(categoriesTable)
+      .where(eq(categoriesTable.parentId, categoryId));
+    return Number(result[0]?.count || 0);
+  }
+
+  async isDescendantOf(categoryId: string, potentialAncestorId: string): Promise<boolean> {
+    if (categoryId === potentialAncestorId) {
+      return true;
+    }
+    
+    const category = await this.getCategoryById(categoryId);
+    if (!category || !category.parentId) {
+      return false;
+    }
+    
+    return this.isDescendantOf(category.parentId, potentialAncestorId);
   }
 
   // Machinery

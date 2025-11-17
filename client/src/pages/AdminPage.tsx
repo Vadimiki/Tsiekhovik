@@ -16,15 +16,17 @@ import {
 } from "@/components/ui/table";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Edit, Trash2, Package, Newspaper, Users, Shield, Star, LogOut } from "lucide-react";
+import { Plus, Edit, Trash2, Package, Newspaper, Users, Shield, Star, LogOut, Folder } from "lucide-react";
 import { MachineryFormDialog } from "@/components/admin/MachineryFormDialog";
 import { NewsFormDialog } from "@/components/admin/NewsFormDialog";
+import { CategoryManagementDialog } from "@/components/admin/CategoryManagementDialog";
 import { format } from "date-fns";
 
 export function AdminPage() {
   const { toast } = useToast();
   const [machineryDialogOpen, setMachineryDialogOpen] = useState(false);
   const [newsDialogOpen, setNewsDialogOpen] = useState(false);
+  const [categoryDialogOpen, setCategoryDialogOpen] = useState(false);
   const [editingMachinery, setEditingMachinery] = useState<Machinery | null>(null);
   const [editingNews, setEditingNews] = useState<News | null>(null);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -359,6 +361,14 @@ export function AdminPage() {
                 >
                   {migrateCategoriesMutation.isPending ? "Миграция..." : "Мигрировать категории"}
                 </Button>
+                <Button 
+                  variant="outline" 
+                  onClick={() => setCategoryDialogOpen(true)} 
+                  data-testid="button-manage-categories"
+                >
+                  <Folder className="h-4 w-4 mr-2" />
+                  Управление категориями
+                </Button>
                 <Button onClick={() => setMachineryDialogOpen(true)} data-testid="button-add-machinery">
                   <Plus className="h-4 w-4 mr-2" />
                   Добавить станок
@@ -674,6 +684,11 @@ export function AdminPage() {
             else setNewsDialogOpen(open);
           }}
           news={editingNews}
+        />
+
+        <CategoryManagementDialog
+          open={categoryDialogOpen}
+          onOpenChange={setCategoryDialogOpen}
         />
       </div>
     </div>
