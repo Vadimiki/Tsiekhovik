@@ -9,17 +9,25 @@ npm run build
 
 ### 2️⃣ Инициализируйте нативные платформы
 
+**⚠️ Примечание:** Нативные проекты (`android/` и `ios/`) исключены из Git. При первом клонировании выполните:
+
 **Android:**
 ```bash
 npx cap add android
-npx cap sync android
 cp -r android-resources/values android/app/src/main/res/
+npx cap sync android
 ```
 
-**iOS:**
+**iOS (только на Mac):**
 ```bash
 npx cap add ios
 npx cap sync ios
+```
+
+Если проекты уже созданы, просто синхронизируйте:
+```bash
+npx cap sync
+cp -r android-resources/values android/app/src/main/res/
 ```
 
 ### 3️⃣ Откройте в IDE

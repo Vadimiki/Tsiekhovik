@@ -4,3 +4,30 @@ dist
 server/public
 vite.config.ts.*
 *.tar.gz
+
+# Capacitor Native Projects
+android/
+ios/
+.capacitor/
+
+# Build outputs
+*.apk
+*.aab
+*.ipa
+
+# Signing keys (NEVER commit these!)
+*.keystore
+*.jks
+*.p12
+*.mobileprovision
+*.certSigningRequest
+
+# Android specific
+*.iml
+.gradle
+local.properties
+
+# iOS specific
+xcuserdata/
+Pods/
+Podfile.lock
