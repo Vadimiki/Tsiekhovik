@@ -1,0 +1,56 @@
+<!-- Add these keys to your Info.plist file in Xcode -->
+<key>CFBundleDisplayName</key>
+<string>ЦЕХОВИК</string>
+
+<key>CFBundleName</key>
+<string>ЦЕХОВИК</string>
+
+<key>CFBundleVersion</key>
+<string>1.0.0</string>
+
+<key>CFBundleShortVersionString</key>
+<string>1.0.0</string>
+
+<!-- App Transport Security Settings -->
+<key>NSAppTransportSecurity</key>
+<dict>
+    <key>NSAllowsArbitraryLoads</key>
+    <false/>
+</dict>
+
+<!-- Camera and Photo Library Permissions -->
+<key>NSCameraUsageDescription</key>
+<string>Приложение запрашивает доступ к камере для загрузки фотографий оборудования</string>
+
+<key>NSPhotoLibraryUsageDescription</key>
+<string>Приложение запрашивает доступ к фотографиям для выбора изображений</string>
+
+<key>NSPhotoLibraryAddUsageDescription</key>
+<string>Приложение запрашивает доступ для сохранения изображений</string>
+
+<!-- Status Bar -->
+<key>UIStatusBarStyle</key>
+<string>UIStatusBarStyleLightContent</string>
+
+<key>UIViewControllerBasedStatusBarAppearance</key>
+<true/>
+
+<!-- Launch Screen -->
+<key>UILaunchStoryboardName</key>
+<string>LaunchScreen</string>
+
+<!-- Supported Interface Orientations -->
+<key>UISupportedInterfaceOrientations</key>
+<array>
+    <string>UIInterfaceOrientationPortrait</string>
+    <string>UIInterfaceOrientationLandscapeLeft</string>
+    <string>UIInterfaceOrientationLandscapeRight</string>
+</array>
+
+<key>UISupportedInterfaceOrientations~ipad</key>
+<array>
+    <string>UIInterfaceOrientationPortrait</string>
+    <string>UIInterfaceOrientationPortraitUpsideDown</string>
+    <string>UIInterfaceOrientationLandscapeLeft</string>
+    <string>UIInterfaceOrientationLandscapeRight</string>
+</array>

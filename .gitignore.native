@@ -1,0 +1,61 @@
+# Capacitor Native Projects
+# Add these lines to your main .gitignore file
+
+# Android
+android/
+!android/app/src/main/res/values/
+
+# iOS
+ios/
+
+# Capacitor
+.capacitor/
+
+# Build outputs
+*.apk
+*.aab
+*.ipa
+
+# Signing keys (NEVER commit these!)
+*.keystore
+*.jks
+*.p12
+*.mobileprovision
+*.certSigningRequest
+
+# Android specific
+*.iml
+.gradle
+local.properties
+.idea/
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+
+# iOS specific
+xcuserdata/
+*.xcworkspace
+!default.xcworkspace
+*.pbxuser
+!default.pbxuser
+*.mode1v3
+!default.mode1v3
+*.mode2v3
+!default.mode2v3
+*.perspectivev3
+!default.perspectivev3
+DerivedData/
+*.hmap
+*.ipa
+*.dSYM.zip
+*.dSYM
+Pods/
+Podfile.lock
+
+# Fastlane
+fastlane/report.xml
+fastlane/Preview.html
+fastlane/screenshots
+fastlane/test_output
