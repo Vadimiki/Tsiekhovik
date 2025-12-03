@@ -241,6 +241,7 @@ export function ChatWidget({ isOpen, onClose, machineryContext }: ChatWidgetProp
                 onClick={handleSend}
                 disabled={!input.trim() || sendMutation.isPending}
                 data-testid="button-send-message"
+                aria-label="Отправить сообщение"
               >
                 <Send className="h-4 w-4" />
               </Button>

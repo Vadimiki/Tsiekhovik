@@ -154,11 +154,23 @@ export function OfflineIndicator() {
 }
 
 export function useNetworkStatus() {
+  // Default to online - don't block functionality if detection fails
   const [isOnline, setIsOnline] = useState(true);
+  const [checkedCapacitor, setCheckedCapacitor] = useState(false);
 
   useEffect(() => {
-    const updateStatus = () => setIsOnline(navigator.onLine);
-    updateStatus();
+    const updateStatus = () => {
+      // In Capacitor WebView, navigator.onLine may not work correctly
+      // Only trust it if we're not in a native platform
+      if (!window.Capacitor?.isNativePlatform()) {
+        setIsOnline(navigator.onLine);
+      }
+    };
+    
+    // Initial check for browser
+    if (!window.Capacitor?.isNativePlatform()) {
+      updateStatus();
+    }
 
     window.addEventListener('online', updateStatus);
     window.addEventListener('offline', updateStatus);
@@ -168,12 +180,20 @@ export function useNetworkStatus() {
         try {
           const { Network } = await import('@capacitor/network');
           const status = await Network.getStatus();
+          console.log('Capacitor Network status:', status);
           setIsOnline(status.connected);
+          setCheckedCapacitor(true);
 
           Network.addListener('networkStatusChange', (status) => {
+            console.log('Network status changed:', status);
             setIsOnline(status.connected);
           });
-        } catch (e) {}
+        } catch (e) {
+          console.log('Capacitor Network plugin error, assuming online:', e);
+          // If plugin fails, assume online to not block functionality
+          setIsOnline(true);
+          setCheckedCapacitor(true);
+        }
       }
     };
     loadCapacitorNetwork();
