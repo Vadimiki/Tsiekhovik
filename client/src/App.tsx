@@ -9,6 +9,7 @@ import { CategorySidebar } from "@/components/CategorySidebar";
 import { BottomNavigation } from "@/components/BottomNavigation";
 import { ChatWidget } from "@/components/ChatWidget";
 import { PWAInstallBanner } from "@/components/PWAInstallBanner";
+import { NetworkStatus } from "@/components/NetworkStatus";
 import { type MachineryChatContext } from "@/components/MachineryProactiveChat";
 import { CatalogPage } from "@/pages/CatalogPage";
 import { MachineryDetailPage } from "@/pages/MachineryDetailPage";
@@ -76,6 +77,7 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <div className="flex flex-col h-screen bg-background text-foreground">
+          <NetworkStatus />
           <PWAInstallBanner />
           <Header
             onChatOpen={() => {

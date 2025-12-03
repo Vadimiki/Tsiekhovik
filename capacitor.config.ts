@@ -39,6 +39,9 @@ const config: CapacitorConfig = {
     allowMixedContent: false,
     captureInput: true,
     webContentsDebuggingEnabled: false,
+    overrideUserAgent: 'ЦЕХОВИК/1.0 Android',
+    initialFocus: true,
+    useLegacyBridge: false,
   },
 };
 
