@@ -2,6 +2,7 @@ import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Menu, Settings, MessageCircle, User } from "lucide-react";
 import { PushNotificationManager } from "@/components/PushNotificationManager";
+import { OfflineIndicator } from "@/components/NetworkStatus";
 
 interface HeaderProps {
   onChatOpen: () => void;
@@ -82,6 +83,7 @@ export function Header({ onChatOpen, onMenuToggle }: HeaderProps) {
         </nav>
 
         <div className="flex items-center gap-2">
+          <OfflineIndicator />
           <Button
             onClick={onChatOpen}
             variant="outline"

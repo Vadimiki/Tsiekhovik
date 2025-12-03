@@ -3,10 +3,11 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/componen
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { X, Send, Bot, User, MessageCircle } from "lucide-react";
+import { X, Send, Bot, User, MessageCircle, WifiOff } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { type MachineryChatContext } from "@/components/MachineryProactiveChat";
+import { useNetworkStatus } from "@/components/NetworkStatus";
 
 interface Message {
   role: "user" | "assistant";
@@ -58,6 +59,8 @@ interface ChatWidgetProps {
 }
 
 export function ChatWidget({ isOpen, onClose, machineryContext }: ChatWidgetProps) {
+  const { isOnline } = useNetworkStatus();
+  
   const getInitialMessage = () => {
     if (machineryContext) {
       return `Здравствуйте! Вижу, вы смотрите "${machineryContext.name}". Отличный выбор! Готов рассказать о преимуществах этого станка и помочь с покупкой. Какие вопросы у вас возникли?`;
@@ -119,6 +122,18 @@ export function ChatWidget({ isOpen, onClose, machineryContext }: ChatWidgetProp
     const newMessages = [...messages, { role: "user" as const, content: userMessage }];
     setMessages(newMessages);
     setInput("");
+    
+    if (!isOnline) {
+      setMessages(prev => [
+        ...prev,
+        { 
+          role: "assistant", 
+          content: "К сожалению, AI-консультант недоступен в офлайн-режиме. Для получения консультации подключитесь к интернету или свяжитесь с нами напрямую:\n\nWhatsApp: +7 918 001-00-07\n\nКаталог оборудования доступен для просмотра офлайн." 
+        },
+      ]);
+      return;
+    }
+    
     sendMutation.mutate(newMessages);
   };
 
