@@ -3,9 +3,9 @@
     "relation": ["delegate_permission/common.handle_all_urls"],
     "target": {
       "namespace": "android_app",
-      "package_name": "pro.cehovik.twa",
+      "package_name": "cexovik.pro",
       "sha256_cert_fingerprints": [
-        "REPLACE_WITH_YOUR_SHA256_FINGERPRINT"
+        "A0:AF:B3:6E:29:77:7E:B0:7B:E0:95:E8:53:D9:39:CD:70:69:2A:E9:D5:C6:24:2E:F5:A9:B0:B4:04:4C:97:38"
       ]
     }
   }
