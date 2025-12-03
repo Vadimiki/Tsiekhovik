@@ -5,8 +5,10 @@ const config: CapacitorConfig = {
   appName: 'ЦЕХОВИК',
   webDir: 'dist/public',
   server: {
+    url: 'https://cehovik.pro',
     androidScheme: 'https',
     iosScheme: 'https',
+    cleartext: false,
   },
   plugins: {
     SplashScreen: {
