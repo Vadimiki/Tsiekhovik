@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
-import { WifiOff, RefreshCw } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { WifiOff, Wifi, X } from 'lucide-react';
 
 declare global {
   interface Window {
@@ -12,11 +11,20 @@ declare global {
 
 export function NetworkStatus() {
   const [isOnline, setIsOnline] = useState(true);
-  const [isRetrying, setIsRetrying] = useState(false);
+  const [showBanner, setShowBanner] = useState(false);
+  const [dismissed, setDismissed] = useState(false);
 
   useEffect(() => {
     const updateOnlineStatus = () => {
-      setIsOnline(navigator.onLine);
+      const online = navigator.onLine;
+      setIsOnline(online);
+      
+      if (!online && !dismissed) {
+        setShowBanner(true);
+      } else if (online) {
+        setShowBanner(false);
+        setDismissed(false);
+      }
     };
 
     updateOnlineStatus();
@@ -30,10 +38,19 @@ export function NetworkStatus() {
           const { Network } = await import('@capacitor/network');
           
           const status = await Network.getStatus();
-          setIsOnline(status.connected);
+          if (!status.connected && !dismissed) {
+            setIsOnline(false);
+            setShowBanner(true);
+          }
 
           Network.addListener('networkStatusChange', (status) => {
             setIsOnline(status.connected);
+            if (!status.connected && !dismissed) {
+              setShowBanner(true);
+            } else if (status.connected) {
+              setShowBanner(false);
+              setDismissed(false);
+            }
           });
         } catch (e) {
           console.log('Network plugin not available, using browser API');
@@ -47,96 +64,125 @@ export function NetworkStatus() {
       window.removeEventListener('online', updateOnlineStatus);
       window.removeEventListener('offline', updateOnlineStatus);
     };
-  }, []);
+  }, [dismissed]);
 
-  const handleRetry = async () => {
-    setIsRetrying(true);
-    try {
-      const response = await fetch('/api/health', { 
-        method: 'HEAD',
-        cache: 'no-store'
-      });
-      if (response.ok) {
-        window.location.reload();
-      }
-    } catch (e) {
-      setTimeout(() => setIsRetrying(false), 1000);
-    }
+  const handleDismiss = () => {
+    setShowBanner(false);
+    setDismissed(true);
   };
 
-  if (isOnline) {
+  if (!showBanner) {
     return null;
   }
 
   return (
     <div 
-      className="fixed inset-0 z-[200] bg-background flex flex-col items-center justify-center p-6"
-      style={{ 
-        paddingTop: 'env(safe-area-inset-top)',
-        paddingBottom: 'env(safe-area-inset-bottom)'
-      }}
-      data-testid="network-offline-screen"
+      className="fixed top-0 left-0 right-0 z-[100] bg-amber-600 text-white shadow-lg animate-in slide-in-from-top duration-300"
+      style={{ paddingTop: 'env(safe-area-inset-top)' }}
+      data-testid="network-offline-banner"
     >
-      <div className="flex flex-col items-center max-w-md text-center">
-        <div className="relative mb-6">
-          <div className="w-24 h-24 rounded-full bg-[#35a776]/10 flex items-center justify-center animate-pulse">
-            <WifiOff className="w-12 h-12 text-[#35a776]" />
-          </div>
-          <div className="absolute -top-1 -right-1 w-6 h-6 bg-destructive rounded-full flex items-center justify-center">
-            <span className="text-destructive-foreground text-xs font-bold">!</span>
+      <div className="flex items-center justify-between px-4 py-2 max-w-screen-xl mx-auto">
+        <div className="flex items-center gap-3">
+          <WifiOff className="w-5 h-5 flex-shrink-0" />
+          <div>
+            <p className="font-medium text-sm">Офлайн-режим</p>
+            <p className="text-xs text-white/80">
+              Каталог доступен из кэша. AI-консультант требует интернет.
+            </p>
           </div>
         </div>
-
-        <h1 className="text-2xl font-bold mb-3">Нет подключения</h1>
         
-        <p className="text-muted-foreground mb-6 leading-relaxed">
-          Проверьте подключение к интернету и попробуйте снова. 
-          Для работы приложения требуется активное соединение.
-        </p>
-
-        <div className="bg-card border border-border rounded-xl p-4 mb-6 w-full">
-          <h2 className="text-sm font-medium text-[#35a776] mb-2">Советы:</h2>
-          <ul className="text-sm text-muted-foreground space-y-1 text-left">
-            <li>• Проверьте Wi-Fi или мобильные данные</li>
-            <li>• Включите и выключите режим полёта</li>
-            <li>• Перезагрузите приложение</li>
-          </ul>
-        </div>
-
-        <Button
-          size="lg"
-          className="w-full bg-[#35a776] hover:bg-[#2d8f66] text-white"
-          onClick={handleRetry}
-          disabled={isRetrying}
-          data-testid="button-retry-connection"
+        <button
+          onClick={handleDismiss}
+          className="p-1.5 hover:bg-white/20 rounded-full transition-colors flex-shrink-0"
+          aria-label="Закрыть"
+          data-testid="button-dismiss-offline-banner"
         >
-          {isRetrying ? (
-            <>
-              <RefreshCw className="w-5 h-5 mr-2 animate-spin" />
-              Проверка...
-            </>
-          ) : (
-            <>
-              <RefreshCw className="w-5 h-5 mr-2" />
-              Попробовать снова
-            </>
-          )}
-        </Button>
-
-        <div className="mt-8 pt-6 border-t border-border w-full">
-          <p className="text-xs text-muted-foreground mb-2">Нужна помощь?</p>
-          <a 
-            href="tel:+79180010007" 
-            className="text-[#35a776] font-medium hover:underline"
-          >
-            +7 918 001-00-07
-          </a>
-        </div>
-
-        <div className="absolute bottom-6 text-xs text-muted-foreground/50 uppercase tracking-wider">
-          ЦЕХОВИК
-        </div>
+          <X className="w-5 h-5" />
+        </button>
       </div>
     </div>
   );
+}
+
+export function OfflineIndicator() {
+  const [isOnline, setIsOnline] = useState(true);
+
+  useEffect(() => {
+    const updateStatus = () => setIsOnline(navigator.onLine);
+    updateStatus();
+
+    window.addEventListener('online', updateStatus);
+    window.addEventListener('offline', updateStatus);
+
+    const loadCapacitorNetwork = async () => {
+      if (window.Capacitor?.isNativePlatform()) {
+        try {
+          const { Network } = await import('@capacitor/network');
+          const status = await Network.getStatus();
+          setIsOnline(status.connected);
+
+          Network.addListener('networkStatusChange', (status) => {
+            setIsOnline(status.connected);
+          });
+        } catch (e) {}
+      }
+    };
+    loadCapacitorNetwork();
+
+    return () => {
+      window.removeEventListener('online', updateStatus);
+      window.removeEventListener('offline', updateStatus);
+    };
+  }, []);
+
+  if (isOnline) {
+    return (
+      <div className="flex items-center gap-1.5 text-xs text-green-500" data-testid="status-online">
+        <Wifi className="w-3.5 h-3.5" />
+        <span className="hidden sm:inline">Онлайн</span>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex items-center gap-1.5 text-xs text-amber-500" data-testid="status-offline">
+      <WifiOff className="w-3.5 h-3.5" />
+      <span className="hidden sm:inline">Офлайн</span>
+    </div>
+  );
+}
+
+export function useNetworkStatus() {
+  const [isOnline, setIsOnline] = useState(true);
+
+  useEffect(() => {
+    const updateStatus = () => setIsOnline(navigator.onLine);
+    updateStatus();
+
+    window.addEventListener('online', updateStatus);
+    window.addEventListener('offline', updateStatus);
+
+    const loadCapacitorNetwork = async () => {
+      if (window.Capacitor?.isNativePlatform()) {
+        try {
+          const { Network } = await import('@capacitor/network');
+          const status = await Network.getStatus();
+          setIsOnline(status.connected);
+
+          Network.addListener('networkStatusChange', (status) => {
+            setIsOnline(status.connected);
+          });
+        } catch (e) {}
+      }
+    };
+    loadCapacitorNetwork();
+
+    return () => {
+      window.removeEventListener('online', updateStatus);
+      window.removeEventListener('offline', updateStatus);
+    };
+  }, []);
+
+  return { isOnline };
 }

@@ -1,6 +1,7 @@
-const CACHE_NAME = 'cehovik-v3-2024-12-03';
-const STATIC_CACHE = 'cehovik-static-v3-2024-12-03';
-const DYNAMIC_CACHE = 'cehovik-dynamic-v3-2024-12-03';
+const CACHE_NAME = 'cehovik-v4-2024-12-03';
+const STATIC_CACHE = 'cehovik-static-v4-2024-12-03';
+const DATA_CACHE = 'cehovik-data-v4-2024-12-03';
+const IMAGE_CACHE = 'cehovik-images-v4-2024-12-03';
 const OFFLINE_PAGE = '/offline.html';
 
 const STATIC_ASSETS = [
@@ -12,11 +13,25 @@ const STATIC_ASSETS = [
   '/offline.html'
 ];
 
+const CACHEABLE_API_ROUTES = [
+  '/api/machinery',
+  '/api/categories',
+  '/api/news'
+];
+
+const ONLINE_ONLY_API_ROUTES = [
+  '/api/chat',
+  '/api/auth',
+  '/api/cart',
+  '/api/inquiries',
+  '/api/reviews'
+];
+
 self.addEventListener('install', (event) => {
-  console.log('[Service Worker] Installing...');
+  console.log('[Service Worker] Installing v4 with offline catalog support...');
   event.waitUntil(
-    caches.open(STATIC_CACHE)
-      .then(cache => {
+    Promise.all([
+      caches.open(STATIC_CACHE).then(cache => {
         console.log('[Service Worker] Caching static assets');
         return Promise.all(
           STATIC_ASSETS.map(url => 
@@ -32,10 +47,25 @@ self.addEventListener('install', (event) => {
               })
           )
         );
+      }),
+      caches.open(DATA_CACHE).then(cache => {
+        console.log('[Service Worker] Pre-caching catalog data...');
+        return Promise.all(
+          CACHEABLE_API_ROUTES.map(url =>
+            fetch(url)
+              .then(response => {
+                if (response.ok) {
+                  console.log('[Service Worker] Cached:', url);
+                  return cache.put(url, response);
+                }
+              })
+              .catch(err => {
+                console.warn('[Service Worker] Could not pre-cache:', url);
+              })
+          )
+        );
       })
-      .catch(err => {
-        console.error('[Service Worker] Failed to open cache:', err);
-      })
+    ])
   );
   self.skipWaiting();
 });
@@ -46,7 +76,9 @@ self.addEventListener('activate', (event) => {
     caches.keys().then(cacheNames => {
       return Promise.all(
         cacheNames
-          .filter(name => name !== STATIC_CACHE && name !== DYNAMIC_CACHE)
+          .filter(name => 
+            !name.includes('v4-2024-12-03')
+          )
           .map(name => {
             console.log('[Service Worker] Deleting old cache:', name);
             return caches.delete(name);
@@ -70,11 +102,78 @@ self.addEventListener('fetch', (event) => {
   }
 
   if (url.pathname.startsWith('/api/')) {
+    const isCacheable = CACHEABLE_API_ROUTES.some(route => 
+      url.pathname === route || url.pathname.startsWith(route + '/')
+    );
+    
+    const isOnlineOnly = ONLINE_ONLY_API_ROUTES.some(route => 
+      url.pathname.startsWith(route)
+    );
+
+    if (isOnlineOnly) {
+      event.respondWith(
+        fetch(request)
+          .catch(() => {
+            return new Response(
+              JSON.stringify({ 
+                error: 'Эта функция требует подключения к интернету', 
+                offline: true,
+                requiresOnline: true 
+              }),
+              { 
+                status: 503, 
+                headers: { 'Content-Type': 'application/json' }
+              }
+            );
+          })
+      );
+      return;
+    }
+
+    if (isCacheable) {
+      event.respondWith(
+        fetch(request)
+          .then(response => {
+            if (response.ok) {
+              const clonedResponse = response.clone();
+              caches.open(DATA_CACHE).then(cache => {
+                cache.put(request, clonedResponse);
+              });
+            }
+            return response;
+          })
+          .catch(() => {
+            console.log('[Service Worker] Serving cached:', url.pathname);
+            return caches.match(request)
+              .then(cachedResponse => {
+                if (cachedResponse) {
+                  const headers = new Headers(cachedResponse.headers);
+                  headers.set('X-Served-From', 'cache');
+                  headers.set('X-Offline-Mode', 'true');
+                  return new Response(cachedResponse.body, {
+                    status: cachedResponse.status,
+                    statusText: cachedResponse.statusText,
+                    headers: headers
+                  });
+                }
+                return new Response(
+                  JSON.stringify({ error: 'Данные недоступны офлайн', offline: true }),
+                  { 
+                    status: 503, 
+                    headers: { 'Content-Type': 'application/json' }
+                  }
+                );
+              });
+          })
+      );
+      return;
+    }
+
     event.respondWith(
       fetch(request)
         .then(response => {
           const clonedResponse = response.clone();
-          caches.open(DYNAMIC_CACHE).then(cache => {
+          caches.open(DATA_CACHE).then(cache => {
             cache.put(request, clonedResponse);
           });
           return response;
@@ -98,6 +197,42 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  if (url.pathname.startsWith('/uploads/') || 
+      url.pathname.match(/\.(jpg|jpeg|png|gif|webp|svg)$/i)) {
+    event.respondWith(
+      caches.match(request)
+        .then(cachedResponse => {
+          if (cachedResponse) {
+            fetch(request)
+              .then(response => {
+                if (response.ok) {
+                  caches.open(IMAGE_CACHE).then(cache => {
+                    cache.put(request, response);
+                  });
+                }
+              })
+              .catch(() => {});
+            return cachedResponse;
+          }
+          
+          return fetch(request)
+            .then(response => {
+              if (response.ok) {
+                const clonedResponse = response.clone();
+                caches.open(IMAGE_CACHE).then(cache => {
+                  cache.put(request, clonedResponse);
+                });
+              }
+              return response;
+            })
+            .catch(() => {
+              return new Response('', { status: 404 });
+            });
+        })
+    );
+    return;
+  }
+
   event.respondWith(
     fetch(request)
       .then(response => {
@@ -106,7 +241,7 @@ self.addEventListener('fetch', (event) => {
         }
 
         const responseToCache = response.clone();
-        caches.open(DYNAMIC_CACHE).then(cache => {
+        caches.open(STATIC_CACHE).then(cache => {
           cache.put(request, responseToCache);
         });
 
@@ -119,12 +254,53 @@ self.addEventListener('fetch', (event) => {
               return cachedResponse;
             }
             if (request.destination === 'document') {
-              return caches.match(OFFLINE_PAGE)
-                .then(offlinePage => offlinePage || caches.match('/'));
+              return caches.match('/');
             }
           });
       })
   );
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
+  
+  if (event.data && event.data.type === 'CACHE_URLS') {
+    const urls = event.data.urls || [];
+    event.waitUntil(
+      caches.open(DATA_CACHE).then(cache => {
+        return Promise.all(
+          urls.map(url => 
+            fetch(url)
+              .then(response => {
+                if (response.ok) {
+                  return cache.put(url, response);
+                }
+              })
+              .catch(() => {})
+          )
+        );
+      })
+    );
+  }
+
+  if (event.data && event.data.type === 'GET_CACHE_STATUS') {
+    Promise.all([
+      caches.open(DATA_CACHE).then(cache => cache.keys()),
+      caches.open(IMAGE_CACHE).then(cache => cache.keys())
+    ]).then(([dataKeys, imageKeys]) => {
+      event.ports[0].postMessage({
+        dataCount: dataKeys.length,
+        imageCount: imageKeys.length,
+        cached: {
+          machinery: dataKeys.some(k => k.url.includes('/api/machinery')),
+          categories: dataKeys.some(k => k.url.includes('/api/categories')),
+          news: dataKeys.some(k => k.url.includes('/api/news'))
+        }
+      });
+    });
+  }
 });
 
 self.addEventListener('push', (event) => {
@@ -182,11 +358,24 @@ self.addEventListener('notificationclick', (event) => {
 
 self.addEventListener('sync', (event) => {
   console.log('[Service Worker] Background sync:', event.tag);
-  if (event.tag === 'sync-data') {
-    event.waitUntil(syncData());
+  if (event.tag === 'sync-catalog') {
+    event.waitUntil(syncCatalog());
   }
 });
 
-async function syncData() {
-  console.log('[Service Worker] Syncing data...');
+async function syncCatalog() {
+  console.log('[Service Worker] Syncing catalog data...');
+  const cache = await caches.open(DATA_CACHE);
+  
+  for (const route of CACHEABLE_API_ROUTES) {
+    try {
+      const response = await fetch(route);
+      if (response.ok) {
+        await cache.put(route, response);
+        console.log('[Service Worker] Synced:', route);
+      }
+    } catch (err) {
+      console.warn('[Service Worker] Sync failed for:', route);
+    }
+  }
 }
