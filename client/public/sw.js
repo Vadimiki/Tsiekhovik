@@ -1,7 +1,7 @@
-const CACHE_NAME = 'cehovik-v4-2024-12-03';
-const STATIC_CACHE = 'cehovik-static-v4-2024-12-03';
-const DATA_CACHE = 'cehovik-data-v4-2024-12-03';
-const IMAGE_CACHE = 'cehovik-images-v4-2024-12-03';
+const CACHE_NAME = 'cehovik-v5-2024-12-03';
+const STATIC_CACHE = 'cehovik-static-v5-2024-12-03';
+const DATA_CACHE = 'cehovik-data-v5-2024-12-03';
+const IMAGE_CACHE = 'cehovik-images-v5-2024-12-03';
 const OFFLINE_PAGE = '/offline.html';
 
 const STATIC_ASSETS = [
@@ -71,13 +71,13 @@ self.addEventListener('install', (event) => {
 });
 
 self.addEventListener('activate', (event) => {
-  console.log('[Service Worker] Activating...');
+  console.log('[Service Worker] Activating v5 with full offline machinery details...');
   event.waitUntil(
     caches.keys().then(cacheNames => {
       return Promise.all(
         cacheNames
           .filter(name => 
-            !name.includes('v4-2024-12-03')
+            !name.includes('v5-2024-12-03')
           )
           .map(name => {
             console.log('[Service Worker] Deleting old cache:', name);
@@ -87,7 +87,52 @@ self.addEventListener('activate', (event) => {
     })
   );
   event.waitUntil(clients.claim());
+  event.waitUntil(precacheAllMachineryDetails());
 });
+
+async function precacheAllMachineryDetails() {
+  console.log('[Service Worker] Pre-caching all machinery details for offline...');
+  try {
+    const response = await fetch('/api/machinery');
+    if (!response.ok) return;
+    
+    const machinery = await response.json();
+    const cache = await caches.open(DATA_CACHE);
+    
+    await cache.put('/api/machinery', new Response(JSON.stringify(machinery), {
+      headers: { 'Content-Type': 'application/json' }
+    }));
+    
+    const detailPromises = machinery.map(async (machine) => {
+      try {
+        const detailUrl = `/api/machinery/${machine.id}`;
+        const detailResponse = await fetch(detailUrl);
+        if (detailResponse.ok) {
+          await cache.put(detailUrl, detailResponse.clone());
+          
+          if (machine.images && machine.images.length > 0) {
+            const imageCache = await caches.open(IMAGE_CACHE);
+            for (const imageUrl of machine.images.slice(0, 3)) {
+              try {
+                const imgResponse = await fetch(imageUrl);
+                if (imgResponse.ok) {
+                  await imageCache.put(imageUrl, imgResponse.clone());
+                }
+              } catch (e) {}
+            }
+          }
+        }
+      } catch (e) {
+        console.warn('[Service Worker] Failed to cache machinery:', machine.id);
+      }
+    });
+    
+    await Promise.all(detailPromises);
+    console.log('[Service Worker] Cached', machinery.length, 'machinery details for offline');
+  } catch (err) {
+    console.warn('[Service Worker] Failed to pre-cache machinery details:', err);
+  }
+}
 
 self.addEventListener('fetch', (event) => {
   const { request } = event;
@@ -290,9 +335,14 @@ self.addEventListener('message', (event) => {
       caches.open(DATA_CACHE).then(cache => cache.keys()),
       caches.open(IMAGE_CACHE).then(cache => cache.keys())
     ]).then(([dataKeys, imageKeys]) => {
+      const machineryDetailsCached = dataKeys.filter(k => 
+        k.url.includes('/api/machinery/') && !k.url.endsWith('/api/machinery')
+      ).length;
+      
       event.ports[0].postMessage({
         dataCount: dataKeys.length,
         imageCount: imageKeys.length,
+        machineryDetailsCached: machineryDetailsCached,
         cached: {
           machinery: dataKeys.some(k => k.url.includes('/api/machinery')),
           categories: dataKeys.some(k => k.url.includes('/api/categories')),
@@ -300,6 +350,16 @@ self.addEventListener('message', (event) => {
         }
       });
     });
+  }
+  
+  if (event.data && event.data.type === 'PRECACHE_MACHINERY_DETAILS') {
+    event.waitUntil(
+      precacheAllMachineryDetails().then(() => {
+        if (event.ports && event.ports[0]) {
+          event.ports[0].postMessage({ success: true });
+        }
+      })
+    );
   }
 });
 
