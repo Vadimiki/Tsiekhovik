@@ -1,13 +1,15 @@
-const CACHE_NAME = 'cehovik-v2-2024-11-02';
-const STATIC_CACHE = 'cehovik-static-v2-2024-11-02';
-const DYNAMIC_CACHE = 'cehovik-dynamic-v2-2024-11-02';
+const CACHE_NAME = 'cehovik-v3-2024-12-03';
+const STATIC_CACHE = 'cehovik-static-v3-2024-12-03';
+const DYNAMIC_CACHE = 'cehovik-dynamic-v3-2024-12-03';
+const OFFLINE_PAGE = '/offline.html';
 
 const STATIC_ASSETS = [
   '/',
   '/logo.png',
   '/icon-192x192.png',
   '/icon-512x512.png',
-  '/manifest.json'
+  '/manifest.json',
+  '/offline.html'
 ];
 
 self.addEventListener('install', (event) => {
@@ -78,7 +80,19 @@ self.addEventListener('fetch', (event) => {
           return response;
         })
         .catch(() => {
-          return caches.match(request);
+          return caches.match(request)
+            .then(cachedResponse => {
+              if (cachedResponse) {
+                return cachedResponse;
+              }
+              return new Response(
+                JSON.stringify({ error: 'Нет подключения к интернету', offline: true }),
+                { 
+                  status: 503, 
+                  headers: { 'Content-Type': 'application/json' }
+                }
+              );
+            });
         })
     );
     return;
@@ -105,7 +119,8 @@ self.addEventListener('fetch', (event) => {
               return cachedResponse;
             }
             if (request.destination === 'document') {
-              return caches.match('/');
+              return caches.match(OFFLINE_PAGE)
+                .then(offlinePage => offlinePage || caches.match('/'));
             }
           });
       })
