@@ -1,7 +1,7 @@
-const CACHE_NAME = 'cehovik-v5-2024-12-03';
-const STATIC_CACHE = 'cehovik-static-v5-2024-12-03';
-const DATA_CACHE = 'cehovik-data-v5-2024-12-03';
-const IMAGE_CACHE = 'cehovik-images-v5-2024-12-03';
+const CACHE_NAME = 'cehovik-v6-2024-12-03';
+const STATIC_CACHE = 'cehovik-static-v6-2024-12-03';
+const DATA_CACHE = 'cehovik-data-v6-2024-12-03';
+const IMAGE_CACHE = 'cehovik-images-v6-2024-12-03';
 const OFFLINE_PAGE = '/offline.html';
 
 const STATIC_ASSETS = [
@@ -28,7 +28,7 @@ const ONLINE_ONLY_API_ROUTES = [
 ];
 
 self.addEventListener('install', (event) => {
-  console.log('[Service Worker] Installing v4 with offline catalog support...');
+  console.log('[Service Worker] Installing v6 with offline catalog support...');
   event.waitUntil(
     Promise.all([
       caches.open(STATIC_CACHE).then(cache => {
@@ -71,13 +71,13 @@ self.addEventListener('install', (event) => {
 });
 
 self.addEventListener('activate', (event) => {
-  console.log('[Service Worker] Activating v5 with full offline machinery details...');
+  console.log('[Service Worker] Activating v6 with full offline machinery details...');
   event.waitUntil(
     caches.keys().then(cacheNames => {
       return Promise.all(
         cacheNames
           .filter(name => 
-            !name.includes('v5-2024-12-03')
+            !name.includes('v6-2024-12-03')
           )
           .map(name => {
             console.log('[Service Worker] Deleting old cache:', name);

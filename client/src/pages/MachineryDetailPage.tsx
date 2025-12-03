@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useParams, Link, useLocation } from "wouter";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { type Machinery, type Review, insertReviewSchema } from "@shared/schema";
@@ -17,7 +17,7 @@ import {
 import { RequestInvoiceModal } from "@/components/RequestInvoiceModal";
 import { RequestProposalModal } from "@/components/RequestProposalModal";
 import { MachineryProactiveChat, type MachineryChatContext } from "@/components/MachineryProactiveChat";
-import { ArrowLeft, Download, FileText, Star, Play, MessageCircle, CreditCard, ShoppingCart, Check } from "lucide-react";
+import { ArrowLeft, Download, FileText, Star, Play, MessageCircle, CreditCard, ShoppingCart, Check, WifiOff } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
@@ -75,9 +75,25 @@ export function MachineryDetailPage({ onChatOpen }: MachineryDetailPageProps) {
   const [proposalOpen, setProposalOpen] = useState(false);
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState("");
+  const [isOffline, setIsOffline] = useState(!navigator.onLine);
 
-  const { data: machinery, isLoading } = useQuery<Machinery>({
+  useEffect(() => {
+    const handleOnline = () => setIsOffline(false);
+    const handleOffline = () => setIsOffline(true);
+    
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+    
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
+  }, []);
+
+  const { data: machinery, isLoading, isError, error } = useQuery<Machinery>({
     queryKey: ["/api/machinery", id],
+    staleTime: Infinity,
+    gcTime: 1000 * 60 * 60 * 24,
   });
 
   const { data: reviews = [] } = useQuery<Review[]>({
@@ -176,7 +192,17 @@ export function MachineryDetailPage({ onChatOpen }: MachineryDetailPageProps) {
     return (
       <div className="flex-1 p-6">
         <div className="max-w-5xl mx-auto text-center py-12">
-          <h2 className="text-2xl font-bold mb-4">Станок не найден</h2>
+          {isOffline ? (
+            <>
+              <WifiOff className="h-16 w-16 text-muted-foreground mx-auto mb-4" />
+              <h2 className="text-2xl font-bold mb-4">Нет подключения к интернету</h2>
+              <p className="text-muted-foreground mb-6">Данные этого станка не сохранены в кеше. Попробуйте позже когда появится интернет.</p>
+            </>
+          ) : (
+            <>
+              <h2 className="text-2xl font-bold mb-4">Станок не найден</h2>
+            </>
+          )}
           <Link href="/">
             <Button>Вернуться к каталогу</Button>
           </Link>
@@ -209,12 +235,20 @@ export function MachineryDetailPage({ onChatOpen }: MachineryDetailPageProps) {
   return (
     <div className="flex-1 overflow-y-auto">
       <div className="max-w-5xl mx-auto p-6 space-y-6">
-        <Link href="/">
-          <Button variant="ghost" size="sm" data-testid="button-back">
-            <ArrowLeft className="h-4 w-4 mr-2" />
-            К каталогу
-          </Button>
-        </Link>
+        <div className="flex items-center justify-between gap-2">
+          <Link href="/">
+            <Button variant="ghost" size="sm" data-testid="button-back">
+              <ArrowLeft className="h-4 w-4 mr-2" />
+              К каталогу
+            </Button>
+          </Link>
+          {isOffline && (
+            <Badge variant="secondary" className="gap-1" data-testid="badge-offline">
+              <WifiOff className="h-3 w-3" />
+              <span>Офлайн режим</span>
+            </Badge>
+          )}
+        </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           {/* Left: Media Gallery (Images + Video) */}

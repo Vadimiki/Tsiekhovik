@@ -29,16 +29,42 @@ export const getQueryFn: <T>(options: {
 }) => QueryFunction<T> =
   ({ on401: unauthorizedBehavior }) =>
   async ({ queryKey }) => {
-    const res = await fetch(queryKey.join("/") as string, {
-      credentials: "include",
-    });
+    const url = queryKey.join("/") as string;
+    
+    try {
+      const res = await fetch(url, {
+        credentials: "include",
+      });
 
-    if (unauthorizedBehavior === "returnNull" && res.status === 401) {
-      return null;
+      if (unauthorizedBehavior === "returnNull" && res.status === 401) {
+        return null;
+      }
+
+      const isFromCache = res.headers.get('X-Served-From') === 'cache';
+      const isOfflineMode = res.headers.get('X-Offline-Mode') === 'true';
+      
+      if (isFromCache || isOfflineMode) {
+        console.log('[QueryClient] Data served from cache:', url);
+      }
+
+      await throwIfResNotOk(res);
+      return await res.json();
+    } catch (error) {
+      if (!navigator.onLine) {
+        console.log('[QueryClient] Offline, checking cache for:', url);
+        const cacheNames = await caches.keys();
+        const dataCache = cacheNames.find(name => name.includes('cehovik-data-'));
+        if (dataCache) {
+          const cache = await caches.open(dataCache);
+          const cachedResponse = await cache.match(url);
+          if (cachedResponse) {
+            console.log('[QueryClient] Found cached data for:', url, 'from cache:', dataCache);
+            return await cachedResponse.json();
+          }
+        }
+      }
+      throw error;
     }
-
-    await throwIfResNotOk(res);
-    return await res.json();
   };
 
 export const queryClient = new QueryClient({
@@ -48,10 +74,15 @@ export const queryClient = new QueryClient({
       refetchInterval: false,
       refetchOnWindowFocus: false,
       staleTime: Infinity,
-      retry: false,
+      retry: (failureCount, error) => {
+        if (!navigator.onLine) return false;
+        return failureCount < 2;
+      },
+      networkMode: 'offlineFirst',
     },
     mutations: {
       retry: false,
+      networkMode: 'online',
     },
   },
 });
