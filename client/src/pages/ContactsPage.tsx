@@ -1,6 +1,6 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Phone, Mail, Building2, FileText, MapPin } from "lucide-react";
+import { Phone, Mail, Building2, FileText, MessageCircle } from "lucide-react";
 
 export default function ContactsPage() {
   return (
@@ -114,16 +114,16 @@ export default function ContactsPage() {
               <div className="pt-4 border-t">
                 <Button
                   asChild
-                  className="w-full"
-                  data-testid="button-whatsapp-contact"
+                  className="w-full bg-primary hover-elevate text-primary-foreground gap-2"
+                  data-testid="button-max-contact"
                 >
                   <a 
-                    href="https://wa.me/79180010007?text=Здравствуйте!%20Я%20обращаюсь%20из%20приложения%20ЦЕХОВИК"
-                    target="_blank"
+                    href="https://max.ru/u/f9LHodD0cOJxYN8sAvpR2v5GBMwKhiy8tMyKWG9eojcA0smwOC9-jpYirTI"
+                    target="_blank" 
                     rel="noopener noreferrer"
                   >
-                    <Phone className="h-4 w-4 mr-2" />
-                    Написать в WhatsApp
+                    <MessageCircle className="h-4 w-4" />
+                    Написать в MAX
                   </a>
                 </Button>
               </div>
@@ -163,7 +163,7 @@ export default function ContactsPage() {
           </CardHeader>
           <CardContent className="space-y-3">
             <p className="text-sm text-muted-foreground">
-              Оставьте заявку через WhatsApp или позвоните нам. Мы ответим на все ваши вопросы 
+              Оставьте заявку через MAX или позвоните нам. Мы ответим на все ваши вопросы 
               и поможем выбрать оптимальное решение для вашего производства.
             </p>
             <div className="flex flex-wrap gap-3">

@@ -33,8 +33,8 @@ export function ServicesPage() {
         "Быстрое оформление",
         "Налоговые преференции",
       ],
-      link: "https://wa.me/79778040433?text=Я%20пришел%20из%20приложения%20Цеховик%2C%20мне%20нужен%20лизинг",
-      linkText: "Оформить лизинг",
+      link: "https://max.ru/u/f9LHodD0cOJxYN8sAvpR2v5GBMwKhiy8tMyKWG9eojcA0smwOC9-jpYirTI",
+      linkText: "Оформить лизинг в MAX",
       isExternal: true,
     },
     {
@@ -47,8 +47,8 @@ export function ServicesPage() {
         "Пусконаладочные работы",
         "Гарантийное обслуживание",
       ],
-      link: "https://wa.me/79180010007?text=Я%20пришел%20из%20приложения%20Цеховик%2C%20нужен%20монтаж%20оборудования",
-      linkText: "Заказать монтаж",
+      link: "https://max.ru/u/f9LHodD0cOJxYN8sAvpR2v5GBMwKhiy8tMyKWG9eojcA0smwOC9-jpYirTI",
+      linkText: "Заказать монтаж в MAX",
       isExternal: true,
     },
     {
@@ -61,8 +61,8 @@ export function ServicesPage() {
         "Сертификаты",
         "Техническая документация",
       ],
-      link: "https://wa.me/79180010007?text=Я%20пришел%20из%20приложения%20Цеховик%2C%20нужно%20обучение%20персонала",
-      linkText: "Записаться на обучение",
+      link: "https://max.ru/u/f9LHodD0cOJxYN8sAvpR2v5GBMwKhiy8tMyKWG9eojcA0smwOC9-jpYirTI",
+      linkText: "Записаться на обучение в MAX",
       isExternal: true,
     },
     {
@@ -75,8 +75,8 @@ export function ServicesPage() {
         "Ремонт и запчасти",
         "Консультации",
       ],
-      link: "https://wa.me/79180010007?text=Я%20пришел%20из%20приложения%20Цеховик%2C%20нужна%20техническая%20поддержка",
-      linkText: "Получить поддержку",
+      link: "https://max.ru/u/f9LHodD0cOJxYN8sAvpR2v5GBMwKhiy8tMyKWG9eojcA0smwOC9-jpYirTI",
+      linkText: "Получить поддержку в MAX",
       isExternal: true,
     },
   ];
@@ -148,11 +148,11 @@ export function ServicesPage() {
             <div className="flex flex-col sm:flex-row gap-3 justify-center pt-4">
               <Button size="lg" asChild className="animate-pulse-gentle" data-testid="button-contact">
                 <a
-                  href="https://wa.me/79180010007?text=Я%20пришел%20из%20приложения%20Цеховик%2C%20нужна%20консультация"
+                  href="https://max.ru/u/f9LHodD0cOJxYN8sAvpR2v5GBMwKhiy8tMyKWG9eojcA0smwOC9-jpYirTI"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  Связаться с нами
+                  Связаться с нами в MAX
                 </a>
               </Button>
               <Button size="lg" variant="outline" asChild data-testid="button-call-services">

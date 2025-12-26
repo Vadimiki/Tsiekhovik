@@ -226,27 +226,27 @@ export function ProfilePage() {
                 </Card>
               )}
 
-              {/* WhatsApp CTA */}
+              {/* MAX messenger CTA */}
               <Card className="bg-primary text-primary-foreground">
                 <CardContent className="p-4 text-center space-y-3">
                   <p className="font-medium">Готовы оформить заказ?</p>
                   <p className="text-sm opacity-90">
-                    Свяжитесь с нами в WhatsApp для консультации и расчета стоимости
+                    Свяжитесь с нами в мессенджере MAX для консультации и расчета стоимости
                   </p>
                   <Button
                     variant="secondary"
                     size="lg"
                     asChild
                     className="w-full"
-                    data-testid="button-whatsapp-order"
+                    data-testid="button-max-order"
                   >
                     <a
-                      href="https://wa.me/79180010007"
+                      href="https://max.ru/u/f9LHodD0cOJxYN8sAvpR2v5GBMwKhiy8tMyKWG9eojcA0smwOC9-jpYirTI"
                       target="_blank"
                       rel="noopener noreferrer"
                     >
                       <ShoppingCart className="h-5 w-5 mr-2" />
-                      Оформить заказ в WhatsApp
+                      Оформить заказ в MAX
                     </a>
                   </Button>
                 </CardContent>

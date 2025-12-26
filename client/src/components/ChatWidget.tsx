@@ -14,40 +14,30 @@ interface Message {
   content: string;
 }
 
-// WhatsApp contact configuration
-const WHATSAPP_PATTERN = /WhatsApp:\s*\+7\s*918\s*001[-\s]*00[-\s]*07/gi;
-const WHATSAPP_LINK = "https://wa.me/79180010007";
+// MAX messenger contact configuration
+const MAX_LINK = "https://max.ru/u/f9LHodD0cOJxYN8sAvpR2v5GBMwKhiy8tMyKWG9eojcA0smwOC9-jpYirTI";
 
 function MessageContent({ content }: { content: string }) {
-  const match = content.match(WHATSAPP_PATTERN);
-
-  if (!match) {
-    return <p className="text-sm whitespace-pre-wrap break-words">{content}</p>;
-  }
-
-  const parts = content.split(WHATSAPP_PATTERN);
+  // We'll still look for patterns that might look like phone numbers or "WhatsApp" to replace with MAX link
+  const HAS_CONTACT_REQUEST = /WhatsApp|контакт|связаться|напишите нам/gi.test(content);
 
   return (
     <div className="text-sm space-y-2">
-      {parts.map((part, index) => (
-        <div key={index}>
-          {part && <p className="whitespace-pre-wrap break-words">{part}</p>}
-          {index < parts.length - 1 && (
-            <Button
-              variant="default"
-              size="sm"
-              className="w-full mt-2 bg-[#25D366] hover:bg-[#128C7E] text-white gap-2"
-              asChild
-              data-testid="button-whatsapp-chat"
-            >
-              <a href={WHATSAPP_LINK} target="_blank" rel="noopener noreferrer">
-                <MessageCircle className="h-4 w-4" />
-                Написать в WhatsApp
-              </a>
-            </Button>
-          )}
-        </div>
-      ))}
+      <p className="whitespace-pre-wrap break-words">{content}</p>
+      {HAS_CONTACT_REQUEST && (
+        <Button
+          variant="default"
+          size="sm"
+          className="w-full mt-2 bg-primary hover-elevate text-primary-foreground gap-2"
+          asChild
+          data-testid="button-max-chat"
+        >
+          <a href={MAX_LINK} target="_blank" rel="noopener noreferrer">
+            <MessageCircle className="h-4 w-4" />
+            Написать в MAX
+          </a>
+        </Button>
+      )}
     </div>
   );
 }

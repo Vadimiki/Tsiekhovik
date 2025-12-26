@@ -398,12 +398,12 @@ export function MachineryDetailPage({ onChatOpen }: MachineryDetailPageProps) {
               data-testid="button-request-leasing"
             >
               <a
-                href="https://wa.me/79778040433?text=Я%20пришел%20из%20приложения%20Цеховик%2C%20мне%20нужен%20лизинг"
+                href="https://max.ru/u/f9LHodD0cOJxYN8sAvpR2v5GBMwKhiy8tMyKWG9eojcA0smwOC9-jpYirTI"
                 target="_blank"
                 rel="noopener noreferrer"
               >
                 <CreditCard className="h-5 w-5" />
-                <span>Получить расчет лизинга</span>
+                <span>Получить расчет лизинга в MAX</span>
               </a>
             </Button>
           </div>
