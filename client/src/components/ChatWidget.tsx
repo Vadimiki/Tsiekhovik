@@ -17,14 +17,17 @@ interface Message {
 // MAX messenger contact configuration
 const MAX_LINK = "https://max.ru/u/f9LHodD0cOJxYN8sAvpR2v5GBMwKhiy8tMyKWG9eojcA0smwOC9-jpYirTI";
 
-function MessageContent({ content }: { content: string }) {
-  // We'll still look for patterns that might look like phone numbers or "WhatsApp" to replace with MAX link
-  const HAS_CONTACT_REQUEST = /WhatsApp|контакт|связаться|напишите нам/gi.test(content);
+function MessageContent({ content, isAssistant }: { content: string; isAssistant: boolean }) {
+  // Remove the MAX link from displayed text to avoid duplication (since we show it as button)
+  const cleanedContent = content.replace(/MAX:\s*https:\/\/max\.ru\/[^\s\n]+/gi, '').trim();
+  
+  // Always show MAX button for assistant messages
+  const showMaxButton = isAssistant;
 
   return (
     <div className="text-sm space-y-2">
-      <p className="whitespace-pre-wrap break-words">{content}</p>
-      {HAS_CONTACT_REQUEST && (
+      <p className="whitespace-pre-wrap break-words">{cleanedContent}</p>
+      {showMaxButton && (
         <Button
           variant="default"
           size="sm"
@@ -100,7 +103,7 @@ export function ChatWidget({ isOpen, onClose, machineryContext }: ChatWidgetProp
       console.error("Chat error:", error);
       setMessages((prev) => [
         ...prev,
-        { role: "assistant", content: "Извините, сервис временно недоступен. Пожалуйста, попробуйте позже или свяжитесь с нами по WhatsApp: +7 918 001-00-07" },
+        { role: "assistant", content: "Извините, сервис временно недоступен. Пожалуйста, попробуйте позже или свяжитесь с нами в мессенджере MAX." },
       ]);
     },
   });
@@ -118,7 +121,7 @@ export function ChatWidget({ isOpen, onClose, machineryContext }: ChatWidgetProp
         ...prev,
         { 
           role: "assistant", 
-          content: "К сожалению, AI-консультант недоступен в офлайн-режиме. Для получения консультации подключитесь к интернету или свяжитесь с нами напрямую:\n\nWhatsApp: +7 918 001-00-07\n\nКаталог оборудования доступен для просмотра офлайн." 
+          content: "К сожалению, AI-консультант недоступен в офлайн-режиме. Для получения консультации подключитесь к интернету или свяжитесь с нами в мессенджере MAX.\n\nКаталог оборудования доступен для просмотра офлайн." 
         },
       ]);
       return;
@@ -191,7 +194,7 @@ export function ChatWidget({ isOpen, onClose, machineryContext }: ChatWidgetProp
                           : "bg-muted text-foreground"
                       }`}
                     >
-                      <MessageContent content={message.content} />
+                      <MessageContent content={message.content} isAssistant={message.role === "assistant"} />
                     </div>
                     {message.role === "user" && (
                       <div className="h-8 w-8 rounded-full bg-secondary flex items-center justify-center flex-shrink-0">

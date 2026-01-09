@@ -293,12 +293,12 @@ export default function ROICalculatorPage() {
                 </Button>
                 <Button asChild variant="outline">
                   <a 
-                    href="https://wa.me/79180010007?text=Я%20пришел%20из%20приложения%20Цеховик%2C%20нужна%20консультация%20по%20расчету%20окупаемости%20станка"
+                    href="https://max.ru/u/f9LHodD0cOJxYN8sAvpR2v5GBMwKhiy8tMyKWG9eojcA0smwOC9-jpYirTI"
                     target="_blank"
                     rel="noopener noreferrer"
-                    data-testid="button-whatsapp-roi"
+                    data-testid="button-max-roi"
                   >
-                    Написать в WhatsApp
+                    Написать в MAX
                   </a>
                 </Button>
               </div>

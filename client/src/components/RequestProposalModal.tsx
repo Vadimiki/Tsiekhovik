@@ -31,10 +31,14 @@ export function RequestProposalModal({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
+    // Open MAX messenger - user can paste the message manually
+    const maxUrl = "https://max.ru/u/f9LHodD0cOJxYN8sAvpR2v5GBMwKhiy8tMyKWG9eojcA0smwOC9-jpYirTI";
+    
+    // Copy message to clipboard for user convenience
     const message = `Здравствуйте! Запрашиваю коммерческое предложение на оборудование:\n\nНазвание: ${machineryName}\nИмя: ${clientName}\nТелефон: ${phone}\nEmail: ${email}\n${comment ? `Комментарий: ${comment}` : ""}`;
-
-    const whatsappUrl = `https://wa.me/79180010007?text=${encodeURIComponent(message)}`;
-    window.open(whatsappUrl, "_blank");
+    navigator.clipboard.writeText(message).catch(() => {});
+    
+    window.open(maxUrl, "_blank");
     
     // Close modal and reset form
     onOpenChange(false);
