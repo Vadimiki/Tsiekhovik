@@ -1,12 +1,8 @@
-[
-  {
-    "relation": ["delegate_permission/common.handle_all_urls"],
-    "target": {
-      "namespace": "android_app",
-      "package_name": "pro.cehovik.twa",
-      "sha256_cert_fingerprints": [
-        "EC:DB:2F:51:23:51:94:1B:28:8F:89:66:DD:78:26:FE:6D:45:D4:68:19:92:69:62:DB:0D:5E:F3:D8:EB:E1:BE"
-      ]
-    }
-  }
-]
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "pro.cehovik.twa",
+        "sha256_cert_fingerprints": ["DD:0A:64:64:E2:23:9C:B3:A5:74:0E:4B:D2:9D:76:D6:AC:72:79:11:01:8C:3A:5D:51:91:7E:A1:CC:B5:6E:EC"]
+      }
+    }]
