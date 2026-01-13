@@ -18,11 +18,17 @@ interface Message {
 const MAX_LINK = "https://max.ru/u/f9LHodD0cOJxYN8sAvpR2v5GBMwKhiy8tMyKWG9eojcA0smwOC9-jpYirTI";
 
 function MessageContent({ content, isAssistant }: { content: string; isAssistant: boolean }) {
+  // Detect MAX link pattern in AI responses
+  const hasMaxLink = /MAX:\s*https:\/\/max\.ru\/[^\s\n]+/gi.test(content);
+  
+  // Also check for contact-related keywords
+  const hasContactRequest = /контакт|связаться|напишите|КП|предложение|заявк/gi.test(content);
+  
   // Remove the MAX link from displayed text to avoid duplication (since we show it as button)
   const cleanedContent = content.replace(/MAX:\s*https:\/\/max\.ru\/[^\s\n]+/gi, '').trim();
   
-  // Always show MAX button for assistant messages
-  const showMaxButton = isAssistant;
+  // Show MAX button only when keywords detected or MAX link present (for assistant messages only)
+  const showMaxButton = isAssistant && (hasMaxLink || hasContactRequest);
 
   return (
     <div className="text-sm space-y-2">
