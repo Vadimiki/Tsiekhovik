@@ -1,7 +1,7 @@
 import { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'ru.cehovik.app',
+  appId: 'pro.cehovik.twa',
   appName: 'ЦЕХОВИК',
   webDir: 'dist/public',
   server: {
