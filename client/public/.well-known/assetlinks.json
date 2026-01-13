@@ -3,6 +3,6 @@
       "target": {
         "namespace": "android_app",
         "package_name": "pro.cehovik.twa",
-        "sha256_cert_fingerprints": ["AB:97:FE:51:73:A5:CF:20:8D:A3:38:BB:6F:E8:EB:D7:33:96:DD:A0:C4:F7:09:59:06:B2:D2:AA:B4:E4:FB:C7"]
+        "sha256_cert_fingerprints": ["EC:4B:B3:26:F7:1C:B5:71:E8:76:08:83:75:56:A9:78:91:E2:CE:43:78:F3:AB:E8:43:0D:53:A9:8D:93:55:E4"]
       }
     }]
