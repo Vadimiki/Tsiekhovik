@@ -64,7 +64,35 @@ npx cap sync android
 
 ---
 
-## Шаг 5: Открытие в Android Studio
+## Шаг 5: Применение Android ресурсов (АВТОМАТИЧЕСКИ)
+
+Все необходимые Android файлы уже подготовлены в папке `android-resources/`.
+
+### Вариант A: Автоматический скрипт (рекомендуется)
+
+```bash
+./scripts/setup-android.sh
+```
+
+### Вариант B: Ручное копирование
+
+**Linux/Mac:**
+```bash
+cp -r android-resources/app/src/main/res/* android/app/src/main/res/
+cp android-resources/app/src/main/java/pro/cehovik/twa/MainActivity.java android/app/src/main/java/pro/cehovik/twa/
+npx cap sync android
+```
+
+**Windows PowerShell:**
+```powershell
+Copy-Item -Recurse -Force android-resources\app\src\main\res\* android\app\src\main\res\
+Copy-Item -Force android-resources\app\src\main\java\pro\cehovik\twa\MainActivity.java android\app\src\main\java\pro\cehovik\twa\
+npx cap sync android
+```
+
+---
+
+## Шаг 6: Открытие в Android Studio
 
 ```bash
 npx cap open android
@@ -74,101 +102,28 @@ npx cap open android
 
 ---
 
-## Шаг 6: Настройка Fullscreen режима (без системных UI элементов)
+## Что делают подготовленные файлы
 
-В Android Studio откройте файл:
-`android/app/src/main/res/values/styles.xml`
+### MainActivity.java
+- Режим "edge-to-edge" - контент отображается под статус баром
+- Прозрачный статус бар с правильной поддержкой safe area
+- Веб-контент использует `env(safe-area-inset-top)` для отступа хедера
+- Поддержка вырезов (notch) на современных телефонах
 
-Замените содержимое на:
+### styles.xml
+- Прозрачный статус бар для edge-to-edge
+- Поддержка вырезов через `windowLayoutInDisplayCutoutMode`
+- Отдельные стили для API < 27 и API 27+
 
-```xml
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <style name="AppTheme" parent="Theme.AppCompat.NoActionBar">
-        <item name="android:windowFullscreen">true</item>
-        <item name="android:windowContentOverlay">@null</item>
-        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
-        <item name="colorPrimary">#35a776</item>
-        <item name="colorPrimaryDark">#000000</item>
-        <item name="colorAccent">#35a776</item>
-        <item name="android:statusBarColor">#000000</item>
-        <item name="android:navigationBarColor">#000000</item>
-    </style>
-
-    <style name="AppTheme.NoActionBar" parent="AppTheme">
-        <item name="windowActionBar">false</item>
-        <item name="windowNoTitle">true</item>
-        <item name="android:windowFullscreen">true</item>
-    </style>
-
-    <style name="AppTheme.NoActionBarLaunch" parent="AppTheme.NoActionBar">
-        <item name="android:background">@drawable/splash</item>
-    </style>
-</resources>
-```
+### colors.xml и strings.xml
+- Цветовая схема приложения (зелёный #35a776, чёрный фон)
+- Название приложения на русском
 
 ---
 
-## Шаг 7: Настройка MainActivity для Immersive Mode
+## Шаг 7: Создание Keystore для подписи
 
-Откройте файл:
-`android/app/src/main/java/pro/cehovik/twa/MainActivity.java`
-
-Добавьте immersive mode:
-
-```java
-package pro.cehovik.twa;
-
-import android.os.Build;
-import android.os.Bundle;
-import android.view.View;
-import android.view.WindowInsets;
-import android.view.WindowInsetsController;
-import com.getcapacitor.BridgeActivity;
-
-public class MainActivity extends BridgeActivity {
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        hideSystemUI();
-    }
-
-    @Override
-    public void onWindowFocusChanged(boolean hasFocus) {
-        super.onWindowFocusChanged(hasFocus);
-        if (hasFocus) {
-            hideSystemUI();
-        }
-    }
-
-    private void hideSystemUI() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            getWindow().setDecorFitsSystemWindows(false);
-            WindowInsetsController controller = getWindow().getInsetsController();
-            if (controller != null) {
-                controller.hide(WindowInsets.Type.statusBars() | WindowInsets.Type.navigationBars());
-                controller.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
-            }
-        } else {
-            View decorView = getWindow().getDecorView();
-            decorView.setSystemUiVisibility(
-                View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
-                | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-                | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
-                | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-                | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
-                | View.SYSTEM_UI_FLAG_FULLSCREEN
-            );
-        }
-    }
-}
-```
-
----
-
-## Шаг 8: Создание Keystore для подписи
-
-В терминале (из папки `android/`):
+В терминале (из папки проекта):
 
 ```bash
 keytool -genkey -v -keystore cehovik-release.keystore -alias cehovik -keyalg RSA -keysize 2048 -validity 10000
@@ -178,7 +133,7 @@ keytool -genkey -v -keystore cehovik-release.keystore -alias cehovik -keyalg RSA
 
 ---
 
-## Шаг 9: Настройка подписи в Gradle
+## Шаг 8: Настройка подписи в Gradle
 
 Откройте `android/app/build.gradle` и добавьте перед блоком `android {}`:
 
@@ -224,7 +179,7 @@ storeFile=cehovik-release.keystore
 
 ---
 
-## Шаг 10: Сборка Release APK
+## Шаг 9: Сборка Release APK
 
 В Android Studio:
 1. **Build** → **Generate Signed Bundle / APK**
@@ -243,7 +198,7 @@ APK будет в: `android/app/build/outputs/apk/release/app-release.apk`
 
 ---
 
-## Шаг 11: Загрузка в RuStore
+## Шаг 10: Загрузка в RuStore
 
 1. Зайдите в [RuStore Console](https://console.rustore.ru/)
 2. Создайте новое приложение
