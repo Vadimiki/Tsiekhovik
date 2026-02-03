@@ -126,6 +126,24 @@ export const purposes = [
   "Промышленность"
 ] as const;
 
+// Currency options for price display
+export const currencies = ["RUB", "CNY", "USD"] as const;
+export type Currency = typeof currencies[number];
+
+// Currency symbols for display
+export const currencySymbols: Record<Currency, string> = {
+  RUB: "₽",
+  CNY: "¥",
+  USD: "$",
+};
+
+// Currency names for UI
+export const currencyNames: Record<Currency, string> = {
+  RUB: "Российский рубль",
+  CNY: "Китайский юань",
+  USD: "Американский доллар",
+};
+
 // Machinery/Equipment
 export const machinery = pgTable("machinery", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -138,7 +156,8 @@ export const machinery = pgTable("machinery", {
   images: text("images").array().default(sql`'{}'`), // Array of up to 10 image URLs
   videoUrl: text("video_url"), // Video URL (YouTube, Vimeo, or direct URL)
   proposalUrl: text("proposal_url"), // Commercial proposal file path
-  price: integer("price"), // Optional price in rubles
+  price: integer("price"), // Optional price
+  currency: text("currency").default("RUB"), // Currency: RUB, CNY, USD
   // New filtering fields
   machineType: text("machine_type"), // Type of machine (токарный, фрезерный, etc)
   material: text("material"), // Material being processed (дерево, металл, etc)
@@ -160,6 +179,7 @@ export const insertMachinerySchema = createInsertSchema(machinery).omit({
   power: z.string().optional(),
   dimensions: z.string().optional(),
   purpose: z.string().optional(),
+  currency: z.enum(currencies).default("RUB"),
 });
 
 export type InsertMachinery = z.infer<typeof insertMachinerySchema>;
