@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useParams, Link, useLocation } from "wouter";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { type Machinery, type Review, insertReviewSchema } from "@shared/schema";
+import { type Machinery, type Review, insertReviewSchema, currencySymbols, type Currency } from "@shared/schema";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -325,7 +325,7 @@ export function MachineryDetailPage({ onChatOpen }: MachineryDetailPageProps) {
               {machinery.price && (
                 <div className="mb-6">
                   <span className="text-3xl font-bold" data-testid="text-price">
-                    {machinery.price.toLocaleString('ru-RU')} ₽
+                    {currencySymbols[(machinery.currency as Currency) || "RUB"]}{machinery.price.toLocaleString('ru-RU')}
                   </span>
                 </div>
               )}

@@ -1,6 +1,6 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { insertMachinerySchema, type InsertMachinery, type Machinery, type Category } from "@shared/schema";
+import { insertMachinerySchema, type InsertMachinery, type Machinery, type Category, currencies, currencySymbols, currencyNames } from "@shared/schema";
 import { z } from "zod";
 import { useState } from "react";
 import {
@@ -47,6 +47,7 @@ const formSchema = insertMachinerySchema.extend({
   specifications: z.string().min(1, "Укажите характеристики"),
   rating: z.coerce.number().min(1).max(5),
   price: z.coerce.number().optional(),
+  currency: z.enum(currencies).default("RUB"),
   videoUrl: z.string().optional().refine(
     (val) => !val || val === '' || z.string().url().safeParse(val).success,
     { message: "Введите корректный URL или оставьте поле пустым" }
@@ -87,6 +88,7 @@ export function MachineryFormDialog({
       videoUrl: "",
       proposalUrl: "",
       price: undefined,
+      currency: "RUB",
     },
   });
 
@@ -105,6 +107,7 @@ export function MachineryFormDialog({
         videoUrl: machinery.videoUrl || "",
         proposalUrl: machinery.proposalUrl || "",
         price: machinery.price || undefined,
+        currency: (machinery.currency as typeof currencies[number]) || "RUB",
       });
     } else {
       setImageUrls([""]);
@@ -119,6 +122,7 @@ export function MachineryFormDialog({
         videoUrl: "",
         proposalUrl: "",
         price: undefined,
+        currency: "RUB",
       });
     }
   }, [machinery, form]);
@@ -353,10 +357,35 @@ export function MachineryFormDialog({
                 name="price"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Цена (₽)</FormLabel>
+                    <FormLabel>Цена</FormLabel>
                     <FormControl>
                       <Input type="number" {...field} data-testid="input-price" />
                     </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="currency"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Валюта</FormLabel>
+                    <Select onValueChange={field.onChange} value={field.value}>
+                      <FormControl>
+                        <SelectTrigger data-testid="select-currency">
+                          <SelectValue placeholder="Выберите валюту" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {currencies.map((curr) => (
+                          <SelectItem key={curr} value={curr}>
+                            {currencySymbols[curr]} {currencyNames[curr]}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                     <FormMessage />
                   </FormItem>
                 )}

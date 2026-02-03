@@ -1,4 +1,4 @@
-import { Machinery } from "@shared/schema";
+import { Machinery, currencySymbols, type Currency } from "@shared/schema";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -149,7 +149,7 @@ export function MachineryCard({
         {machinery.price && (
           <div className="flex items-baseline gap-2">
             <span className="text-2xl font-bold" data-testid={`text-price-${machinery.id}`}>
-              {machinery.price.toLocaleString('ru-RU')} ₽
+              {currencySymbols[(machinery.currency as Currency) || "RUB"]}{machinery.price.toLocaleString('ru-RU')}
             </span>
           </div>
         )}
