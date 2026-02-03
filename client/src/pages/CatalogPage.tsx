@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Search, GitCompare, X } from "lucide-react";
+import { searchItems } from "@/lib/search";
 
 interface CatalogPageProps {
   selectedCategoryId: string | null;
@@ -79,74 +80,64 @@ export function CatalogPage({ selectedCategoryId }: CatalogPageProps) {
     return current;
   }, [categoryMap]);
 
-  const filteredMachinery = machinery.filter((item) => {
-    // Category filter - include subcategories
-    const matchesCategory = !selectedCategoryId || 
-      (item.categoryId ? allowedCategoryIds.includes(item.categoryId) : false);
-    
-    // Search filter
-    const matchesSearch =
-      !searchQuery ||
-      item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      item.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      item.specifications.toLowerCase().includes(searchQuery.toLowerCase());
-    
-    // Machine type filter with fuzzy matching
-    // Check: exact match on machineType OR category name contains the filter value
-    const matchesMachineType = !filters.machineType || (() => {
-      // Exact match on machineType field
-      if (item.machineType === filters.machineType) {
-        return true;
-      }
+  const categoryFilteredMachinery = useMemo(() => {
+    return machinery.filter((item) => {
+      const matchesCategory = !selectedCategoryId || 
+        (item.categoryId ? allowedCategoryIds.includes(item.categoryId) : false);
       
-      // Fuzzy match: check if category name contains the filter value
-      if (item.categoryId) {
-        const itemCategory = allCategories.find(cat => cat.id === item.categoryId);
-        if (itemCategory) {
-          const categoryNameLower = itemCategory.name.toLowerCase();
-          const filterValueLower = filters.machineType.toLowerCase();
-          
-          // Partial match: category contains the filter value (direct match)
-          if (categoryNameLower.includes(filterValueLower)) {
-            return true;
-          }
-          
-          // Normalized fuzzy match: handle Russian adjective endings (ый/ой/ая/ые/ие)
-          const normalizeForMatching = (str: string) => {
-            // Normalize: replace all hyphen variants with ASCII hyphen
-            const normalized = str
-              .replace(/[\u2010\u2011\u2012\u2013\u2014\u2015\uFE58\uFE63\uFF0D-]/g, '-') // Replace all dash variants with ASCII hyphen
-              .replace(/\s+(станки?|станок|центры?|центр|машины?|машина|оборудование)\b/gi, '') // Remove common words
-              .replace(/\s+и\s+/gi, ' ') // Remove "и"
-              .trim();
+      const matchesMachineType = !filters.machineType || (() => {
+        if (item.machineType === filters.machineType) return true;
+        
+        if (item.categoryId) {
+          const itemCategory = allCategories.find(cat => cat.id === item.categoryId);
+          if (itemCategory) {
+            const categoryNameLower = itemCategory.name.toLowerCase();
+            const filterValueLower = filters.machineType.toLowerCase();
             
-            // Guard: only remove endings if string is long enough (> 4 chars)
-            // This prevents empty/short strings from matching everything
-            if (normalized.length > 4) {
-              return normalized.slice(0, -2); // Remove last 2 chars (endings: ый/ой/ая/ые/ие)
-            }
+            if (categoryNameLower.includes(filterValueLower)) return true;
             
-            return normalized;
-          };
-          
-          const normalizedCategory = normalizeForMatching(categoryNameLower);
-          const normalizedFilter = normalizeForMatching(filterValueLower);
-          
-          // Check if normalized category contains normalized filter
-          if (normalizedCategory.includes(normalizedFilter)) {
-            return true;
+            const normalizeForMatching = (str: string) => {
+              const normalized = str
+                .replace(/[\u2010\u2011\u2012\u2013\u2014\u2015\uFE58\uFE63\uFF0D-]/g, '-')
+                .replace(/\s+(станки?|станок|центры?|центр|машины?|машина|оборудование)\b/gi, '')
+                .replace(/\s+и\s+/gi, ' ')
+                .trim();
+              
+              if (normalized.length > 4) return normalized.slice(0, -2);
+              return normalized;
+            };
+            
+            const normalizedCategory = normalizeForMatching(categoryNameLower);
+            const normalizedFilter = normalizeForMatching(filterValueLower);
+            
+            if (normalizedCategory.includes(normalizedFilter)) return true;
           }
         }
-      }
+        return false;
+      })();
       
-      return false;
-    })();
+      const matchesMaterial = !filters.material || item.material === filters.material;
+      
+      return matchesCategory && matchesMachineType && matchesMaterial;
+    });
+  }, [machinery, selectedCategoryId, allowedCategoryIds, filters, allCategories]);
+
+  const filteredMachinery = useMemo(() => {
+    if (!searchQuery.trim()) {
+      return categoryFilteredMachinery;
+    }
     
-    // Material filter
-    const matchesMaterial = !filters.material || item.material === filters.material;
+    const searchResults = searchItems(categoryFilteredMachinery, searchQuery, (item) => [
+      { text: item.name, weight: 3.0 },
+      { text: item.description, weight: 1.5 },
+      { text: item.specifications, weight: 1.0 },
+      { text: item.category, weight: 1.2 },
+      { text: item.machineType || '', weight: 1.0 },
+      { text: item.material || '', weight: 0.8 },
+    ]);
     
-    return matchesCategory && matchesSearch && matchesMachineType && matchesMaterial;
-  });
+    return searchResults.map(result => result.item);
+  }, [categoryFilteredMachinery, searchQuery]);
 
   // Sort machinery when "All categories" is selected
   // Groups by root category and sorts by root category's sort_order

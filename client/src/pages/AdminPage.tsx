@@ -1,11 +1,12 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { type Machinery, type News, type User, type ForumTopic, type ForumPost, type Review } from "@shared/schema";
+import { type Machinery, type News, type User, type ForumTopic, type ForumPost, type Review, currencySymbols, type Currency } from "@shared/schema";
 import { LoginForm } from "@/components/LoginForm";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
 import {
   Table,
   TableBody,
@@ -16,11 +17,12 @@ import {
 } from "@/components/ui/table";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Edit, Trash2, Package, Newspaper, Users, Shield, Star, LogOut, Folder } from "lucide-react";
+import { Plus, Edit, Trash2, Package, Newspaper, Users, Shield, Star, LogOut, Folder, Search, X } from "lucide-react";
 import { MachineryFormDialog } from "@/components/admin/MachineryFormDialog";
 import { NewsFormDialog } from "@/components/admin/NewsFormDialog";
 import { CategoryManagementDialog } from "@/components/admin/CategoryManagementDialog";
 import { format } from "date-fns";
+import { searchItems } from "@/lib/search";
 
 export function AdminPage() {
   const { toast } = useToast();
@@ -29,6 +31,7 @@ export function AdminPage() {
   const [categoryDialogOpen, setCategoryDialogOpen] = useState(false);
   const [editingMachinery, setEditingMachinery] = useState<Machinery | null>(null);
   const [editingNews, setEditingNews] = useState<News | null>(null);
+  const [machinerySearch, setMachinerySearch] = useState("");
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
@@ -84,6 +87,21 @@ export function AdminPage() {
     enabled: isAuthenticated && isAdmin,
     retry: false,
   });
+
+  const filteredMachinery = useMemo(() => {
+    if (!machinerySearch.trim()) {
+      return machinery;
+    }
+    
+    const searchResults = searchItems(machinery, machinerySearch, (item) => [
+      { text: item.name, weight: 3.0 },
+      { text: item.description, weight: 1.5 },
+      { text: item.category, weight: 1.2 },
+      { text: item.specifications, weight: 1.0 },
+    ]);
+    
+    return searchResults.map(result => result.item);
+  }, [machinery, machinerySearch]);
 
   const deleteMachineryMutation = useMutation({
     mutationFn: (id: string) => apiRequest("DELETE", `/api/machinery/${id}`, undefined),
@@ -345,34 +363,57 @@ export function AdminPage() {
           </TabsList>
 
           <TabsContent value="machinery" className="space-y-4">
-            <div className="flex justify-between items-center">
-              <div>
-                <h2 className="text-2xl font-bold">Каталог станков</h2>
-                <p className="text-sm text-muted-foreground">
-                  Всего станков: {machinery.length}
-                </p>
+            <div className="flex flex-col gap-4">
+              <div className="flex justify-between items-center">
+                <div>
+                  <h2 className="text-2xl font-bold">Каталог станков</h2>
+                  <p className="text-sm text-muted-foreground">
+                    {machinerySearch ? `Найдено: ${filteredMachinery.length} из ${machinery.length}` : `Всего станков: ${machinery.length}`}
+                  </p>
+                </div>
+                <div className="flex gap-2">
+                  <Button 
+                    variant="outline" 
+                    onClick={() => migrateCategoriesMutation.mutate()}
+                    disabled={migrateCategoriesMutation.isPending}
+                    data-testid="button-migrate-categories"
+                  >
+                    {migrateCategoriesMutation.isPending ? "Миграция..." : "Мигрировать категории"}
+                  </Button>
+                  <Button 
+                    variant="outline" 
+                    onClick={() => setCategoryDialogOpen(true)} 
+                    data-testid="button-manage-categories"
+                  >
+                    <Folder className="h-4 w-4 mr-2" />
+                    Управление категориями
+                  </Button>
+                  <Button onClick={() => setMachineryDialogOpen(true)} data-testid="button-add-machinery">
+                    <Plus className="h-4 w-4 mr-2" />
+                    Добавить станок
+                  </Button>
+                </div>
               </div>
-              <div className="flex gap-2">
-                <Button 
-                  variant="outline" 
-                  onClick={() => migrateCategoriesMutation.mutate()}
-                  disabled={migrateCategoriesMutation.isPending}
-                  data-testid="button-migrate-categories"
-                >
-                  {migrateCategoriesMutation.isPending ? "Миграция..." : "Мигрировать категории"}
-                </Button>
-                <Button 
-                  variant="outline" 
-                  onClick={() => setCategoryDialogOpen(true)} 
-                  data-testid="button-manage-categories"
-                >
-                  <Folder className="h-4 w-4 mr-2" />
-                  Управление категориями
-                </Button>
-                <Button onClick={() => setMachineryDialogOpen(true)} data-testid="button-add-machinery">
-                  <Plus className="h-4 w-4 mr-2" />
-                  Добавить станок
-                </Button>
+
+              <div className="relative max-w-md">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input
+                  placeholder="Поиск по названию, описанию, категории..."
+                  value={machinerySearch}
+                  onChange={(e) => setMachinerySearch(e.target.value)}
+                  className="pl-9 pr-9"
+                  data-testid="input-admin-machinery-search"
+                />
+                {machinerySearch && (
+                  <button
+                    type="button"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded hover-elevate text-muted-foreground hover:text-foreground"
+                    onClick={() => setMachinerySearch("")}
+                    data-testid="button-clear-admin-search"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                )}
               </div>
             </div>
 
@@ -389,38 +430,46 @@ export function AdminPage() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {machinery.map((item) => (
-                      <TableRow key={item.id} data-testid={`row-machinery-${item.id}`}>
-                        <TableCell className="font-medium">{item.name}</TableCell>
-                        <TableCell>
-                          <Badge variant="outline">{item.category}</Badge>
-                        </TableCell>
-                        <TableCell className="text-center">{item.rating}/5</TableCell>
-                        <TableCell className="text-right">
-                          {item.price ? `${item.price.toLocaleString('ru-RU')} ₽` : "—"}
-                        </TableCell>
-                        <TableCell className="text-right">
-                          <div className="flex justify-end gap-2">
-                            <Button
-                              size="icon"
-                              variant="ghost"
-                              onClick={() => handleEditMachinery(item)}
-                              data-testid={`button-edit-${item.id}`}
-                            >
-                              <Edit className="h-4 w-4" />
-                            </Button>
-                            <Button
-                              size="icon"
-                              variant="ghost"
-                              onClick={() => deleteMachineryMutation.mutate(item.id)}
-                              data-testid={`button-delete-${item.id}`}
-                            >
-                              <Trash2 className="h-4 w-4 text-destructive" />
-                            </Button>
-                          </div>
+                    {filteredMachinery.length === 0 ? (
+                      <TableRow>
+                        <TableCell colSpan={5} className="text-center py-8 text-muted-foreground">
+                          {machinerySearch ? "Станки не найдены. Попробуйте изменить запрос." : "Нет станков в каталоге"}
                         </TableCell>
                       </TableRow>
-                    ))}
+                    ) : (
+                      filteredMachinery.map((item) => (
+                        <TableRow key={item.id} data-testid={`row-machinery-${item.id}`}>
+                          <TableCell className="font-medium">{item.name}</TableCell>
+                          <TableCell>
+                            <Badge variant="outline">{item.category}</Badge>
+                          </TableCell>
+                          <TableCell className="text-center">{item.rating}/5</TableCell>
+                          <TableCell className="text-right">
+                            {item.price ? `${currencySymbols[(item.currency as Currency) || "RUB"]}${item.price.toLocaleString('ru-RU')}` : "—"}
+                          </TableCell>
+                          <TableCell className="text-right">
+                            <div className="flex justify-end gap-2">
+                              <Button
+                                size="icon"
+                                variant="ghost"
+                                onClick={() => handleEditMachinery(item)}
+                                data-testid={`button-edit-${item.id}`}
+                              >
+                                <Edit className="h-4 w-4" />
+                              </Button>
+                              <Button
+                                size="icon"
+                                variant="ghost"
+                                onClick={() => deleteMachineryMutation.mutate(item.id)}
+                                data-testid={`button-delete-${item.id}`}
+                              >
+                                <Trash2 className="h-4 w-4 text-destructive" />
+                              </Button>
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      ))
+                    )}
                   </TableBody>
                 </Table>
               </CardContent>
