@@ -1,7 +1,8 @@
-const CACHE_NAME = 'cehovik-v7-2026-02-09';
-const STATIC_CACHE = 'cehovik-static-v7-2026-02-09';
-const DATA_CACHE = 'cehovik-data-v7-2026-02-09';
-const IMAGE_CACHE = 'cehovik-images-v7-2026-02-09';
+const CACHE_VERSION = 'v8-2026-02-09b';
+const CACHE_NAME = 'cehovik-' + CACHE_VERSION;
+const STATIC_CACHE = 'cehovik-static-' + CACHE_VERSION;
+const DATA_CACHE = 'cehovik-data-' + CACHE_VERSION;
+const IMAGE_CACHE = 'cehovik-images-' + CACHE_VERSION;
 const OFFLINE_PAGE = '/offline.html';
 
 const STATIC_ASSETS = [
@@ -28,57 +29,36 @@ const ONLINE_ONLY_API_ROUTES = [
 ];
 
 self.addEventListener('install', (event) => {
-  console.log('[Service Worker] Installing v6 with offline catalog support...');
+  console.log('[Service Worker] Installing ' + CACHE_VERSION);
   event.waitUntil(
-    Promise.all([
-      caches.open(STATIC_CACHE).then(cache => {
-        console.log('[Service Worker] Caching static assets');
-        return Promise.all(
-          STATIC_ASSETS.map(url => 
-            fetch(url, { cache: 'reload' })
-              .then(response => {
-                if (response.ok) {
-                  return cache.put(url, response);
-                }
-                console.warn('[Service Worker] Failed to cache:', url, response.status);
-              })
-              .catch(err => {
-                console.warn('[Service Worker] Failed to fetch:', url, err.message);
-              })
-          )
-        );
-      }),
-      caches.open(DATA_CACHE).then(cache => {
-        console.log('[Service Worker] Pre-caching catalog data...');
-        return Promise.all(
-          CACHEABLE_API_ROUTES.map(url =>
-            fetch(url)
-              .then(response => {
-                if (response.ok) {
-                  console.log('[Service Worker] Cached:', url);
-                  return cache.put(url, response);
-                }
-              })
-              .catch(err => {
-                console.warn('[Service Worker] Could not pre-cache:', url);
-              })
-          )
-        );
-      })
-    ])
+    caches.open(STATIC_CACHE).then(cache => {
+      console.log('[Service Worker] Caching static assets');
+      return Promise.all(
+        STATIC_ASSETS.map(url => 
+          fetch(url, { cache: 'reload' })
+            .then(response => {
+              if (response.ok) {
+                return cache.put(url, response);
+              }
+              console.warn('[Service Worker] Failed to cache:', url, response.status);
+            })
+            .catch(err => {
+              console.warn('[Service Worker] Failed to fetch:', url, err.message);
+            })
+        )
+      );
+    })
   );
   self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
-  console.log('[Service Worker] Activating v6 with full offline machinery details...');
+  console.log('[Service Worker] Activating ' + CACHE_VERSION);
   event.waitUntil(
     caches.keys().then(cacheNames => {
       return Promise.all(
         cacheNames
-          .filter(name => 
-            !name.includes('v7-2026-02-09')
-          )
+          .filter(name => !name.includes(CACHE_VERSION))
           .map(name => {
             console.log('[Service Worker] Deleting old cache:', name);
             return caches.delete(name);
@@ -87,13 +67,34 @@ self.addEventListener('activate', (event) => {
     })
   );
   event.waitUntil(clients.claim());
-  event.waitUntil(precacheAllMachineryDetails());
+  event.waitUntil(refreshCatalogData());
 });
+
+async function refreshCatalogData() {
+  console.log('[Service Worker] Refreshing catalog data on activate...');
+  try {
+    const cache = await caches.open(DATA_CACHE);
+    for (const route of CACHEABLE_API_ROUTES) {
+      try {
+        const response = await fetch(route, { cache: 'no-store' });
+        if (response.ok) {
+          await cache.put(route, response.clone());
+          console.log('[Service Worker] Refreshed cache:', route);
+        }
+      } catch (err) {
+        console.warn('[Service Worker] Could not refresh:', route);
+      }
+    }
+    await precacheAllMachineryDetails();
+  } catch (err) {
+    console.warn('[Service Worker] Failed to refresh catalog data:', err);
+  }
+}
 
 async function precacheAllMachineryDetails() {
   console.log('[Service Worker] Pre-caching all machinery details for offline...');
   try {
-    const response = await fetch('/api/machinery');
+    const response = await fetch('/api/machinery', { cache: 'no-store' });
     if (!response.ok) return;
     
     const machinery = await response.json();
@@ -177,7 +178,7 @@ self.addEventListener('fetch', (event) => {
 
     if (isCacheable) {
       event.respondWith(
-        fetch(request)
+        fetch(new Request(request.url, { cache: 'no-store' }))
           .then(response => {
             if (response.ok) {
               const clonedResponse = response.clone();
@@ -311,6 +312,15 @@ self.addEventListener('message', (event) => {
     self.skipWaiting();
   }
   
+  if (event.data && event.data.type === 'FORCE_REFRESH') {
+    event.waitUntil(
+      Promise.all([
+        caches.delete(DATA_CACHE),
+        caches.delete(IMAGE_CACHE)
+      ]).then(() => refreshCatalogData())
+    );
+  }
+  
   if (event.data && event.data.type === 'CACHE_URLS') {
     const urls = event.data.urls || [];
     event.waitUntil(
@@ -419,23 +429,8 @@ self.addEventListener('notificationclick', (event) => {
 self.addEventListener('sync', (event) => {
   console.log('[Service Worker] Background sync:', event.tag);
   if (event.tag === 'sync-catalog') {
-    event.waitUntil(syncCatalog());
+    event.waitUntil(
+      refreshCatalogData()
+    );
   }
 });
-
-async function syncCatalog() {
-  console.log('[Service Worker] Syncing catalog data...');
-  const cache = await caches.open(DATA_CACHE);
-  
-  for (const route of CACHEABLE_API_ROUTES) {
-    try {
-      const response = await fetch(route);
-      if (response.ok) {
-        await cache.put(route, response);
-        console.log('[Service Worker] Synced:', route);
-      }
-    } catch (err) {
-      console.warn('[Service Worker] Sync failed for:', route);
-    }
-  }
-}
