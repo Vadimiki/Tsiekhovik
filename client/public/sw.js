@@ -1,7 +1,7 @@
-const CACHE_NAME = 'cehovik-v6-2024-12-03';
-const STATIC_CACHE = 'cehovik-static-v6-2024-12-03';
-const DATA_CACHE = 'cehovik-data-v6-2024-12-03';
-const IMAGE_CACHE = 'cehovik-images-v6-2024-12-03';
+const CACHE_NAME = 'cehovik-v7-2026-02-09';
+const STATIC_CACHE = 'cehovik-static-v7-2026-02-09';
+const DATA_CACHE = 'cehovik-data-v7-2026-02-09';
+const IMAGE_CACHE = 'cehovik-images-v7-2026-02-09';
 const OFFLINE_PAGE = '/offline.html';
 
 const STATIC_ASSETS = [
@@ -77,7 +77,7 @@ self.addEventListener('activate', (event) => {
       return Promise.all(
         cacheNames
           .filter(name => 
-            !name.includes('v6-2024-12-03')
+            !name.includes('v7-2026-02-09')
           )
           .map(name => {
             console.log('[Service Worker] Deleting old cache:', name);
