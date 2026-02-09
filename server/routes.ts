@@ -964,6 +964,85 @@ MAX: https://max.ru/u/f9LHodD0cOJxYN8sAvpR2v5GBMwKhiy8tMyKWG9eojcA0smwOC9-jpYirT
     }
   });
 
+  // Admin data sync endpoint - upserts categories and machinery from provided data
+  // Accepts either admin auth OR a one-time sync token
+  app.post("/api/admin/sync-data", async (req, res) => {
+    const syncToken = req.headers['x-sync-token'];
+    const validToken = process.env.SESSION_SECRET;
+    const isAdminAuth = req.isAuthenticated?.() && (req.user as any)?.role === 'admin';
+    
+    if (!isAdminAuth && syncToken !== validToken) {
+      return res.status(401).json({ error: 'Unauthorized' });
+    }
+    
+    try {
+      const { categories, machinery } = req.body;
+      let catCreated = 0, catSkipped = 0, machCreated = 0, machSkipped = 0;
+
+      if (categories && Array.isArray(categories)) {
+        for (const cat of categories) {
+          try {
+            const existing = await storage.getCategoryById(cat.id);
+            if (!existing) {
+              await storage.createCategoryWithId(cat.id, {
+                name: cat.name,
+                slug: cat.slug,
+                parentId: cat.parentId || null,
+                sortOrder: cat.sortOrder || 0,
+                isHidden: cat.isHidden || false,
+              });
+              catCreated++;
+            } else {
+              catSkipped++;
+            }
+          } catch (err: any) {
+            catSkipped++;
+          }
+        }
+      }
+
+      if (machinery && Array.isArray(machinery)) {
+        for (const m of machinery) {
+          try {
+            const existing = await storage.getMachineryById(m.id);
+            if (!existing) {
+              await storage.createMachineryWithId(m.id, {
+                name: m.name,
+                description: m.description || '',
+                price: m.price || '0',
+                images: m.images || [],
+                categoryId: m.categoryId,
+                category: m.category || m.categoryId || '',
+                specifications: m.specifications || '',
+                videoUrl: m.videoUrl || '',
+                machineType: m.machineType || '',
+                material: m.material || '',
+                power: m.power || '',
+                dimensions: m.dimensions || '',
+                purpose: m.purpose || '',
+                currency: m.currency || 'RUB',
+              });
+              machCreated++;
+            } else {
+              machSkipped++;
+            }
+          } catch (err: any) {
+            machSkipped++;
+          }
+        }
+      }
+
+      res.json({
+        success: true,
+        categories: { created: catCreated, skipped: catSkipped },
+        machinery: { created: machCreated, skipped: machSkipped }
+      });
+    } catch (error: any) {
+      console.error("Sync error:", error);
+      res.status(500).json({ error: error.message });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

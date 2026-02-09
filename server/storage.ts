@@ -58,6 +58,8 @@ export interface IStorage {
   getMachineryByCategory(category: string): Promise<Machinery[]>;
   getMachineryByCategoryId(categoryId: string): Promise<Machinery[]>;
   createMachinery(machinery: InsertMachinery): Promise<Machinery>;
+  createCategoryWithId(id: string, category: InsertCategory): Promise<Category>;
+  createMachineryWithId(id: string, machinery: InsertMachinery): Promise<Machinery>;
   updateMachinery(id: string, machinery: Partial<InsertMachinery>): Promise<Machinery | undefined>;
   deleteMachinery(id: string): Promise<boolean>;
 
@@ -268,6 +270,18 @@ export class DatabaseStorage implements IStorage {
   async createMachinery(insertMachinery: InsertMachinery): Promise<Machinery> {
     const [machinery] = await db.insert(machineryTable).values(insertMachinery).returning();
     return machinery;
+  }
+
+  async createCategoryWithId(id: string, category: InsertCategory): Promise<Category> {
+    const values = { ...category, id } as any;
+    const [result] = await db.insert(categoriesTable).values(values).returning();
+    return result;
+  }
+
+  async createMachineryWithId(id: string, machinery: InsertMachinery): Promise<Machinery> {
+    const values = { ...machinery, id } as any;
+    const [result] = await db.insert(machineryTable).values(values).returning();
+    return result;
   }
 
   async updateMachinery(
