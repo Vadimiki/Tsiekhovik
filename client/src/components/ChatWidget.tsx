@@ -64,7 +64,7 @@ export function ChatWidget({ isOpen, onClose, machineryContext }: ChatWidgetProp
     if (machineryContext) {
       return `Здравствуйте! Вижу, вы смотрите "${machineryContext.name}". Отличный выбор! Готов рассказать о преимуществах этого станка и помочь с покупкой. Какие вопросы у вас возникли?`;
     }
-    return "Здравствуйте! Я AI-консультант ЦЕХОВИК. Помогу вам выбрать идеальное оборудование для вашего бизнеса. Расскажите, какие задачи вы планируете решать?";
+    return "Здравствуйте! Я ваш консультант по станкам от компании ЦЕХОВИК. Чем могу помочь?";
   };
 
   const [messages, setMessages] = useState<Message[]>([
