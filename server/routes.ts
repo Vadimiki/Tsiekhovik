@@ -573,7 +573,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
               const shortDesc = m.description.length > 100 
                 ? m.description.substring(0, 100) + '...' 
                 : m.description;
-              return `  • ${m.name} - ${priceStr} | ${shortDesc}`;
+              const link = `https://cehovik.pro/machinery/${m.id}`;
+              return `  • ${m.name} - ${priceStr} | ${link} | ${shortDesc}`;
             })
             .join('\n');
           
@@ -632,9 +633,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
 ${machineryCatalog}
 ${contextInfo}
 
+# ССЫЛКИ НА СТАНКИ
+- В каталоге у каждого станка есть прямая ссылка на страницу на сайте cehovik.pro
+- Когда рекомендуешь станок, ОБЯЗАТЕЛЬНО давай клиенту ссылку на него с сайта cehovik.pro
+- Формат ссылки: https://cehovik.pro/machinery/ID_СТАНКА
+- ЗАПРЕЩЕНО давать ссылки на другие сайты - только cehovik.pro!
+
 # ВАЖНО
-- Всегда предлагай конкретные модели станков из каталога выше
-- ЗАПРЕЩЕНО выдумывать станки или цены - используй ТОЛЬКО данные из каталога
+- Всегда предлагай конкретные модели станков из каталога выше и давай ссылки на них
+- ЗАПРЕЩЕНО выдумывать станки, цены или ссылки - используй ТОЛЬКО данные из каталога
+- ЗАПРЕЩЕНО ссылаться на сторонние сайты - только ссылки с cehovik.pro
 - При отсутствии информации о конкретном станке - рекомендуй связаться с менеджером
 - Подчеркивай преимущества оборудования
 - Интересуйся бюджетом и требованиями клиента для точного подбора
