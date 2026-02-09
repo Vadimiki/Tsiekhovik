@@ -214,6 +214,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/categories", async (req, res) => {
     try {
       const categories = await storage.getAllCategories();
+      res.set('Cache-Control', 'no-store, no-cache, must-revalidate');
+      res.set('Pragma', 'no-cache');
       res.json(categories);
     } catch (error: any) {
       res.status(500).json({ message: error.message });
@@ -338,6 +340,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           categoryId: item.categoryId
         })));
       }
+      res.set('Cache-Control', 'no-store, no-cache, must-revalidate');
+      res.set('Pragma', 'no-cache');
       res.json(machinery);
     } catch (error) {
       console.error("[GET MACHINERY] Error:", error);
