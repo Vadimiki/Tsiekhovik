@@ -966,6 +966,36 @@ MAX: https://max.ru/u/f9LHodD0cOJxYN8sAvpR2v5GBMwKhiy8tMyKWG9eojcA0smwOC9-jpYirT
 
   // Admin data sync endpoint - upserts categories and machinery from provided data
   // Accepts either admin auth OR a one-time sync token
+  app.post("/api/admin/delete-categories", async (req, res) => {
+    const syncToken = req.headers['x-sync-token'];
+    const validToken = process.env.SESSION_SECRET;
+    const isAdminAuth = req.isAuthenticated?.() && (req.user as any)?.role === 'admin';
+    
+    if (!isAdminAuth && syncToken !== validToken) {
+      return res.status(401).json({ error: 'Unauthorized' });
+    }
+    
+    try {
+      const { ids } = req.body;
+      if (!ids || !Array.isArray(ids)) {
+        return res.status(400).json({ error: 'ids array required' });
+      }
+      let deleted = 0, failed = 0;
+      for (const id of ids) {
+        try {
+          const result = await storage.deleteCategory(id);
+          if (result) deleted++;
+          else failed++;
+        } catch (err: any) {
+          failed++;
+        }
+      }
+      res.json({ success: true, deleted, failed });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
   app.post("/api/admin/sync-data", async (req, res) => {
     const syncToken = req.headers['x-sync-token'];
     const validToken = process.env.SESSION_SECRET;
