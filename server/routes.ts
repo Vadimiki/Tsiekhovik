@@ -619,7 +619,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 # КОНТАКТЫ ДЛЯ СВЯЗИ
 Используй эту информацию, если клиент долго не отвечает или нужна помощь менеджера:
 - Телефоны: +7 (918) 001-00-07, +7 (964) 918-82-08
-- Email: pmtindustry@yandex.ru
+- Email: alyohin-group@yandex.ru
 - MAX: https://max.ru/u/f9LHodD0cOJxYN8sAvpR2v5GBMwKhiy8tMyKWG9eojcA0smwOC9-jpYirTI
 - Режим работы: Понедельник-Пятница 9:00-18:00, Суббота-Воскресенье выходной
 

@@ -101,11 +101,11 @@ export default function ContactsPage() {
                   <div>
                     <p className="font-semibold">Email</p>
                     <a 
-                      href="mailto:pmtindustry@yandex.ru" 
+                      href="mailto:alyohin-group@yandex.ru" 
                       className="text-sm text-primary hover:underline"
                       data-testid="link-email"
                     >
-                      pmtindustry@yandex.ru
+                      alyohin-group@yandex.ru
                     </a>
                   </div>
                 </div>
@@ -182,7 +182,7 @@ export default function ContactsPage() {
                 variant="outline"
                 data-testid="button-email-cta"
               >
-                <a href="mailto:pmtindustry@yandex.ru">
+                <a href="mailto:alyohin-group@yandex.ru">
                   <Mail className="h-4 w-4 mr-2" />
                   Написать письмо
                 </a>
