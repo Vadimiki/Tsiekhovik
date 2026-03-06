@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { type Machinery, type News, type User, type ForumTopic, type ForumPost, type Review, currencySymbols, type Currency } from "@shared/schema";
 import { LoginForm } from "@/components/LoginForm";
@@ -22,7 +22,6 @@ import { MachineryFormDialog } from "@/components/admin/MachineryFormDialog";
 import { NewsFormDialog } from "@/components/admin/NewsFormDialog";
 import { CategoryManagementDialog } from "@/components/admin/CategoryManagementDialog";
 import { format } from "date-fns";
-import { searchItems } from "@/lib/search";
 
 export function AdminPage() {
   const { toast } = useToast();
@@ -32,9 +31,22 @@ export function AdminPage() {
   const [editingMachinery, setEditingMachinery] = useState<Machinery | null>(null);
   const [editingNews, setEditingNews] = useState<News | null>(null);
   const [machinerySearch, setMachinerySearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
+
+  // Debounce search to avoid freezing UI on large datasets
+  useEffect(() => {
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    debounceRef.current = setTimeout(() => {
+      setDebouncedSearch(machinerySearch);
+    }, 300);
+    return () => {
+      if (debounceRef.current) clearTimeout(debounceRef.current);
+    };
+  }, [machinerySearch]);
 
   // Check authentication status and admin role
   useEffect(() => {
@@ -89,19 +101,15 @@ export function AdminPage() {
   });
 
   const filteredMachinery = useMemo(() => {
-    if (!machinerySearch.trim()) {
-      return machinery;
-    }
-    
-    const searchResults = searchItems(machinery, machinerySearch, (item) => [
-      { text: item.name, weight: 3.0 },
-      { text: item.description, weight: 1.5 },
-      { text: item.category, weight: 1.2 },
-      { text: item.specifications, weight: 1.0 },
-    ]);
-    
-    return searchResults.map(result => result.item);
-  }, [machinery, machinerySearch]);
+    const query = debouncedSearch.trim().toLowerCase();
+    if (!query) return machinery;
+    return machinery.filter(item =>
+      (item.name || "").toLowerCase().includes(query) ||
+      (item.category || "").toLowerCase().includes(query) ||
+      (item.description || "").toLowerCase().includes(query) ||
+      (item.specifications || "").toLowerCase().includes(query)
+    );
+  }, [machinery, debouncedSearch]);
 
   const deleteMachineryMutation = useMutation({
     mutationFn: (id: string) => apiRequest("DELETE", `/api/machinery/${id}`, undefined),
@@ -443,7 +451,7 @@ export function AdminPage() {
                           <TableCell>
                             <Badge variant="outline">{item.category}</Badge>
                           </TableCell>
-                          <TableCell className="text-center">{item.rating}/5</TableCell>
+                          <TableCell className="text-center">{item.rating ? `${item.rating}/5` : "—"}</TableCell>
                           <TableCell className="text-right">
                             {item.price ? `${currencySymbols[(item.currency as Currency) || "RUB"]}${item.price.toLocaleString('ru-RU')}` : "—"}
                           </TableCell>

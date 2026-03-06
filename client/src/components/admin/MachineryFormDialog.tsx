@@ -89,6 +89,11 @@ export function MachineryFormDialog({
       proposalUrl: "",
       price: undefined,
       currency: "RUB",
+      machineType: "",
+      material: "",
+      power: "",
+      dimensions: "",
+      purpose: "",
     },
   });
 
@@ -102,12 +107,17 @@ export function MachineryFormDialog({
         categoryId: machinery.categoryId || "",
         description: machinery.description,
         specifications: machinery.specifications,
-        rating: machinery.rating,
+        rating: machinery.rating || 3,
         images: machinery.images || [],
         videoUrl: machinery.videoUrl || "",
         proposalUrl: machinery.proposalUrl || "",
         price: machinery.price || undefined,
         currency: (machinery.currency as typeof currencies[number]) || "RUB",
+        machineType: machinery.machineType || "",
+        material: machinery.material || "",
+        power: machinery.power || "",
+        dimensions: machinery.dimensions || "",
+        purpose: machinery.purpose || "",
       });
     } else {
       setImageUrls([""]);
