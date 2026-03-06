@@ -437,15 +437,53 @@ export class DatabaseStorage implements IStorage {
   }
 
   async approveReview(id: string): Promise<boolean> {
+    const [review] = await db.select().from(reviewsTable).where(eq(reviewsTable.id, id));
+    if (!review) return false;
+
     const result = await db
       .update(reviewsTable)
       .set({ approved: true })
       .where(eq(reviewsTable.id, id));
+
+    if (result.rowCount && result.rowCount > 0) {
+      const approvedReviews = await db
+        .select()
+        .from(reviewsTable)
+        .where(and(eq(reviewsTable.machineryId, review.machineryId), eq(reviewsTable.approved, true)));
+
+      if (approvedReviews.length > 0) {
+        const avg = approvedReviews.reduce((sum, r) => sum + r.rating, 0) / approvedReviews.length;
+        const newRating = Math.round(avg);
+        await db
+          .update(machineryTable)
+          .set({ rating: newRating })
+          .where(eq(machineryTable.id, review.machineryId));
+      }
+    }
+
     return result.rowCount !== null && result.rowCount > 0;
   }
 
   async deleteReview(id: string): Promise<boolean> {
+    const [review] = await db.select().from(reviewsTable).where(eq(reviewsTable.id, id));
     const result = await db.delete(reviewsTable).where(eq(reviewsTable.id, id));
+
+    if (review && result.rowCount && result.rowCount > 0) {
+      const approvedReviews = await db
+        .select()
+        .from(reviewsTable)
+        .where(and(eq(reviewsTable.machineryId, review.machineryId), eq(reviewsTable.approved, true)));
+
+      const newRating = approvedReviews.length > 0
+        ? Math.round(approvedReviews.reduce((sum, r) => sum + r.rating, 0) / approvedReviews.length)
+        : 0;
+
+      await db
+        .update(machineryTable)
+        .set({ rating: newRating })
+        .where(eq(machineryTable.id, review.machineryId));
+    }
+
     return result.rowCount !== null && result.rowCount > 0;
   }
 
