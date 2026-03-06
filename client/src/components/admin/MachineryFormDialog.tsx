@@ -45,7 +45,7 @@ interface MachineryFormDialogProps {
 
 const formSchema = insertMachinerySchema.extend({
   specifications: z.string().min(1, "Укажите характеристики"),
-  rating: z.coerce.number().min(1).max(5),
+  rating: z.coerce.number().min(0).max(5),
   price: z.coerce.number().optional(),
   currency: z.enum(currencies).default("RUB"),
   videoUrl: z.string().optional().refine(
@@ -83,7 +83,7 @@ export function MachineryFormDialog({
       categoryId: "",
       description: "",
       specifications: "",
-      rating: 3,
+      rating: 0,
       images: [],
       videoUrl: "",
       proposalUrl: "",
@@ -107,7 +107,7 @@ export function MachineryFormDialog({
         categoryId: machinery.categoryId || "",
         description: machinery.description,
         specifications: machinery.specifications,
-        rating: machinery.rating || 3,
+        rating: machinery.rating ?? 0,
         images: machinery.images || [],
         videoUrl: machinery.videoUrl || "",
         proposalUrl: machinery.proposalUrl || "",
@@ -127,7 +127,7 @@ export function MachineryFormDialog({
         categoryId: "",
         description: "",
         specifications: "",
-        rating: 3,
+        rating: 0,
         images: [],
         videoUrl: "",
         proposalUrl: "",

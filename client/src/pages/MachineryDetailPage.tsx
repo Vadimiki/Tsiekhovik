@@ -215,6 +215,7 @@ export function MachineryDetailPage({ onChatOpen }: MachineryDetailPageProps) {
   const specifications = machinery.specifications || "";
 
   const getRatingColor = (rating: number) => {
+    if (rating === 0) return "text-muted-foreground";
     if (rating >= 4) return "text-primary";
     if (rating <= 2) return "text-destructive";
     return "text-muted-foreground";
@@ -318,7 +319,7 @@ export function MachineryDetailPage({ onChatOpen }: MachineryDetailPageProps) {
                   ))}
                 </div>
                 <span className={`text-lg font-medium ${getRatingColor(machinery.rating)}`} data-testid="text-rating">
-                  {machinery.rating}/5
+                  {machinery.rating === 0 ? "Нет оценки" : `${machinery.rating}/5`}
                 </span>
               </div>
 

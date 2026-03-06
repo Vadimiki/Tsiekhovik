@@ -152,7 +152,7 @@ export const machinery = pgTable("machinery", {
   categoryId: varchar("category_id"), // New hierarchical category reference
   description: text("description").notNull(),
   specifications: text("specifications").notNull(), // Plain text specs with line breaks
-  rating: integer("rating").notNull().default(3), // 1-5 rating for comparison
+  rating: integer("rating").notNull().default(0), // 0-5 rating for comparison
   images: text("images").array().default(sql`'{}'`), // Array of up to 10 image URLs
   videoUrl: text("video_url"), // Video URL (YouTube, Vimeo, or direct URL)
   proposalUrl: text("proposal_url"), // Commercial proposal file path

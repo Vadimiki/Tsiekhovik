@@ -71,6 +71,7 @@ export function MachineryCard({
   };
 
   const getRatingColor = (rating: number) => {
+    if (rating === 0) return "text-muted-foreground";
     if (rating >= 4) return "text-primary";
     if (rating <= 2) return "text-destructive";
     return "text-muted-foreground";
@@ -115,7 +116,7 @@ export function MachineryCard({
             ))}
           </div>
           <span className={`text-sm font-medium ${getRatingColor(machinery.rating)}`} data-testid={`text-rating-${machinery.id}`}>
-            {machinery.rating}/5
+            {machinery.rating === 0 ? "Нет оценки" : `${machinery.rating}/5`}
           </span>
           {comparisonHighlight && (
             <Badge
