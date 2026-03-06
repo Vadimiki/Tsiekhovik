@@ -1,6 +1,8 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import { db } from "./db";
+import { machinery as machineryTable } from "@shared/schema";
 import { 
   insertMachinerySchema, 
   insertNewsSchema, 
@@ -1006,6 +1008,22 @@ ${contextInfo}
         }
       }
       res.json({ success: true, deleted, failed });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.post("/api/admin/reset-ratings", async (req, res) => {
+    const syncToken = req.headers['x-sync-token'];
+    const validToken = process.env.SESSION_SECRET;
+    const isAdminAuth = req.isAuthenticated?.() && (req.user as any)?.role === 'admin';
+    if (!isAdminAuth && syncToken !== validToken) {
+      return res.status(401).json({ error: 'Unauthorized' });
+    }
+    try {
+      await db.update(machineryTable).set({ rating: 0 });
+      const all = await db.select({ id: machineryTable.id }).from(machineryTable);
+      res.json({ success: true, updated: all.length });
     } catch (error: any) {
       res.status(500).json({ error: error.message });
     }
