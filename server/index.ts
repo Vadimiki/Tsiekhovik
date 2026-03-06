@@ -5,8 +5,6 @@ import { setupAuth } from "./auth";
 import { ensureCategoriesExist } from "./seed-categories";
 import { ensureAdminUser } from "./seed-admin";
 import { migrateCategoryIds } from "./migrate-category-ids";
-import { db } from "./db";
-import { machinery } from "../shared/schema";
 import path from "path";
 
 const app = express();
@@ -62,9 +60,6 @@ app.use((req, res, next) => {
     
     if (isProduction) {
       await ensureCategoriesExist();
-      // One-time: reset all machinery ratings to 0
-      const updated = await db.update(machinery).set({ rating: 0 });
-      console.log("Reset all machinery ratings to 0 in production.");
     }
     
     // Migrate existing machinery to use categoryId (both dev and production)

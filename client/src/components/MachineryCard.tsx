@@ -132,14 +132,16 @@ export function MachineryCard({
 
       {machinery.images && machinery.images.length > 0 && (
         <div className="px-6 pb-3">
-          <div className="aspect-video w-full overflow-hidden rounded-md bg-muted">
-            <img
-              src={machinery.images[0]}
-              alt={machinery.name}
-              className="w-full h-full object-contain"
-              data-testid={`img-machinery-${machinery.id}`}
-            />
-          </div>
+          <Link href={`/machinery/${machinery.id}`}>
+            <div className="aspect-video w-full overflow-hidden rounded-md bg-muted cursor-pointer">
+              <img
+                src={machinery.images[0]}
+                alt={machinery.name}
+                className="w-full h-full object-contain"
+                data-testid={`img-machinery-${machinery.id}`}
+              />
+            </div>
+          </Link>
         </div>
       )}
 
