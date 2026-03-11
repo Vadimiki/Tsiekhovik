@@ -22,6 +22,10 @@ import { ProfilePage } from "@/pages/ProfilePage";
 import ForumPage from "@/pages/ForumPage";
 import ForumTopicPage from "@/pages/ForumTopicPage";
 import ForumLoginPage from "@/pages/ForumLoginPage";
+import ListingsPage from "@/pages/ListingsPage";
+import ListingDetailPage from "@/pages/ListingDetailPage";
+import CreateListingPage from "@/pages/CreateListingPage";
+import MyListingsPage from "@/pages/MyListingsPage";
 import NotFound from "@/pages/not-found";
 
 function Router({ selectedCategoryId, onChatOpen }: { selectedCategoryId: string | null; onChatOpen: (machineryContext?: MachineryChatContext) => void }) {
@@ -51,6 +55,10 @@ function Router({ selectedCategoryId, onChatOpen }: { selectedCategoryId: string
       <Route path="/forum/login" component={ForumLoginPage} />
       <Route path="/forum" component={ForumPage} />
       <Route path="/forum/:id" component={ForumTopicPage} />
+      <Route path="/listings" component={ListingsPage} />
+      <Route path="/listings/:id" component={ListingDetailPage} />
+      <Route path="/create-listing" component={CreateListingPage} />
+      <Route path="/my-listings" component={MyListingsPage} />
       <Route path="/admin">
         <AdminPage />
       </Route>

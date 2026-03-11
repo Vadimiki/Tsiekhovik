@@ -12,7 +12,8 @@ import {
   insertForumPostSchema,
   insertReviewSchema,
   insertPushSubscriptionSchema,
-  insertCategorySchema
+  insertCategorySchema,
+  insertListingSchema
 } from "@shared/schema";
 import multer from "multer";
 import path from "path";
@@ -1102,6 +1103,111 @@ ${contextInfo}
       });
     } catch (error: any) {
       console.error("Sync error:", error);
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // =====================
+  // Listings (classifieds board)
+  // =====================
+
+  // Public: get approved listings
+  app.get("/api/listings", async (_req, res) => {
+    try {
+      const data = await storage.getApprovedListings();
+      res.json(data);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // Public: get single listing
+  app.get("/api/listings/:id", async (req, res) => {
+    try {
+      const listing = await storage.getListingById(req.params.id);
+      if (!listing) return res.status(404).json({ error: "Объявление не найдено" });
+      if (listing.status !== "approved") return res.status(403).json({ error: "Объявление на модерации" });
+      res.json(listing);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // Auth: create listing
+  app.post("/api/listings", isAuthenticated, async (req: any, res) => {
+    try {
+      const parsed = insertListingSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({ error: "Некорректные данные", details: parsed.error.errors });
+      }
+      const listing = await storage.createListing({ ...parsed.data, userId: req.user.id });
+      res.status(201).json(listing);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // Auth: get own listings
+  app.get("/api/my-listings", isAuthenticated, async (req: any, res) => {
+    try {
+      const data = await storage.getUserListings(req.user.id);
+      res.json(data);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // Auth: delete own listing
+  app.delete("/api/listings/:id", isAuthenticated, async (req: any, res) => {
+    try {
+      const listing = await storage.getListingById(req.params.id);
+      if (!listing) return res.status(404).json({ error: "Объявление не найдено" });
+      if (listing.userId !== req.user.id && req.user.role !== "admin") {
+        return res.status(403).json({ error: "Нет доступа" });
+      }
+      await storage.deleteListing(req.params.id);
+      res.json({ success: true });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // Admin: get all listings
+  app.get("/api/admin/listings", isAuthenticated, hasRole("admin"), async (_req, res) => {
+    try {
+      const data = await storage.getAllListings();
+      res.json(data);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // Admin: approve listing
+  app.post("/api/admin/listings/:id/approve", isAuthenticated, hasRole("admin"), async (req, res) => {
+    try {
+      await storage.approveListing(req.params.id);
+      res.json({ success: true });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // Admin: reject listing
+  app.post("/api/admin/listings/:id/reject", isAuthenticated, hasRole("admin"), async (req, res) => {
+    try {
+      await storage.rejectListing(req.params.id);
+      res.json({ success: true });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // Admin: delete listing
+  app.delete("/api/admin/listings/:id", isAuthenticated, hasRole("admin"), async (req, res) => {
+    try {
+      await storage.deleteListing(req.params.id);
+      res.json({ success: true });
+    } catch (error: any) {
       res.status(500).json({ error: error.message });
     }
   });

@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, useRef } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { type Machinery, type News, type User, type ForumTopic, type ForumPost, type Review, currencySymbols, type Currency } from "@shared/schema";
+import { type Machinery, type News, type User, type ForumTopic, type ForumPost, type Review, type Listing, currencySymbols, type Currency } from "@shared/schema";
 import { LoginForm } from "@/components/LoginForm";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -17,7 +17,7 @@ import {
 } from "@/components/ui/table";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Edit, Trash2, Package, Newspaper, Users, Shield, Star, LogOut, Folder, Search, X } from "lucide-react";
+import { Plus, Edit, Trash2, Package, Newspaper, Users, Shield, Star, LogOut, Folder, Search, X, ShoppingBag, Check, Ban } from "lucide-react";
 import { MachineryFormDialog } from "@/components/admin/MachineryFormDialog";
 import { NewsFormDialog } from "@/components/admin/NewsFormDialog";
 import { CategoryManagementDialog } from "@/components/admin/CategoryManagementDialog";
@@ -96,6 +96,12 @@ export function AdminPage() {
 
   const { data: reviews = [], refetch: refetchReviews } = useQuery<Review[]>({
     queryKey: ["/api/admin/reviews"],
+    enabled: isAuthenticated && isAdmin,
+    retry: false,
+  });
+
+  const { data: listings = [], refetch: refetchListings } = useQuery<Listing[]>({
+    queryKey: ["/api/admin/listings"],
     enabled: isAuthenticated && isAdmin,
     retry: false,
   });
@@ -185,6 +191,32 @@ export function AdminPage() {
         title: "Отзыв удален",
         description: "Отзыв успешно удален",
       });
+    },
+  });
+
+  const approveListingMutation = useMutation({
+    mutationFn: (id: string) => apiRequest("POST", `/api/admin/listings/${id}/approve`, undefined),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/listings"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/listings"] });
+      toast({ title: "Объявление одобрено", description: "Объявление опубликовано на доске объявлений" });
+    },
+  });
+
+  const rejectListingMutation = useMutation({
+    mutationFn: (id: string) => apiRequest("POST", `/api/admin/listings/${id}/reject`, undefined),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/listings"] });
+      toast({ title: "Объявление отклонено" });
+    },
+  });
+
+  const deleteListingMutation = useMutation({
+    mutationFn: (id: string) => apiRequest("DELETE", `/api/admin/listings/${id}`, undefined),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/listings"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/listings"] });
+      toast({ title: "Объявление удалено" });
     },
   });
 
@@ -367,6 +399,10 @@ export function AdminPage() {
             <TabsTrigger value="reviews" data-testid="tab-reviews">
               <Star className="h-4 w-4 mr-2" />
               Отзывы
+            </TabsTrigger>
+            <TabsTrigger value="listings" data-testid="tab-listings">
+              <ShoppingBag className="h-4 w-4 mr-2" />
+              Объявления
             </TabsTrigger>
           </TabsList>
 
@@ -720,6 +756,118 @@ export function AdminPage() {
                     ))}
                   </TableBody>
                 </Table>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="listings" className="space-y-4">
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-2">
+                <CardTitle>Доска объявлений</CardTitle>
+                <Badge variant="secondary" data-testid="text-listings-count">{listings.length} всего</Badge>
+              </CardHeader>
+              <CardContent>
+                {listings.length === 0 ? (
+                  <p className="text-sm text-muted-foreground py-4 text-center">Объявлений нет</p>
+                ) : (
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Название</TableHead>
+                        <TableHead>Цена</TableHead>
+                        <TableHead>Контакт</TableHead>
+                        <TableHead>Статус</TableHead>
+                        <TableHead>Дата</TableHead>
+                        <TableHead>Действия</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {listings.map((listing) => (
+                        <TableRow key={listing.id} data-testid={`row-listing-${listing.id}`}>
+                          <TableCell>
+                            <div className="flex items-center gap-2">
+                              {listing.images && listing.images.length > 0 && (
+                                <img
+                                  src={listing.images[0]}
+                                  alt={listing.title}
+                                  className="w-10 h-8 object-cover rounded-sm bg-muted flex-shrink-0"
+                                />
+                              )}
+                              <span className="font-medium line-clamp-2 max-w-[200px]" data-testid={`text-admin-listing-title-${listing.id}`}>
+                                {listing.title}
+                              </span>
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            {listing.price
+                              ? `${listing.price.toLocaleString("ru-RU")} ${currencySymbols[listing.currency as Currency] || listing.currency}`
+                              : "—"}
+                          </TableCell>
+                          <TableCell>
+                            <div className="text-sm">
+                              <p>{listing.contactName}</p>
+                              <p className="text-muted-foreground">{listing.contactPhone}</p>
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            <Badge
+                              variant={
+                                listing.status === "approved" ? "default"
+                                : listing.status === "rejected" ? "destructive"
+                                : "secondary"
+                              }
+                              data-testid={`badge-admin-listing-status-${listing.id}`}
+                            >
+                              {listing.status === "approved" ? "Одобрено"
+                                : listing.status === "rejected" ? "Отклонено"
+                                : "На модерации"}
+                            </Badge>
+                          </TableCell>
+                          <TableCell className="text-sm text-muted-foreground whitespace-nowrap">
+                            {listing.createdAt ? format(new Date(listing.createdAt), "dd.MM.yyyy") : "—"}
+                          </TableCell>
+                          <TableCell>
+                            <div className="flex gap-1">
+                              {listing.status !== "approved" && (
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => approveListingMutation.mutate(listing.id)}
+                                  disabled={approveListingMutation.isPending}
+                                  data-testid={`button-approve-listing-${listing.id}`}
+                                >
+                                  <Check className="h-4 w-4 mr-1" />
+                                  Одобрить
+                                </Button>
+                              )}
+                              {listing.status !== "rejected" && (
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => rejectListingMutation.mutate(listing.id)}
+                                  disabled={rejectListingMutation.isPending}
+                                  data-testid={`button-reject-listing-${listing.id}`}
+                                >
+                                  <Ban className="h-4 w-4 mr-1" />
+                                  Отклонить
+                                </Button>
+                              )}
+                              <Button
+                                size="icon"
+                                variant="ghost"
+                                onClick={() => deleteListingMutation.mutate(listing.id)}
+                                disabled={deleteListingMutation.isPending}
+                                data-testid={`button-delete-listing-admin-${listing.id}`}
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </Button>
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                )}
               </CardContent>
             </Card>
           </TabsContent>

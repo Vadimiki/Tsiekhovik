@@ -83,6 +83,15 @@ export function Header({ onChatOpen, onMenuToggle }: HeaderProps) {
               Форум
             </Button>
           </Link>
+          <Link href="/listings">
+            <Button
+              variant={location.startsWith("/listings") || location.startsWith("/create-listing") || location.startsWith("/my-listings") ? "secondary" : "ghost"}
+              size="sm"
+              data-testid="link-listings"
+            >
+              Объявления
+            </Button>
+          </Link>
         </nav>
 
         <div className="flex items-center gap-2">

@@ -19,6 +19,8 @@ import {
   type InsertCategory,
   type CartItem,
   type InsertCartItem,
+  type Listing,
+  type InsertListing,
   machinery as machineryTable,
   news as newsTable,
   users as usersTable,
@@ -29,6 +31,7 @@ import {
   pushSubscriptions as pushSubscriptionsTable,
   categoriesTable,
   cartItems as cartItemsTable,
+  listings as listingsTable,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, sql, asc } from "drizzle-orm";
@@ -107,6 +110,16 @@ export interface IStorage {
   addCartItem(machineryId: string, userId: string): Promise<CartItem>;
   removeCartItem(id: string, userId: string): Promise<boolean>;
   clearCart(userId: string): Promise<boolean>;
+
+  // Listings (classifieds board)
+  createListing(listing: InsertListing & { userId: string }): Promise<Listing>;
+  getApprovedListings(): Promise<Listing[]>;
+  getListingById(id: string): Promise<Listing | undefined>;
+  getUserListings(userId: string): Promise<Listing[]>;
+  getAllListings(): Promise<Listing[]>;
+  approveListing(id: string): Promise<boolean>;
+  rejectListing(id: string): Promise<boolean>;
+  deleteListing(id: string): Promise<boolean>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -564,6 +577,48 @@ export class DatabaseStorage implements IStorage {
     const result = await db
       .delete(cartItemsTable)
       .where(eq(cartItemsTable.userId, userId));
+    return result.rowCount !== null && result.rowCount > 0;
+  }
+
+  // Listings (classifieds board)
+  async createListing(listing: InsertListing & { userId: string }): Promise<Listing> {
+    const [created] = await db.insert(listingsTable).values(listing).returning();
+    return created;
+  }
+
+  async getApprovedListings(): Promise<Listing[]> {
+    return db.select().from(listingsTable)
+      .where(eq(listingsTable.status, "approved"))
+      .orderBy(desc(listingsTable.createdAt));
+  }
+
+  async getListingById(id: string): Promise<Listing | undefined> {
+    const [listing] = await db.select().from(listingsTable).where(eq(listingsTable.id, id));
+    return listing || undefined;
+  }
+
+  async getUserListings(userId: string): Promise<Listing[]> {
+    return db.select().from(listingsTable)
+      .where(eq(listingsTable.userId, userId))
+      .orderBy(desc(listingsTable.createdAt));
+  }
+
+  async getAllListings(): Promise<Listing[]> {
+    return db.select().from(listingsTable).orderBy(desc(listingsTable.createdAt));
+  }
+
+  async approveListing(id: string): Promise<boolean> {
+    const result = await db.update(listingsTable).set({ status: "approved" }).where(eq(listingsTable.id, id));
+    return result.rowCount !== null && result.rowCount > 0;
+  }
+
+  async rejectListing(id: string): Promise<boolean> {
+    const result = await db.update(listingsTable).set({ status: "rejected" }).where(eq(listingsTable.id, id));
+    return result.rowCount !== null && result.rowCount > 0;
+  }
+
+  async deleteListing(id: string): Promise<boolean> {
+    const result = await db.delete(listingsTable).where(eq(listingsTable.id, id));
     return result.rowCount !== null && result.rowCount > 0;
   }
 }

@@ -338,5 +338,36 @@ export const insertCartItemSchema = createInsertSchema(cartItems).omit({
 export type InsertCartItem = z.infer<typeof insertCartItemSchema>;
 export type CartItem = typeof cartItems.$inferSelect;
 
+// Listings - classifieds board for used machinery (б/у станки)
+export const listings = pgTable("listings", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull(),
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  price: integer("price"),
+  currency: text("currency").default("RUB"),
+  images: text("images").array().default(sql`'{}'`),
+  contactName: text("contact_name").notNull(),
+  contactPhone: text("contact_phone").notNull(),
+  contactEmail: text("contact_email"),
+  status: text("status").notNull().default("pending"), // pending | approved | rejected
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertListingSchema = createInsertSchema(listings).omit({
+  id: true,
+  createdAt: true,
+  userId: true,
+  status: true,
+}).extend({
+  price: z.coerce.number().int().positive().optional(),
+  currency: z.enum(currencies).default("RUB"),
+  images: z.array(z.string()).max(5).default([]),
+  contactEmail: z.string().email().optional().or(z.literal("")),
+});
+
+export type InsertListing = z.infer<typeof insertListingSchema>;
+export type Listing = typeof listings.$inferSelect;
+
 // Note: Session table is managed by connect-pg-simple middleware
 // and should NOT be included in Drizzle schema to avoid migration conflicts
