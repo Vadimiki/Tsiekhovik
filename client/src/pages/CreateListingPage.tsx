@@ -2,7 +2,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
-import { insertListingSchema, type InsertListing, currencies, currencyNames } from "@shared/schema";
+import { insertListingSchema, currencies } from "@shared/schema";
 import { z } from "zod";
 import {
   Form, FormControl, FormField, FormItem, FormLabel, FormMessage,
@@ -16,9 +16,9 @@ import {
 } from "@/components/ui/select";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { ArrowLeft, Plus, X, Info } from "lucide-react";
+import { ArrowLeft, Info, ImagePlus, X, Loader2 } from "lucide-react";
 import { Link } from "wouter";
-import { useState } from "react";
+import { useState, useRef, useCallback, DragEvent } from "react";
 
 const formSchema = insertListingSchema.extend({
   title: z.string().min(5, "Минимум 5 символов"),
@@ -27,10 +27,18 @@ const formSchema = insertListingSchema.extend({
   contactPhone: z.string().min(7, "Укажите телефон"),
 });
 
+type UploadedImage = {
+  url: string;
+  previewUrl: string;
+  uploading?: boolean;
+  error?: boolean;
+};
+
 export default function CreateListingPage() {
   const [, navigate] = useLocation();
   const { toast } = useToast();
-  const [imageUrls, setImageUrls] = useState<string[]>([""]);
+  const [images, setImages] = useState<UploadedImage[]>([]);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const { data: me, isLoading: authLoading } = useQuery<{ id: string } | null>({
     queryKey: ["/api/auth/me"],
@@ -51,12 +59,67 @@ export default function CreateListingPage() {
     },
   });
 
+  const uploadFile = useCallback(async (file: File): Promise<string | null> => {
+    const formData = new FormData();
+    formData.append("file", file);
+    try {
+      const res = await fetch("/api/upload", {
+        method: "POST",
+        body: formData,
+      });
+      if (!res.ok) throw new Error("Upload failed");
+      const data = await res.json();
+      return data.url as string;
+    } catch {
+      return null;
+    }
+  }, []);
+
+  const handleFiles = useCallback(async (files: FileList) => {
+    const remaining = 5 - images.length;
+    if (remaining <= 0) return;
+    const selected = Array.from(files).slice(0, remaining);
+
+    const previews: UploadedImage[] = selected.map(file => ({
+      url: "",
+      previewUrl: URL.createObjectURL(file),
+      uploading: true,
+    }));
+    setImages(prev => [...prev, ...previews]);
+
+    const uploadStartIndex = images.length;
+    const results = await Promise.all(selected.map(uploadFile));
+
+    setImages(prev => {
+      const next = [...prev];
+      results.forEach((url, i) => {
+        const idx = uploadStartIndex + i;
+        if (url) {
+          next[idx] = { url, previewUrl: prev[idx].previewUrl, uploading: false };
+        } else {
+          next[idx] = { ...prev[idx], uploading: false, error: true };
+        }
+      });
+      return next;
+    });
+  }, [images.length, uploadFile]);
+
+  const removeImage = useCallback((index: number) => {
+    setImages(prev => {
+      const img = prev[index];
+      if (img.previewUrl.startsWith("blob:")) URL.revokeObjectURL(img.previewUrl);
+      return prev.filter((_, i) => i !== index);
+    });
+  }, []);
+
   const createMutation = useMutation({
-    mutationFn: (data: z.infer<typeof formSchema>) =>
-      apiRequest("POST", "/api/listings", {
+    mutationFn: (data: z.infer<typeof formSchema>) => {
+      const uploadedUrls = images.filter(img => !img.uploading && !img.error && img.url).map(img => img.url);
+      return apiRequest("POST", "/api/listings", {
         ...data,
-        images: imageUrls.map(u => u.trim()).filter(Boolean),
-      }),
+        images: uploadedUrls,
+      });
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/listings"] });
       queryClient.invalidateQueries({ queryKey: ["/api/my-listings"] });
@@ -70,6 +133,17 @@ export default function CreateListingPage() {
       toast({ title: "Ошибка", description: err.message, variant: "destructive" });
     },
   });
+
+  const anyUploading = images.some(img => img.uploading);
+  const [dragging, setDragging] = useState(false);
+
+  const handleDrop = useCallback((e: DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    setDragging(false);
+    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+      handleFiles(e.dataTransfer.files);
+    }
+  }, [handleFiles]);
 
   if (authLoading) return null;
 
@@ -189,42 +263,76 @@ export default function CreateListingPage() {
             <CardHeader>
               <CardTitle className="text-base">Фотографии (до 5 штук)</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-2">
-              {imageUrls.map((url, index) => (
-                <div key={index} className="flex gap-2">
-                  <Input
-                    placeholder="URL фотографии"
-                    value={url}
-                    onChange={e => {
-                      const next = [...imageUrls];
-                      next[index] = e.target.value;
-                      setImageUrls(next);
-                    }}
-                    data-testid={`input-listing-image-${index}`}
-                  />
-                  <Button
-                    type="button"
-                    size="icon"
-                    variant="ghost"
-                    onClick={() => setImageUrls(imageUrls.filter((_, i) => i !== index))}
-                    data-testid={`button-remove-image-${index}`}
+            <CardContent>
+              <div
+                className={`grid grid-cols-3 gap-2 sm:grid-cols-5 p-2 rounded-md transition-colors ${dragging ? "bg-primary/10 ring-2 ring-primary ring-dashed" : ""}`}
+                onDragOver={e => { e.preventDefault(); setDragging(true); }}
+                onDragLeave={() => setDragging(false)}
+                onDrop={handleDrop}
+              >
+                {images.map((img, index) => (
+                  <div
+                    key={index}
+                    className="relative aspect-square rounded-md overflow-hidden bg-muted border border-border"
+                    data-testid={`preview-image-${index}`}
                   >
-                    <X className="h-4 w-4" />
-                  </Button>
-                </div>
-              ))}
-              {imageUrls.length < 5 && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setImageUrls([...imageUrls, ""])}
-                  data-testid="button-add-image"
-                >
-                  <Plus className="h-4 w-4 mr-2" />
-                  Добавить фото
-                </Button>
-              )}
+                    <img
+                      src={img.previewUrl}
+                      alt={`Фото ${index + 1}`}
+                      className="w-full h-full object-cover"
+                    />
+                    {img.uploading && (
+                      <div className="absolute inset-0 bg-background/70 flex items-center justify-center">
+                        <Loader2 className="h-5 w-5 animate-spin text-primary" />
+                      </div>
+                    )}
+                    {img.error && (
+                      <div className="absolute inset-0 bg-destructive/20 flex items-center justify-center">
+                        <span className="text-xs text-destructive font-medium text-center px-1">Ошибка</span>
+                      </div>
+                    )}
+                    <button
+                      type="button"
+                      className="absolute top-1 right-1 bg-background/80 rounded-full p-0.5 hover:bg-background"
+                      onClick={() => removeImage(index)}
+                      data-testid={`button-remove-image-${index}`}
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
+                  </div>
+                ))}
+
+                {images.length < 5 && (
+                  <button
+                    type="button"
+                    className="aspect-square rounded-md border-2 border-dashed border-border flex flex-col items-center justify-center gap-1 text-muted-foreground hover-elevate"
+                    onClick={() => fileInputRef.current?.click()}
+                    data-testid="button-add-photo"
+                  >
+                    <ImagePlus className="h-6 w-6" />
+                    <span className="text-xs">Добавить</span>
+                  </button>
+                )}
+              </div>
+
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                multiple
+                className="hidden"
+                onChange={e => {
+                  if (e.target.files && e.target.files.length > 0) {
+                    handleFiles(e.target.files);
+                    e.target.value = "";
+                  }
+                }}
+                data-testid="input-file-upload"
+              />
+
+              <p className="text-xs text-muted-foreground mt-2">
+                Поддерживаются форматы JPG, PNG, WebP. Максимум 5 фотографий. Можно перетащить файлы прямо сюда.
+              </p>
             </CardContent>
           </Card>
 
@@ -278,10 +386,19 @@ export default function CreateListingPage() {
           <Button
             type="submit"
             className="w-full"
-            disabled={createMutation.isPending}
+            disabled={createMutation.isPending || anyUploading}
             data-testid="button-submit-listing"
           >
-            {createMutation.isPending ? "Отправка..." : "Отправить на модерацию"}
+            {anyUploading ? (
+              <>
+                <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                Загрузка фото...
+              </>
+            ) : createMutation.isPending ? (
+              "Отправка..."
+            ) : (
+              "Отправить на модерацию"
+            )}
           </Button>
         </form>
       </Form>

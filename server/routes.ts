@@ -78,7 +78,7 @@ async function initializeUpload() {
     fileFilter: (req, file, cb) => {
       // Allow common document and image formats based on extension
       // MIME types can vary, so we primarily check extensions
-      const allowedExtensions = /\.(pdf|doc|docx|jpg|jpeg|png|gif)$/i;
+      const allowedExtensions = /\.(pdf|doc|docx|jpg|jpeg|png|gif|webp)$/i;
       const extname = allowedExtensions.test(file.originalname);
       
       if (extname) {
