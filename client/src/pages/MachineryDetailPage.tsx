@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useParams, Link, useLocation } from "wouter";
+import { useParams, useLocation } from "wouter";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { type Machinery, type Review, insertReviewSchema, currencySymbols, type Currency } from "@shared/schema";
 import { Button } from "@/components/ui/button";
@@ -203,9 +203,7 @@ export function MachineryDetailPage({ onChatOpen }: MachineryDetailPageProps) {
               <h2 className="text-2xl font-bold mb-4">Станок не найден</h2>
             </>
           )}
-          <Link href="/">
-            <Button>Вернуться к каталогу</Button>
-          </Link>
+          <Button onClick={() => window.history.back()}>Назад</Button>
         </div>
       </div>
     );
@@ -237,12 +235,10 @@ export function MachineryDetailPage({ onChatOpen }: MachineryDetailPageProps) {
     <div className="flex-1 overflow-y-auto">
       <div className="max-w-5xl mx-auto p-6 space-y-6">
         <div className="flex items-center justify-between gap-2">
-          <Link href="/">
-            <Button variant="ghost" size="sm" data-testid="button-back">
-              <ArrowLeft className="h-4 w-4 mr-2" />
-              К каталогу
-            </Button>
-          </Link>
+          <Button variant="ghost" size="sm" data-testid="button-back" onClick={() => window.history.back()}>
+            <ArrowLeft className="h-4 w-4 mr-2" />
+            Назад
+          </Button>
           {isOffline && (
             <Badge variant="secondary" className="gap-1" data-testid="badge-offline">
               <WifiOff className="h-3 w-3" />
